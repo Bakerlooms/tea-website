@@ -1,0 +1,24 @@
+---
+import "../styles/global.css";
+const brand = "Your Tea Brand";
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{brand}</title>
+  </head>
+  <body class="bg-emerald-950 text-emerald-50">
+    <main class="min-h-screen flex items-center justify-center px-6 text-center">
+      <div id="hero">
+        <p class="text-sm uppercase tracking-widest text-emerald-300">Coming soon</p>
+        <h1 class="mt-4 text-5xl md:text-7xl font-bold">{brand}</h1>
+        <p class="mt-6 text-lg text-emerald-200">Our website is brewing.</p>
+      </div>
+    </main>
+    <script>
+      import { animate } from "motion";
+      animate("#hero", { opacity: [0, 1], y: [40, 0] }, { duration: 1.2 });
+    </script>
+  </body>
+</html>
