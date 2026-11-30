@@ -1,0 +1,203 @@
+# Bakerlooms Website: AI Project Context
+
+Last updated: 30 November 2026
+
+## Purpose of this file
+
+This is the permanent technical and decision record for the Bakerlooms website. Any AI or developer working on the site must read this file before making changes and update it after every feature, design, configuration or deployment change.
+
+Never store passwords, API keys, payment secrets or private customer information in this file.
+
+## Owner workflow
+
+- The owner has no website-development experience.
+- Computer: Windows.
+- Terminal: PowerShell.
+- Code editor: Visual Studio Code.
+- Do not ask the owner to edit code files manually.
+- Provide file changes as complete PowerShell commands that create or update files.
+- Give one small step at a time and wait for confirmation.
+- Explain errors in simple language.
+- Test changes locally before publishing.
+- Preserve a working version in Git before major changes.
+
+## Brand
+
+- Brand name: Bakerlooms.
+- Product: CTC tea.
+- The tea pouch must be the first product visitors see when the website opens.
+- The exact visual design and tagline are not final.
+- The current pouch image is temporary and will be replaced.
+- Desired visual character: premium, realistic, warm and suitable for a household tea brand.
+
+## Main experience
+
+The website will eventually include a scroll-controlled product animation similar to premium headphone or electronics websites.
+
+This is not planned as real-time 3D. The preferred method is a sequence of optimised still-image frames. Scrolling forwards or backwards changes the displayed frame, creating the appearance of the product opening, moving or revealing its contents.
+
+The animation concept and source images have not yet been decided. Do not build the frame sequence until the story, imagery and required shots are approved.
+
+The essential content, pouch, navigation and buying controls must load before the animation. Slow connections and weaker phones must receive a lighter fallback.
+
+## Required website features
+
+- Product pouch prominently visible in the first viewport.
+- Responsive layout for mobile, tablet and desktop.
+- Optimised AVIF and WebP images with appropriate mobile sizes.
+- Scroll-controlled image-sequence animation later.
+- Contact form that sends messages to the owner's email inbox.
+- A stored backup of contact messages.
+- Product catalogue and shopping cart.
+- Order creation and payment collection.
+- Hosted payment checkout so the website never handles card numbers, CVV or UPI PIN.
+- Order records and verified payment webhooks.
+- Legal, privacy, refund, cancellation, shipping and contact pages.
+- Strong security headers, server-side validation, rate limiting and bot protection.
+- Low fixed hosting cost and portability to another provider.
+
+## Current technology
+
+- Astro for the website.
+- Tailwind CSS for styling.
+- Motion for animation.
+- Cloudflare Workers with static assets for hosting.
+- Git and a private GitHub repository for source control.
+- Wrangler for Cloudflare deployment.
+- Keystatic selected as the local visual content editor but not installed yet.
+
+Planned only when required:
+
+- Hono for API routes.
+- Cloudflare D1 for products, orders and contact-message records.
+- Drizzle for database access and migrations.
+- Razorpay hosted checkout, subject to final payment-provider decision.
+- Turnstile for bot protection.
+- R2 only if separate object storage becomes necessary.
+- FFmpeg later for preparing scroll-animation frames.
+
+## Accounts
+
+Created:
+
+- GitHub account.
+- Cloudflare account.
+- Existing Namecheap account holding the domain.
+
+Payment-provider setup has not started.
+
+## Local environment
+
+- Local project path: C:\Users\Francis\Projects\tea-website
+- Node.js: v26.13.1
+- Git: 2.55.0.windows.5
+- GitHub repository: https://github.com/Bakerlooms/tea-website
+- Git branch: main
+
+## Hosting
+
+- Cloudflare Worker name: tea-website
+- Temporary Workers address: https://tea-website.bakerlooms.workers.dev
+- Custom Namecheap domain has not yet been connected.
+- Production deployment currently uses Wrangler.
+- Automatic GitHub-to-Cloudflare deployment has not yet been configured.
+
+## Current implementation
+
+Completed:
+
+1. Created the Astro project from the basic starter.
+2. Installed project dependencies.
+3. Installed and tested Tailwind CSS.
+4. Installed and tested Motion.
+5. Created a basic animated Bakerlooms homepage.
+6. Created the private GitHub repository and pushed the project.
+7. Added Wrangler configuration.
+8. Built and deployed the website to Cloudflare Workers.
+9. Added a temporary pouch image.
+10. Updated the first screen so the pouch appears before the brand text.
+11. Configured Astro to generate AVIF and WebP pouch variants.
+12. Added an entrance animation for the pouch and introductory text.
+
+## Current pouch asset
+
+- Current file: src/assets/pouch.jpg
+- Current dimensions: 1600 by 1561 pixels.
+- This image is temporary.
+- The owner intends to replace it later.
+- The homepage currently imports this file directly through Astro's asset system.
+
+## Current homepage
+
+The homepage currently has:
+
+- A warm cream background.
+- The temporary pouch centred in the first screen.
+- A CTC Tea label.
+- A Bakerlooms heading.
+- Placeholder tagline: Strong, full-bodied chai for every home.
+- Motion-based entrance animation.
+- Responsive image generation through Astro.
+
+The design is an early technical test, not the final website design.
+
+## Performance rules
+
+- The pouch must be visible quickly without waiting for animation JavaScript.
+- Images must have responsive sizes.
+- Large originals must not be sent directly to small phones.
+- AVIF should be preferred, with WebP fallback where appropriate.
+- Below-the-fold media should load lazily.
+- Scroll animation must be loaded only when needed.
+- A static or reduced-frame fallback must be available for slow connections, Save-Data users and reduced-motion users.
+- Avoid layout shifts by reserving image dimensions.
+- Test on a real mid-range Android phone before launch.
+- Checkout and forms must never depend on decorative animation.
+
+## Security rules
+
+- Never put secrets in browser code, GitHub or this context file.
+- Use Cloudflare encrypted secrets for production credentials.
+- Never trust prices submitted by the browser.
+- Product prices and totals must be calculated on the server.
+- Use hosted payment checkout.
+- Mark an order paid only after verifying a signed payment webhook.
+- Make webhook processing idempotent.
+- Validate and limit all public form inputs.
+- Rate-limit contact and checkout endpoints.
+- Use Turnstile where appropriate.
+- Keep database exports, source-code backups and original media backups.
+- No public website can be guaranteed completely unhackable or flawless; use testing, monitoring, recovery and a small attack surface.
+
+## Content editing plan
+
+Keystatic will be installed in local mode first.
+
+It should eventually allow the owner to edit:
+
+- Brand name.
+- Hero label, heading and tagline.
+- Pouch image.
+- Product names, descriptions, weights and prices.
+- General website images.
+- Contact details.
+- Policy-page text.
+- Future scroll-sequence content where practical.
+
+Keystatic should store editable content in ordinary project files so the content remains portable and version-controlled.
+
+Structural layout changes and complex animation logic will continue to be supplied as PowerShell scripts.
+
+## Immediate next task
+
+Install Keystatic using its Astro integration, configure local storage and confirm that its editing screen opens locally.
+
+After installation, connect the homepage content and pouch image to Keystatic without breaking the existing Astro build or Cloudflare deployment.
+
+## Change log
+
+### 30 November 2026: Initial project record
+
+- Added this permanent AI handover and project-context file.
+- Recorded all known decisions, requirements, completed work and future plans from the website-building conversation.
+- Established the rule that this file must be updated with every website change.

@@ -1,24 +1,40 @@
 ---
 import "../styles/global.css";
-const brand = "Your Tea Brand";
+import { Picture } from "astro:assets";
+import pouch from "../assets/pouch.jpg";
+const brand = "Bakerlooms";
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{brand}</title>
+    <title>{brand} CTC Tea</title>
+    <meta name="description" content="Bakerlooms CTC tea." />
   </head>
-  <body class="bg-emerald-950 text-emerald-50">
-    <main class="min-h-screen flex items-center justify-center px-6 text-center">
-      <div id="hero">
-        <p class="text-sm uppercase tracking-widest text-emerald-300">Coming soon</p>
-        <h1 class="mt-4 text-5xl md:text-7xl font-bold">{brand}</h1>
-        <p class="mt-6 text-lg text-emerald-200">Our website is brewing.</p>
+  <body class="bg-amber-50 text-emerald-950">
+    <main class="min-h-svh flex flex-col items-center justify-center gap-6 px-6 py-6 text-center">
+      <div id="pouch">
+        <Picture
+          src={pouch}
+          alt="Bakerlooms CTC tea pouch"
+          formats={["avif", "webp"]}
+          widths={[400, 800, 1200, 1600]}
+          sizes="(max-width: 768px) 85vw, 600px"
+          loading="eager"
+          fetchpriority="high"
+          class="mx-auto h-auto w-auto max-h-[55svh] max-w-[85vw] rounded-3xl shadow-2xl"
+        />
+      </div>
+      <div id="intro">
+        <p class="text-sm font-semibold uppercase tracking-widest text-orange-600">CTC Tea</p>
+        <h1 class="mt-2 text-5xl md:text-7xl font-bold">{brand}</h1>
+        <p class="mt-3 text-lg text-emerald-800">Strong, full-bodied chai for every home.</p>
       </div>
     </main>
     <script>
       import { animate } from "motion";
-      animate("#hero", { opacity: [0, 1], y: [40, 0] }, { duration: 1.2 });
+      animate("#pouch", { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 1 });
+      animate("#intro", { opacity: [0, 1], y: [20, 0] }, { duration: 0.8, delay: 0.4 });
     </script>
   </body>
 </html>
