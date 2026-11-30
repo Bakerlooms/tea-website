@@ -64,7 +64,7 @@ The essential content, pouch, navigation and buying controls must load before th
 - Cloudflare Workers with static assets for hosting.
 - Git and a private GitHub repository for source control.
 - Wrangler for Cloudflare deployment.
-- Keystatic selected as the local visual content editor but not installed yet.
+- Keystatic packages installed for the local visual content editor. Configuration is the next step.
 
 Planned only when required:
 
@@ -201,3 +201,8 @@ After installation, connect the homepage content and pouch image to Keystatic wi
 - Added this permanent AI handover and project-context file.
 - Recorded all known decisions, requirements, completed work and future plans from the website-building conversation.
 - Established the rule that this file must be updated with every website change.
+### 30 November 2026: Installed Keystatic dependencies
+
+- Added React and Markdoc integrations required by Keystatic.
+- Installed @keystatic/core and @keystatic/astro.
+- Keystatic configuration and the editing screen are the next task.
