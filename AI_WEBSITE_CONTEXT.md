@@ -206,3 +206,8 @@ After installation, connect the homepage content and pouch image to Keystatic wi
 - Added React and Markdoc integrations required by Keystatic.
 - Installed @keystatic/core and @keystatic/astro.
 - Keystatic configuration and the editing screen are the next task.
+### 30 November 2026: Installed Keystatic dependencies
+
+- Added React and Markdoc integrations required by Keystatic.
+- Installed @keystatic/core and @keystatic/astro.
+- Keystatic configuration and the editing screen are the next task.
