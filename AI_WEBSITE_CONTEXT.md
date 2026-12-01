@@ -193,19 +193,17 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Collect and enter the confirmed business and product information through Keystatic:
+Connect bakerlooms.com to Cloudflare without interrupting Zoho Mail:
 
-- Contact email, telephone, WhatsApp number and business address.
-- FSSAI licence number.
-- Final product names, pack weights, prices and stock status.
-- The Bakerlooms origin story and approved brand wording.
-- Delivery locations, delivery charges, dispatch times and free-shipping threshold.
-- Refund-reporting period and cancellation rules.
-- Legal business name and customer-service details for the policy pages.
-
-The current public wording is clearly marked as draft wherever facts have not yet been confirmed.
-
-After the business information is entered, replace the temporary pouch image and begin the final visual-design phase. The scroll-animation story and source images remain undecided and must not be built until the visual concept is approved.
+- Add bakerlooms.com to the existing Cloudflare account on the Free plan.
+- Compare Cloudflare's imported DNS records against Namecheap and Zoho Mail.
+- Confirm the exact Zoho MX, SPF, DKIM and domain-verification records.
+- Do not change Namecheap nameservers until the email records have been verified.
+- After verification, change the Namecheap nameservers to the two assigned Cloudflare nameservers.
+- Wait for the Cloudflare zone to become Active.
+- Attach bakerlooms.com to the tea-website Worker as a Custom Domain.
+- Configure www.bakerlooms.com to redirect to https://bakerlooms.com.
+- Test the website and both incoming and outgoing Zoho email.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -321,3 +319,36 @@ After the business information is entered, replace the temporary pouch image and
 - Confirmed that the homepage, tea, about, contact, four policy pages and custom 404 page are generated successfully.
 - Changed the update workflow so future large changes run inside one guarded PowerShell operation.
 - A failed validation must stop GitHub publication and Cloudflare deployment.
+## Confirmed domain and email
+
+- Public domain: bakerlooms.com.
+- Registrar: Namecheap.
+- Cloudflare will become the authoritative DNS provider while registration remains at Namecheap.
+- Existing email provider: Zoho Mail.
+- Existing business inbox: quality@bakerlooms.com.
+- Website contact messages must be delivered to quality@bakerlooms.com.
+- Zoho Mail must remain operational throughout the DNS migration.
+- Before changing nameservers, the exact Zoho MX, SPF, DKIM and domain-verification records must exist in Cloudflare DNS.
+- Current public DNS snapshot: backups/dns-before-cloudflare-2026-12-01.txt.
+- Reusable domain test: tools/Test-Bakerlooms-Domain.ps1.
+### 1 December 2026: Prepared the custom domain and Zoho Mail migration
+
+- Confirmed bakerlooms.com as the Bakerlooms public domain.
+- Confirmed Namecheap as the registrar.
+- Confirmed Zoho Mail as the existing email provider.
+- Added quality@bakerlooms.com to the editable website settings.
+- Confirmed quality@bakerlooms.com as the destination for future website contact messages.
+- Created a pre-migration DNS snapshot under backups.
+- Created tools/Test-Bakerlooms-Domain.ps1 for website, nameserver, MX and TXT checks.
+- Established that nameservers must not be changed until Cloudflare contains the exact Zoho Mail records.
+### 1 December 2026: Published website update
+
+- Summary: Added the Bakerlooms domain, Zoho contact email and DNS migration safeguards
+- Files included in this update:
+- AI_WEBSITE_CONTEXT.md
+- backups/
+- src/content/site-settings.yaml
+- tools/Test-Bakerlooms-Domain.ps1
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.

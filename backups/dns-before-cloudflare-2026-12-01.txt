@@ -1,0 +1,403 @@
+Bakerlooms DNS snapshot
+Captured: 2026-12-01 12:02:21 +05:30
+Domain: bakerlooms.com
+
+This file contains public DNS information only.
+It is a safety reference for the Cloudflare migration.
+
+============================================================
+NAME: bakerlooms.com
+============================================================
+
+TYPE: NS
+
+
+Name         : bakerlooms.com
+Type         : NS
+TTL          : 833
+IPAddress    : 
+NameHost     : dns1.registrar-servers.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : bakerlooms.com
+Type         : NS
+TTL          : 833
+IPAddress    : 
+NameHost     : dns2.registrar-servers.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: MX
+
+
+Name         : bakerlooms.com
+Type         : MX
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : mx.zoho.in
+Preference   : 10
+Strings      :
+
+
+Name         : bakerlooms.com
+Type         : MX
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : mx2.zoho.in
+Preference   : 20
+Strings      :
+
+
+Name         : bakerlooms.com
+Type         : MX
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : mx3.zoho.in
+Preference   : 50
+Strings      :
+
+TYPE: TXT
+
+
+Name         : bakerlooms.com
+Type         : TXT
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      : {v=spf1 include:zoho.in ~all}
+
+
+Name         : bakerlooms.com
+Type         : TXT
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      : {zoho-verification=zb74849052.zmverify.zoho.in}
+
+TYPE: A
+
+
+Name         : bakerlooms.com
+Type         : A
+TTL          : 833
+IPAddress    : 192.64.119.107
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: AAAA
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: CNAME
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+============================================================
+NAME: www.bakerlooms.com
+============================================================
+
+TYPE: NS
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 17
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parkingpage.namecheap.com
+Type         : CNAME
+TTL          : 17
+IPAddress    : 
+NameHost     : parking.d.parity.domains
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : d.parity.domains
+Type         : SOA
+TTL          : 300
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: MX
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 20
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parkingpage.namecheap.com
+Type         : CNAME
+TTL          : 20
+IPAddress    : 
+NameHost     : parking.d.parity.domains
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : d.parity.domains
+Type         : SOA
+TTL          : 300
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: TXT
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parkingpage.namecheap.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parking.d.parity.domains
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : d.parity.domains
+Type         : SOA
+TTL          : 300
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: A
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parkingpage.namecheap.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parking.d.parity.domains
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parking.d.parity.domains
+Type         : A
+TTL          : 60
+IPAddress    : 104.219.250.36
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parking.d.parity.domains
+Type         : A
+TTL          : 60
+IPAddress    : 203.161.32.251
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: AAAA
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : parkingpage.namecheap.com
+Type         : CNAME
+TTL          : 30
+IPAddress    : 
+NameHost     : parking.d.parity.domains
+NameExchange : 
+Preference   : 
+Strings      :
+
+
+Name         : d.parity.domains
+Type         : SOA
+TTL          : 300
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: CNAME
+
+
+Name         : www.bakerlooms.com
+Type         : CNAME
+TTL          : 1800
+IPAddress    : 
+NameHost     : parkingpage.namecheap.com
+NameExchange : 
+Preference   : 
+Strings      :
+
+============================================================
+NAME: mail.bakerlooms.com
+============================================================
+
+============================================================
+NAME: _dmarc.bakerlooms.com
+============================================================
+
+============================================================
+NAME: zmail._domainkey.bakerlooms.com
+============================================================
+
+TYPE: NS
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: MX
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: TXT
+
+
+Name         : zmail._domainkey.bakerlooms.com
+Type         : TXT
+TTL          : 1799
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      : {v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC9rLBdMY2i4xEwLu6WOSjiLJHecn2sQygfQjdnPDuvAaiOw
+               3DhGX1yQIaOaOuriMSd0bIlnQ3htUaLWXs1IsNW4yMGdfyoZzm/Uk29t74GBunQzSIGhzp1/8NZHRoT2DTzYqg/PrEG8btyphHscjfwS
+               y7W30vx2rIxISM38syHMQIDAQAB}
+
+TYPE: A
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: AAAA
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+TYPE: CNAME
+
+
+Name         : bakerlooms.com
+Type         : SOA
+TTL          : 3600
+IPAddress    : 
+NameHost     : 
+NameExchange : 
+Preference   : 
+Strings      :
+
+============================================================
+NAME: zoho._domainkey.bakerlooms.com
+============================================================
+
+============================================================
+NAME: default._domainkey.bakerlooms.com
+============================================================
+
