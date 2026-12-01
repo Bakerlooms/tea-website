@@ -16,9 +16,10 @@ Never store passwords, API keys, payment secrets or private customer information
 - Code editor: Visual Studio Code.
 - Do not ask the owner to edit code files manually.
 - Provide file changes as complete PowerShell commands that create or update files.
-- Give one small step at a time and wait for confirmation.
+- Bundle as many sensible related website updates as possible into each PowerShell operation. Pause only when a design choice, business fact, image or approval is required.
 - Explain errors in simple language.
 - Test changes locally before publishing.
+- Run large updates as one guarded PowerShell script block so a failed check stops publication and cannot print a false success message.
 - Preserve a working version in Git before major changes.
 
 ## Brand
@@ -192,13 +193,19 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Test editing the homepage through Keystatic:
+Collect and enter the confirmed business and product information through Keystatic:
 
-- Change the tagline and save it.
-- Confirm that the local homepage updates.
-- Test replacing the pouch image when the final source image is available.
+- Contact email, telephone, WhatsApp number and business address.
+- FSSAI licence number.
+- Final product names, pack weights, prices and stock status.
+- The Bakerlooms origin story and approved brand wording.
+- Delivery locations, delivery charges, dispatch times and free-shipping threshold.
+- Refund-reporting period and cancellation rules.
+- Legal business name and customer-service details for the policy pages.
 
-After the editor test, create a simple repeatable save-and-publish process.
+The current public wording is clearly marked as draft wherever facts have not yet been confirmed.
+
+After the business information is entered, replace the temporary pouch image and begin the final visual-design phase. The scroll-animation story and source images remain undecided and must not be built until the visual concept is approved.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -284,3 +291,33 @@ After the editor test, create a simple repeatable save-and-publish process.
 - Expanded Keystatic with site settings, an extended homepage, about page, contact page, four policy pages and a products collection.
 - Homepage now supports editable highlights, story sections and a closing call to action.
 - Rebuilt the homepage on the shared layout while keeping the pouch as the first thing visitors see.
+### 1 December 2026: Added the editable tea, about, contact and policy pages
+
+- Added the public Our Tea page at /tea.
+- Added the public About page at /about.
+- Added the public Contact page at /contact.
+- Added editable draft Terms and Conditions, Privacy, Refunds and Cancellations, and Shipping policy pages.
+- Added an editable products collection to Keystatic.
+- Added the first draft Bakerlooms CTC Tea product with no invented price or pack weight.
+- The first product is marked Coming soon and cannot be purchased.
+- Copied the temporary pouch image into the Keystatic-managed products image directory.
+- Product cards support optimised AVIF and WebP images, pack sizes, prices, descriptions, stock status and display ordering.
+- Contact details are read from the shared Site Settings editor.
+- The contact page does not expose a non-working form. Its secure form-to-inbox function remains a later server-side task.
+- Policy pages are visibly marked as drafts because legal business details, delivery rules and refund rules are not yet confirmed.
+- Added a shared policy-page component.
+- Added a custom 404 page.
+- Added public/robots.txt.
+- Confirmed that all public pages are produced by the Astro build before publication.
+- The scroll-controlled image sequence has not been implemented because the creative concept and source images are still undecided.
+### 1 December 2026: Repaired and validated the expanded website
+
+- The first publication attempt for the expanded website failed during the Astro build.
+- The previous live Cloudflare deployment remained safe and unchanged during the failure.
+- Corrected malformed content in src/content/contact.yaml.
+- Ensured that src/content/products exists.
+- Ensured that the draft Bakerlooms CTC Tea product record and temporary product image exist.
+- Scanned editable content files for accidental pasted PowerShell code.
+- Confirmed that the homepage, tea, about, contact, four policy pages and custom 404 page are generated successfully.
+- Changed the update workflow so future large changes run inside one guarded PowerShell operation.
+- A failed validation must stop GitHub publication and Cloudflare deployment.

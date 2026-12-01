@@ -1,0 +1,12 @@
+---
+import PolicyPage from "../../components/PolicyPage.astro";
+import { reader } from "../../lib/site";
+
+const page = await reader.singletons.policyRefunds.read();
+---
+
+<PolicyPage
+  title={page?.title || "Refunds and cancellations"}
+  lastUpdated={page?.lastUpdated}
+  body={page?.body}
+/>

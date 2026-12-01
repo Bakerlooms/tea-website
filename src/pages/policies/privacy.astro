@@ -1,0 +1,12 @@
+---
+import PolicyPage from "../../components/PolicyPage.astro";
+import { reader } from "../../lib/site";
+
+const page = await reader.singletons.policyPrivacy.read();
+---
+
+<PolicyPage
+  title={page?.title || "Privacy policy"}
+  lastUpdated={page?.lastUpdated}
+  body={page?.body}
+/>
