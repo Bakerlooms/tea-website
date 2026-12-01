@@ -193,17 +193,19 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Connect bakerlooms.com to Cloudflare without interrupting Zoho Mail:
+Continue building and testing the website on the temporary Cloudflare Workers address.
 
-- Add bakerlooms.com to the existing Cloudflare account on the Free plan.
-- Compare Cloudflare's imported DNS records against Namecheap and Zoho Mail.
-- Confirm the exact Zoho MX, SPF, DKIM and domain-verification records.
-- Do not change Namecheap nameservers until the email records have been verified.
-- After verification, change the Namecheap nameservers to the two assigned Cloudflare nameservers.
-- Wait for the Cloudflare zone to become Active.
-- Attach bakerlooms.com to the tea-website Worker as a Custom Domain.
-- Configure www.bakerlooms.com to redirect to https://bakerlooms.com.
-- Test the website and both incoming and outgoing Zoho email.
+The custom-domain migration is deliberately postponed until:
+
+- The main visual design and editable content are ready.
+- The final pouch image is installed.
+- Product names, pack sizes and prices are confirmed.
+- The contact form works and sends to quality@bakerlooms.com.
+- The cart and order system work.
+- Payments pass end-to-end testing in sandbox mode.
+- Policy wording and business details are ready for launch.
+
+Do not change the Namecheap nameservers before that point. Near launch, verify all Zoho Mail DNS records, connect bakerlooms.com to Cloudflare, attach the domain to the Worker and test email before enabling live payments.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -352,3 +354,11 @@ Connect bakerlooms.com to Cloudflare without interrupting Zoho Mail:
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.
+### 1 December 2026: Postponed the custom-domain migration until launch preparation
+
+- Decided to continue development at https://tea-website.bakerlooms.workers.dev.
+- No Namecheap nameserver changes have been made.
+- bakerlooms.com and quality@bakerlooms.com remain on their existing DNS configuration.
+- Zoho Mail must remain uninterrupted throughout development.
+- The Cloudflare DNS migration, Worker custom domain and www redirect will be completed together near launch.
+- The domain will be connected before production payment activation.
