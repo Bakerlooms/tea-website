@@ -254,3 +254,20 @@ After the editor test, create a simple repeatable save-and-publish process.
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.
+### 1 December 2026: Added one-click Keystatic editor access
+
+- Created tools/Open-Bakerlooms-Editor.ps1.
+- Created an Edit Bakerlooms Website shortcut on the Windows desktop.
+- The launcher starts the Astro development server if it is not already running.
+- The launcher waits for Keystatic to become available, then opens http://127.0.0.1:4321/keystatic.
+- The development-server PowerShell window must remain open while editing.
+- The desktop shortcut is local to the owner's computer; the reusable launcher script is stored in GitHub.
+### 1 December 2026: Published website update
+
+- Summary: Added a one-click Keystatic website editor launcher
+- Files included in this update:
+- AI_WEBSITE_CONTEXT.md
+- tools/
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
