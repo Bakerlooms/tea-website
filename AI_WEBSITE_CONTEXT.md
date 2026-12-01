@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 ## Purpose of this file
 
@@ -190,10 +190,9 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Install Keystatic using its Astro integration, configure local storage and confirm that its editing screen opens locally.
+Confirm that the local Keystatic editor opens and saves homepage text correctly.
 
-After installation, connect the homepage content and pouch image to Keystatic without breaking the existing Astro build or Cloudflare deployment.
-
+After that, connect the public homepage to the Keystatic content and image fields without breaking the responsive image and Cloudflare deployment setup.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -211,3 +210,13 @@ After installation, connect the homepage content and pouch image to Keystatic wi
 - Added React and Markdoc integrations required by Keystatic.
 - Installed @keystatic/core and @keystatic/astro.
 - Keystatic configuration and the editing screen are the next task.
+### 1 December 2026: Configured the local Keystatic editor
+
+- Added the Keystatic integration to Astro development mode.
+- Keystatic is intentionally local-only; its editing interface is excluded from production builds.
+- Created an editable Homepage section.
+- Added fields for the brand name, product type, tagline, pouch image and image description.
+- Created the initial content file at src/content/homepage.yaml.
+- Configured uploaded homepage images to be stored under public/images/homepage.
+- Confirmed that the existing static Cloudflare deployment architecture remains unchanged.
+- The public homepage is not yet connected to these fields; that is the next task.
