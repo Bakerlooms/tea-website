@@ -4,13 +4,15 @@ import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({ command }) => ({
+const localEditor = process.env.npm_lifecycle_event === 'dev';
+
+export default defineConfig({
   integrations: [
     react(),
     markdoc(),
-    ...(command === 'dev' ? [keystatic()] : []),
+    ...(localEditor ? [keystatic()] : []),
   ],
   vite: {
     plugins: [tailwindcss()],
   },
-}));
+});

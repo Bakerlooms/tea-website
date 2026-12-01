@@ -220,3 +220,9 @@ After that, connect the public homepage to the Keystatic content and image field
 - Configured uploaded homepage images to be stored under public/images/homepage.
 - Confirmed that the existing static Cloudflare deployment architecture remains unchanged.
 - The public homepage is not yet connected to these fields; that is the next task.
+### 1 December 2026: Confirmed the Keystatic dashboard
+
+- Fixed the development-mode configuration that initially caused a 404 error.
+- Confirmed that the local Keystatic dashboard opens at http://127.0.0.1:4321/keystatic.
+- The local development server must remain running while Keystatic is used.
+- The next task is to connect the public homepage and pouch image to the Keystatic fields.
