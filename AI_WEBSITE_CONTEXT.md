@@ -241,3 +241,16 @@ After the editor test, create a simple repeatable save-and-publish process.
 - Kept the pouch inside Astro's asset pipeline so responsive AVIF and WebP images are generated during builds.
 - Confirmed that the production website builds successfully.
 - The pouch remains the first product visitors see.
+### 1 December 2026: Published website update
+
+- Summary: Added the safe publishing workflow and published the editable Bakerlooms homepage
+- Files included in this update:
+- .gitignore
+- AI_WEBSITE_CONTEXT.md
+- Publish-Bakerlooms.ps1
+- src/assets/managed/homepage/pouchImage.jpg
+- src/assets/managed/homepage/pouchImage.png
+- src/content/homepage.yaml
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
