@@ -271,3 +271,16 @@ After the editor test, create a simple repeatable save-and-publish process.
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.
+### 1 December 2026: Added the site foundation and expanded the editor
+
+- Added src/layouts/BaseLayout.astro with shared head tags, page title, description, Open Graph tags, skip link, header, footer and scroll-reveal script.
+- Added src/components/Header.astro with sticky navigation, active-link styling and an accessible mobile menu.
+- Added src/components/Footer.astro with brand summary, contact details, policy links, social links, FSSAI line and copyright.
+- Added src/components/Prose.astro for simple editor-written text, supporting ## headings and - bullet lines.
+- Added src/lib/site.ts exporting the shared Keystatic reader and site settings with safe defaults.
+- Added src/lib/managed-images.ts to resolve Keystatic-selected images into Astro optimised images.
+- Added src/lib/text.ts to convert plain editor text into headings, lists and paragraphs.
+- Scroll reveal uses IntersectionObserver plus Motion, respects prefers-reduced-motion, and keeps content visible when JavaScript is unavailable.
+- Expanded Keystatic with site settings, an extended homepage, about page, contact page, four policy pages and a products collection.
+- Homepage now supports editable highlights, story sections and a closing call to action.
+- Rebuilt the homepage on the shared layout while keeping the pouch as the first thing visitors see.

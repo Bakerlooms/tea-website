@@ -1,0 +1,98 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getSiteSettings } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const site = await getSiteSettings();
+
+const pageTitle = title
+  ? `${title} | ${site.brandName}`
+  : `${site.brandName} CTC Tea`;
+
+const pageDescription = description || site.shortDescription;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#022c22" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+    <style is:global>
+      html { scroll-behavior: smooth; }
+      .js [data-reveal] { opacity: 0; transform: translateY(24px); }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .js [data-reveal] { opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+
+  <body class="bg-amber-50 text-emerald-950 antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-emerald-950 focus:px-4 focus:py-2 focus:text-amber-50">
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import { animate } from "motion";
+
+      const items = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-reveal]")
+      );
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reduced || !("IntersectionObserver" in window)) {
+        items.forEach((element) => {
+          element.style.opacity = "1";
+          element.style.transform = "none";
+        });
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+
+              const element = entry.target as HTMLElement;
+              observer.unobserve(element);
+
+              const delay = Number(element.dataset.revealDelay || 0);
+
+              animate(
+                element,
+                { opacity: [0, 1], y: [24, 0] },
+                { duration: 0.7, delay }
+              );
+            });
+          },
+          { rootMargin: "0px 0px -10% 0px", threshold: 0.1 }
+        );
+
+        items.forEach((element) => observer.observe(element));
+      }
+    </script>
+  </body>
+</html>

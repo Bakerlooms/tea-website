@@ -1,113 +1,133 @@
 ---
-import "../styles/global.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import { Picture } from "astro:assets";
-import { createReader } from "@keystatic/core/reader";
-import keystaticConfig from "../../keystatic.config";
+import { reader, getSiteSettings } from "../lib/site";
+import { resolveManagedImage } from "../lib/managed-images";
 import fallbackPouch from "../assets/pouch.jpg";
 
-const reader = createReader(process.cwd(), keystaticConfig);
-const savedHomepage = await reader.singletons.homepage.read();
+const site = await getSiteSettings();
+const home = await reader.singletons.homepage.read();
 
-const brandName = savedHomepage?.brandName || "Bakerlooms";
-const productType = savedHomepage?.productType || "CTC Tea";
-const tagline =
-  savedHomepage?.tagline || "Strong, full-bodied chai for every home.";
-const pouchAltText =
-  savedHomepage?.pouchAltText || "Bakerlooms CTC tea pouch";
-
-const managedPouches = import.meta.glob<{
-  default: typeof fallbackPouch;
-}>(
-  "/src/assets/managed/homepage/**/*.{jpg,jpeg,png,webp,avif}",
-  { eager: true }
-);
-
-const selectedFilename = savedHomepage?.pouchImage
-  ?.split("/")
-  .pop()
-  ?.toLowerCase();
-
-const selectedPouch = selectedFilename
-  ? Object.entries(managedPouches).find(([path]) =>
-      path.toLowerCase().endsWith("/" + selectedFilename)
-    )?.[1].default
-  : undefined;
-
-const pouchImage = selectedPouch || fallbackPouch;
+const heroLabel = home?.heroLabel || "CTC Tea";
+const heroHeading = home?.heroHeading || site.brandName;
+const tagline = home?.tagline || "Strong, full-bodied chai for every home.";
+const pouchAlt = home?.pouchAltText || "Bakerlooms CTC tea pouch";
+const pouch = resolveManagedImage(home?.pouchImage) || fallbackPouch;
+const scrollHint = home?.scrollHint || "";
+const highlights = home?.highlights ?? [];
+const storySections = home?.storySections ?? [];
+const closingHeading = home?.closingHeading || "";
+const closingText = home?.closingText || "";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1"
-    />
-    <title>{brandName} {productType}</title>
-    <meta
-      name="description"
-      content={`${brandName} ${productType}. ${tagline}`}
-    />
-  </head>
+<BaseLayout description={tagline}>
+  <section class="flex min-h-[86svh] flex-col items-center justify-center gap-6 px-5 pb-10 pt-6 text-center">
+    <div id="pouch" class="w-full">
+      <Picture
+        src={pouch}
+        alt={pouchAlt}
+        formats={["avif", "webp"]}
+        widths={[400, 800, 1200, 1600]}
+        sizes="(max-width: 768px) 78vw, 520px"
+        loading="eager"
+        fetchpriority="high"
+        class="mx-auto h-auto w-auto max-h-[48svh] max-w-[78vw] rounded-3xl shadow-2xl"
+      />
+    </div>
 
-  <body class="bg-amber-50 text-emerald-950">
-    <main
-      class="min-h-svh flex flex-col items-center justify-center gap-6 px-6 py-6 text-center"
-    >
-      <div id="pouch">
-        <Picture
-          src={pouchImage}
-          alt={pouchAltText}
-          formats={["avif", "webp"]}
-          widths={[400, 800, 1200, 1600]}
-          sizes="(max-width: 768px) 85vw, 600px"
-          loading="eager"
-          fetchpriority="high"
-          class="mx-auto h-auto w-auto max-h-[55svh] max-w-[85vw] rounded-3xl shadow-2xl"
-        />
+    <div id="intro" class="max-w-2xl">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">
+        {heroLabel}
+      </p>
+      <h1 class="mt-2 text-5xl font-bold md:text-7xl">{heroHeading}</h1>
+      <p class="mt-3 text-lg text-emerald-800">{tagline}</p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="/tea" class="rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-amber-50 transition hover:bg-emerald-800">
+          See the tea
+        </a>
+        <a href="/contact" class="rounded-full border border-emerald-900/20 px-6 py-3 text-sm font-semibold text-emerald-900 transition hover:border-emerald-900/40">
+          Contact us
+        </a>
       </div>
+    </div>
 
-      <div id="intro">
-        <p
-          class="text-sm font-semibold uppercase tracking-widest text-orange-600"
-        >
-          {productType}
-        </p>
+    {scrollHint && (
+      <p class="text-xs uppercase tracking-[0.3em] text-emerald-700/70">{scrollHint}</p>
+    )}
+  </section>
 
-        <h1 class="mt-2 text-5xl font-bold md:text-7xl">
-          {brandName}
-        </h1>
-
-        <p class="mt-3 text-lg text-emerald-800">
-          {tagline}
-        </p>
+  {highlights.length > 0 && (
+    <section class="mx-auto max-w-6xl px-5 py-14">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {highlights.map((item, index) => (
+          <article
+            data-reveal
+            data-reveal-delay={(index * 0.08).toFixed(2)}
+            class="rounded-2xl border border-emerald-900/10 bg-white/60 p-6 shadow-sm"
+          >
+            <h2 class="text-lg font-semibold text-emerald-950">{item.title}</h2>
+            <p class="mt-2 text-emerald-800">{item.text}</p>
+          </article>
+        ))}
       </div>
-    </main>
+    </section>
+  )}
 
-    <script>
-      import { animate } from "motion";
+  {storySections.map((section, index) => {
+    const image = resolveManagedImage(section.image);
+    const flipped = index % 2 === 1;
 
-      animate(
-        "#pouch",
-        {
-          opacity: [0, 1],
-          scale: [0.92, 1],
-          y: [30, 0],
-        },
-        { duration: 1 }
-      );
+    return (
+      <section class="mx-auto max-w-6xl px-5 py-10">
+        {image ? (
+          <div class="grid items-center gap-10 md:grid-cols-2">
+            <div data-reveal class={flipped ? "md:order-2" : ""}>
+              <h2 class="text-3xl font-semibold text-emerald-950">{section.heading}</h2>
+              <p class="mt-4 leading-relaxed text-emerald-800">{section.text}</p>
+            </div>
+            <figure data-reveal class={flipped ? "md:order-1" : ""}>
+              <Picture
+                src={image}
+                alt={section.imageAlt || ""}
+                formats={["avif", "webp"]}
+                widths={[400, 800, 1200]}
+                sizes="(max-width: 768px) 90vw, 520px"
+                loading="lazy"
+                class="h-auto w-full rounded-3xl shadow-lg"
+              />
+            </figure>
+          </div>
+        ) : (
+          <div data-reveal class="mx-auto max-w-3xl text-center">
+            <h2 class="text-3xl font-semibold text-emerald-950">{section.heading}</h2>
+            <p class="mt-4 leading-relaxed text-emerald-800">{section.text}</p>
+          </div>
+        )}
+      </section>
+    );
+  })}
 
-      animate(
-        "#intro",
-        {
-          opacity: [0, 1],
-          y: [20, 0],
-        },
-        {
-          duration: 0.8,
-          delay: 0.4,
-        }
-      );
-    </script>
-  </body>
-</html>
+  {(closingHeading || closingText) && (
+    <section class="mx-auto max-w-6xl px-5 py-16">
+      <div data-reveal class="rounded-3xl bg-emerald-900 px-6 py-14 text-center text-amber-50">
+        {closingHeading && <h2 class="text-3xl font-semibold md:text-4xl">{closingHeading}</h2>}
+        {closingText && <p class="mx-auto mt-4 max-w-2xl text-amber-100/90">{closingText}</p>}
+        <a href="/tea" class="mt-8 inline-block rounded-full bg-amber-50 px-7 py-3 text-sm font-semibold text-emerald-950 transition hover:bg-white">
+          View the packs
+        </a>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  import { animate } from "motion";
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduced) {
+    animate("#pouch", { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 1 });
+    animate("#intro", { opacity: [0, 1], y: [20, 0] }, { duration: 0.8, delay: 0.35 });
+  }
+</script>

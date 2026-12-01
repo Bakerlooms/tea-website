@@ -1,5 +1,24 @@
-brandName: Bakerlooms
-productType: CTC Tea
+heroLabel: CTC Tea
+heroHeading: Bakerlooms
 tagline: Strong, full-bodied chai for every home.
-pouchImage: /src/assets/managed/homepage/pouchImage.png
+pouchImage: /src/assets/managed/homepage/pouchImage.jpg
 pouchAltText: Bakerlooms CTC tea pouch
+scrollHint: Scroll to explore
+highlights:
+  - title: Built for chai
+    text: Draft text. CTC granules release colour and strength quickly, so the cup stays bold even after milk and sugar.
+  - title: Sealed for freshness
+    text: Draft text. Every pouch is sealed soon after packing so the aroma reaches your kitchen intact.
+  - title: Honest pricing
+    text: Draft text. Everyday tea at a fair price, with no inflated claims on the pack.
+storySections:
+  - heading: From leaf to granule
+    text: Draft text. Describe here how the leaf is processed into CTC granules, and what makes your tea different from the rest.
+    image: ''
+    imageAlt: ''
+  - heading: The cup you already know
+    text: Draft text. Describe the taste, the strength and the way the tea behaves with milk, sugar, ginger and cardamom.
+    image: ''
+    imageAlt: ''
+closingHeading: Brewed for everyday mornings
+closingText: Draft text. Add a closing line that invites visitors to look at the packs or get in touch.

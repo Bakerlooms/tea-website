@@ -1,0 +1,24 @@
+---
+import { toBlocks } from "../lib/text";
+
+interface Props {
+  text?: string | null;
+}
+
+const { text } = Astro.props;
+const blocks = toBlocks(text);
+---
+
+<div class="space-y-4 text-emerald-900">
+  {blocks.map((block) =>
+    block.type === "heading" ? (
+      <h2 class="pt-4 text-2xl font-semibold text-emerald-950">{block.text}</h2>
+    ) : block.type === "list" ? (
+      <ul class="list-disc space-y-2 pl-6">
+        {block.items.map((item) => <li>{item}</li>)}
+      </ul>
+    ) : (
+      <p class="leading-relaxed">{block.text}</p>
+    )
+  )}
+</div>
