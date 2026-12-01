@@ -30,13 +30,13 @@ export default config({
         pouchImage: fields.image({
           label: 'Tea pouch image',
           description: 'Upload the main pouch image shown when the website opens.',
-          directory: 'public/images/homepage',
-          publicPath: '/images/homepage/',
+          directory: 'src/assets/managed/homepage',
+          publicPath: '/src/assets/managed/homepage/',
         }),
 
         pouchAltText: fields.text({
           label: 'Pouch image description',
-          description: 'A short description for accessibility and search engines.',
+          description: 'Describe the pouch for accessibility and search engines.',
           validation: { isRequired: true },
         }),
       },

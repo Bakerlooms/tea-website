@@ -64,7 +64,7 @@ The essential content, pouch, navigation and buying controls must load before th
 - Cloudflare Workers with static assets for hosting.
 - Git and a private GitHub repository for source control.
 - Wrangler for Cloudflare deployment.
-- Keystatic packages installed for the local visual content editor. Configuration is the next step.
+- Keystatic is installed and configured as the local visual content editor.
 
 Planned only when required:
 
@@ -121,26 +121,28 @@ Completed:
 
 ## Current pouch asset
 
-- Current file: src/assets/pouch.jpg
-- Current dimensions: 1600 by 1561 pixels.
-- This image is temporary.
-- The owner intends to replace it later.
-- The homepage currently imports this file directly through Astro's asset system.
-
+- Keystatic-managed image directory: src/assets/managed/homepage.
+- Current managed image: src/assets/managed/homepage/pouchImage.jpg.
+- Original fallback image retained at src/assets/pouch.jpg.
+- The owner can replace the visible pouch through the Keystatic Homepage editor.
+- Homepage images selected through Keystatic remain inside the project and Git repository.
+- Astro generates responsive AVIF and WebP versions during the website build.
 ## Current homepage
 
 The homepage currently has:
 
+- Homepage content loaded from src/content/homepage.yaml through the Keystatic Reader API.
+- Editable brand name, product type, tagline, pouch image and pouch description.
 - A warm cream background.
-- The temporary pouch centred in the first screen.
+- The tea pouch centred in the first screen.
 - A CTC Tea label.
 - A Bakerlooms heading.
 - Placeholder tagline: Strong, full-bodied chai for every home.
 - Motion-based entrance animation.
-- Responsive image generation through Astro.
+- Responsive AVIF and WebP image generation through Astro.
+- The original pouch file as a fallback if no Keystatic image is available.
 
-The design is an early technical test, not the final website design.
-
+The design remains an early technical test, not the final website design.
 ## Performance rules
 
 - The pouch must be visible quickly without waiting for animation JavaScript.
@@ -171,7 +173,7 @@ The design is an early technical test, not the final website design.
 
 ## Content editing plan
 
-Keystatic will be installed in local mode first.
+Keystatic is installed in local mode.
 
 It should eventually allow the owner to edit:
 
@@ -190,9 +192,13 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Confirm that the local Keystatic editor opens and saves homepage text correctly.
+Test editing the homepage through Keystatic:
 
-After that, connect the public homepage to the Keystatic content and image fields without breaking the responsive image and Cloudflare deployment setup.
+- Change the tagline and save it.
+- Confirm that the local homepage updates.
+- Test replacing the pouch image when the final source image is available.
+
+After the editor test, create a simple repeatable save-and-publish process.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -226,3 +232,12 @@ After that, connect the public homepage to the Keystatic content and image field
 - Confirmed that the local Keystatic dashboard opens at http://127.0.0.1:4321/keystatic.
 - The local development server must remain running while Keystatic is used.
 - The next task is to connect the public homepage and pouch image to the Keystatic fields.
+### 1 December 2026: Connected the homepage to Keystatic
+
+- Connected the public homepage to the Keystatic Homepage singleton.
+- The brand name, product type, tagline, pouch image and image description are now editable through Keystatic.
+- Moved the managed pouch copy into src/assets/managed/homepage.
+- Retained src/assets/pouch.jpg as a safe fallback.
+- Kept the pouch inside Astro's asset pipeline so responsive AVIF and WebP images are generated during builds.
+- Confirmed that the production website builds successfully.
+- The pouch remains the first product visitors see.

@@ -1,22 +1,63 @@
 ---
 import "../styles/global.css";
 import { Picture } from "astro:assets";
-import pouch from "../assets/pouch.jpg";
-const brand = "Bakerlooms";
+import { createReader } from "@keystatic/core/reader";
+import keystaticConfig from "../../keystatic.config";
+import fallbackPouch from "../assets/pouch.jpg";
+
+const reader = createReader(process.cwd(), keystaticConfig);
+const savedHomepage = await reader.singletons.homepage.read();
+
+const brandName = savedHomepage?.brandName || "Bakerlooms";
+const productType = savedHomepage?.productType || "CTC Tea";
+const tagline =
+  savedHomepage?.tagline || "Strong, full-bodied chai for every home.";
+const pouchAltText =
+  savedHomepage?.pouchAltText || "Bakerlooms CTC tea pouch";
+
+const managedPouches = import.meta.glob<{
+  default: typeof fallbackPouch;
+}>(
+  "/src/assets/managed/homepage/**/*.{jpg,jpeg,png,webp,avif}",
+  { eager: true }
+);
+
+const selectedFilename = savedHomepage?.pouchImage
+  ?.split("/")
+  .pop()
+  ?.toLowerCase();
+
+const selectedPouch = selectedFilename
+  ? Object.entries(managedPouches).find(([path]) =>
+      path.toLowerCase().endsWith("/" + selectedFilename)
+    )?.[1].default
+  : undefined;
+
+const pouchImage = selectedPouch || fallbackPouch;
 ---
+
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{brand} CTC Tea</title>
-    <meta name="description" content="Bakerlooms CTC tea." />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>{brandName} {productType}</title>
+    <meta
+      name="description"
+      content={`${brandName} ${productType}. ${tagline}`}
+    />
   </head>
+
   <body class="bg-amber-50 text-emerald-950">
-    <main class="min-h-svh flex flex-col items-center justify-center gap-6 px-6 py-6 text-center">
+    <main
+      class="min-h-svh flex flex-col items-center justify-center gap-6 px-6 py-6 text-center"
+    >
       <div id="pouch">
         <Picture
-          src={pouch}
-          alt="Bakerlooms CTC tea pouch"
+          src={pouchImage}
+          alt={pouchAltText}
           formats={["avif", "webp"]}
           widths={[400, 800, 1200, 1600]}
           sizes="(max-width: 768px) 85vw, 600px"
@@ -25,16 +66,48 @@ const brand = "Bakerlooms";
           class="mx-auto h-auto w-auto max-h-[55svh] max-w-[85vw] rounded-3xl shadow-2xl"
         />
       </div>
+
       <div id="intro">
-        <p class="text-sm font-semibold uppercase tracking-widest text-orange-600">CTC Tea</p>
-        <h1 class="mt-2 text-5xl md:text-7xl font-bold">{brand}</h1>
-        <p class="mt-3 text-lg text-emerald-800">Strong, full-bodied chai for every home.</p>
+        <p
+          class="text-sm font-semibold uppercase tracking-widest text-orange-600"
+        >
+          {productType}
+        </p>
+
+        <h1 class="mt-2 text-5xl font-bold md:text-7xl">
+          {brandName}
+        </h1>
+
+        <p class="mt-3 text-lg text-emerald-800">
+          {tagline}
+        </p>
       </div>
     </main>
+
     <script>
       import { animate } from "motion";
-      animate("#pouch", { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 1 });
-      animate("#intro", { opacity: [0, 1], y: [20, 0] }, { duration: 0.8, delay: 0.4 });
+
+      animate(
+        "#pouch",
+        {
+          opacity: [0, 1],
+          scale: [0.92, 1],
+          y: [30, 0],
+        },
+        { duration: 1 }
+      );
+
+      animate(
+        "#intro",
+        {
+          opacity: [0, 1],
+          y: [20, 0],
+        },
+        {
+          duration: 0.8,
+          delay: 0.4,
+        }
+      );
     </script>
   </body>
 </html>
