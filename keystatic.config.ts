@@ -82,6 +82,7 @@ export default config({
         }),
         pouchAltText: fields.text({ label: "Pouch image description" }),
         scrollHint: fields.text({ label: "Scroll hint text" }),
+
         highlights: fields.array(
           fields.object({
             title: fields.text({ label: "Title" }),
@@ -92,6 +93,38 @@ export default config({
             itemLabel: (props) => props.fields.title.value || "Highlight",
           }
         ),
+
+        scrollStory: fields.object(
+          {
+            enabled: fields.checkbox({
+              label: "Show the scroll story section",
+              defaultValue: true,
+            }),
+            label: fields.text({ label: "Small label" }),
+            heading: fields.text({ label: "Heading" }),
+            intro: multiline("Introduction"),
+            posterImage: fields.image({
+              label: "Still picture",
+              description:
+                "Shown until the numbered scroll pictures are added to src/assets/managed/scroll.",
+              directory: "src/assets/managed/scroll-poster",
+              publicPath: "/src/assets/managed/scroll-poster/",
+            }),
+            posterAlt: fields.text({ label: "Still picture description" }),
+            steps: fields.array(
+              fields.object({
+                caption: fields.text({ label: "Caption" }),
+                text: multiline("Text"),
+              }),
+              {
+                label: "Scroll steps",
+                itemLabel: (props) => props.fields.caption.value || "Step",
+              }
+            ),
+          },
+          { label: "Scroll story" }
+        ),
+
         storySections: fields.array(
           fields.object({
             heading: fields.text({ label: "Heading" }),
@@ -108,6 +141,32 @@ export default config({
             itemLabel: (props) => props.fields.heading.value || "Section",
           }
         ),
+
+        brewHeading: fields.text({ label: "Brewing section heading" }),
+        brewIntro: multiline("Brewing section introduction"),
+        brewSteps: fields.array(
+          fields.object({
+            title: fields.text({ label: "Step title" }),
+            text: multiline("Step text"),
+          }),
+          {
+            label: "Brewing steps",
+            itemLabel: (props) => props.fields.title.value || "Step",
+          }
+        ),
+
+        faqHeading: fields.text({ label: "Questions section heading" }),
+        faqs: fields.array(
+          fields.object({
+            question: fields.text({ label: "Question" }),
+            answer: multiline("Answer"),
+          }),
+          {
+            label: "Common questions",
+            itemLabel: (props) => props.fields.question.value || "Question",
+          }
+        ),
+
         closingHeading: fields.text({ label: "Closing heading" }),
         closingText: multiline("Closing text"),
       },

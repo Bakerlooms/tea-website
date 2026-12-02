@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 1 December 2026
+Last updated: 2 December 2026
 
 ## Purpose of this file
 
@@ -193,19 +193,23 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Continue building and testing the website on the temporary Cloudflare Workers address.
+Decide the scroll-story photography and supply the real business facts.
 
-The custom-domain migration is deliberately postponed until:
+Needed from the owner:
 
-- The main visual design and editable content are ready.
-- The final pouch image is installed.
-- Product names, pack sizes and prices are confirmed.
-- The contact form works and sends to quality@bakerlooms.com.
-- The cart and order system work.
-- Payments pass end-to-end testing in sandbox mode.
-- Policy wording and business details are ready for launch.
+- The final pouch photograph, ideally on a plain background.
+- The scroll-sequence concept, then 40 to 90 numbered photographs shot from one fixed camera position.
+- Confirmed product names, pack sizes, prices and stock status.
+- Confirmed telephone number, WhatsApp number, business address and FSSAI licence number.
+- The Bakerlooms origin story for the About page.
+- Delivery areas, delivery charges, dispatch times and refund rules for the policy pages.
 
-Do not change the Namecheap nameservers before that point. Near launch, verify all Zoho Mail DNS records, connect bakerlooms.com to Cloudflare, attach the domain to the Worker and test email before enabling live payments.
+Next development tasks, in order:
+
+- Build the contact form API on Cloudflare Workers with Turnstile, rate limiting, a stored copy of each message and delivery to quality@bakerlooms.com.
+- Add the cart and the server-priced checkout.
+- Add the payment provider in sandbox mode with verified, idempotent webhooks.
+- Connect bakerlooms.com and migrate DNS, verifying Zoho Mail first.
 ## Change log
 
 ### 30 November 2026: Initial project record
@@ -362,3 +366,40 @@ Do not change the Namecheap nameservers before that point. Near launch, verify a
 - Zoho Mail must remain uninterrupted throughout development.
 - The Cloudflare DNS migration, Worker custom domain and www redirect will be completed together near launch.
 - The domain will be connected before production payment activation.
+### 1 December 2026: Added brand typography, the scroll story and the full homepage structure
+
+- Added the Fraunces and Inter web fonts, loaded with preconnect and display swap.
+- Defined font tokens in src/styles/global.css using the Tailwind theme block.
+- Added a canonical link, Open Graph URL and the site address to the Astro configuration.
+- Installed @astrojs/sitemap and enabled automatic sitemap generation.
+- Updated public/robots.txt to reference the sitemap.
+- Added src/components/ScrollStory.astro, a scroll-controlled picture-sequence section.
+- The scroll story reads numbered pictures from src/assets/managed/scroll and optimises them to WebP at build time.
+- While that folder is empty, the section shows an editable still picture with a gentle scroll-linked scale, so the website always works.
+- The scroll story is disabled automatically for reduced-motion users and for browsers reporting Save-Data or a 2G connection.
+- Frames are preloaded before sequence playback begins, and scroll handling is throttled with requestAnimationFrame.
+- Added src/assets/managed/scroll/README.txt with the frame naming and shooting rules.
+- Expanded the Keystatic homepage with a scroll-story group, brewing steps and a common-questions list.
+- Rebuilt the homepage with hero, highlights, scroll story, story sections, brewing steps, an accessible questions accordion and the closing call to action.
+- Replaced the placeholder draft wording with publishable copy that contains no invented claims, prices, awards or origin facts.
+- Kept the pouch as the first thing visitors see.
+- Build validation now also checks the sitemap, robots file and key homepage content before publication.
+### 2 December 2026: Published website update
+
+- Summary: Added brand fonts, the scroll story section and the full homepage structure
+- Files included in this update:
+- AI_WEBSITE_CONTEXT.md
+- astro.config.mjs
+- keystatic.config.ts
+- package.json
+- package-lock.json
+- public/robots.txt
+- src/assets/managed/scroll/
+- src/components/ScrollStory.astro
+- src/content/homepage.yaml
+- src/layouts/BaseLayout.astro
+- src/pages/index.astro
+- src/styles/global.css
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.

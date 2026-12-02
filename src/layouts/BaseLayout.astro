@@ -17,6 +17,7 @@ const pageTitle = title
   : `${site.brandName} CTC Tea`;
 
 const pageDescription = description || site.shortDescription;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
@@ -26,13 +27,24 @@ const pageDescription = description || site.shortDescription;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta name="theme-color" content="#022c22" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap"
+    />
+
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
+
     <style is:global>
       html { scroll-behavior: smooth; }
       .js [data-reveal] { opacity: 0; transform: translateY(24px); }
@@ -44,7 +56,10 @@ const pageDescription = description || site.shortDescription;
   </head>
 
   <body class="bg-amber-50 text-emerald-950 antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-emerald-950 focus:px-4 focus:py-2 focus:text-amber-50">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-emerald-950 focus:px-4 focus:py-2 focus:text-amber-50"
+    >
       Skip to content
     </a>
 
