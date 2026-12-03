@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 2 December 2026
+Last updated: 3 December 2026
 
 ## Purpose of this file
 
@@ -193,24 +193,23 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Decide the scroll-story photography and supply the real business facts.
+Add prices and product photos in Keystatic. Next build tasks in order: contact form API (D1 + email to quality@bakerlooms.com + rate limit 5/IP/10 min), then server-priced cart and checkout, then Razorpay sandbox payments and webhooks, then domain connection.
 
-Needed from the owner:
-
-- The final pouch photograph, ideally on a plain background.
-- The scroll-sequence concept, then 40 to 90 numbered photographs shot from one fixed camera position.
-- Confirmed product names, pack sizes, prices and stock status.
-- Confirmed telephone number, WhatsApp number, business address and FSSAI licence number.
-- The Bakerlooms origin story for the About page.
-- Delivery areas, delivery charges, dispatch times and refund rules for the policy pages.
-
-Next development tasks, in order:
-
-- Build the contact form API on Cloudflare Workers with Turnstile, rate limiting, a stored copy of each message and delivery to quality@bakerlooms.com.
-- Add the cart and the server-priced checkout.
-- Add the payment provider in sandbox mode with verified, idempotent webhooks.
-- Connect bakerlooms.com and migrate DNS, verifying Zoho Mail first.
 ## Change log
+
+
+### 2026-12-03 - Product pages and Keystatic products collection
+
+- Added Keystatic collection `products` in `src/keystatic/products.ts`, registered in `keystatic.config.ts`.
+- Product entries are JSON files at `src/content/products/<slug>.json`. Images upload to `public/images/products/`.
+- Fields per product: name, slug, SKU, weight (g), price (blank until set), max qty per order, branded flag, plain-packaging acknowledgement flag, in-stock toggle, sort order, short description, long description, features list, packaging note, image and alt text.
+- Products created: `bakerlooms-ctc-250g` (250 g retail, max 10/order) and `bakerlooms-ctc-5kg-bulk` (5 kg plain pack, max 5/order, acknowledgement required).
+- Added `src/lib/products.ts`: reads JSON entries, exposes `getAllProducts`, `getProduct`, `formatWeight`, `formatPrice`, `paragraphs`.
+- Replaced `src/pages/tea.astro` with `src/pages/tea/index.astro` (product grid) and `src/pages/tea/[slug].astro` (detail page). Old file is in the backup folder.
+- Quantity selector is clamped server-side to `maxQty`. 5 kg products show a plain-packaging acknowledgement modal before adding to order.
+- Selections stored in `localStorage` under `bakerlooms_cart`: slug, sku, name, qty, maxQty, bulkPackagingAcknowledged, acknowledgedAt, updatedAt. This is a stub until the server cart is built. Billing must re-read prices and qty limits from the server and must record `bulkPackagingAcknowledged` against every 5 kg order line.
+- Prices intentionally null, show "Price coming soon". Set them in Keystatic when ready.
+- No claims or guarantees in product descriptions: blend of selected CTC teas from estates across India, taste, colour and aroma only.
 
 ### 30 November 2026: Initial project record
 
@@ -400,6 +399,23 @@ Next development tasks, in order:
 - src/layouts/BaseLayout.astro
 - src/pages/index.astro
 - src/styles/global.css
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
+### 3 December 2026: Published website update
+
+- Summary: Add product pages, Keystatic products collection and bulk packaging acknowledgement
+- Files included in this update:
+- .gitignore
+- AI_WEBSITE_CONTEXT.md
+- keystatic.config.ts
+- public/images/
+- src/content/products/bakerlooms-ctc-250g.json
+- src/content/products/bakerlooms-ctc-5kg-bulk.json
+- src/keystatic/
+- src/lib/products.ts
+- src/pages/tea.astro
+- src/pages/tea/
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.

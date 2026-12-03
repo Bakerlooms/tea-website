@@ -1,4 +1,5 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
+import { productsCollection } from './src/keystatic/products';
 
 const multiline = (label: string, description?: string) =>
   fields.text({ label, description, multiline: true });
@@ -223,6 +224,7 @@ export default config({
   },
 
   collections: {
+    products: productsCollection,
     products: collection({
       label: "Products",
       path: "src/content/products/*",

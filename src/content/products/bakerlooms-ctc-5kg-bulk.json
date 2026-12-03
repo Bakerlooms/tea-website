@@ -1,0 +1,25 @@
+{
+  "name": "Bakerlooms CTC Chai - 5 kg Bulk Pack",
+  "sku": "BL-CTC-5KG",
+  "weightGrams": 5000,
+  "price": null,
+  "maxQty": 5,
+  "branded": false,
+  "requiresBulkAck": true,
+  "inStock": true,
+  "order": 2,
+  "shortDescription": "The same estate-blended CTC tea in a plain 5 kg pack, for kitchens that go through a lot of chai. Suited to restaurants, cafes and catering.",
+  "longDescription": "The same carefully blended CTC tea that goes into our retail pouch, in a single 5 kg pack for working kitchens.\n\nBlended from tea sourced across estates in India for colour, body and aroma that stay consistent from batch to batch, which matters when chai is being brewed all day.\n\nSupplied in plain, non-branded packaging. No retail label and no decorative pouch, just tea in a food-safe sealed pack. 5 kg net weight.",
+  "features": [
+    "The same estate-blended CTC tea as the retail pack",
+    "Consistent colour, body and aroma across batches",
+    "5 kg net weight in a single pack",
+    "Plain, non-branded, food-safe packaging",
+    "No retail label or decorative outer",
+    "Maximum 5 packets per order",
+    "Intended for restaurants, cafes and catering"
+  ],
+  "packagingNote": "This product is delivered in plain, non-branded bulk packaging. It will not arrive in a Bakerlooms retail pouch. Please confirm you understand before adding it to your order.",
+  "image": null,
+  "imageAlt": ""
+}

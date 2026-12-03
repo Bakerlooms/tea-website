@@ -1,0 +1,25 @@
+{
+  "name": "Bakerlooms CTC Chai - 250 g",
+  "sku": "BL-CTC-250",
+  "weightGrams": 250,
+  "price": null,
+  "maxQty": 10,
+  "branded": true,
+  "requiresBulkAck": false,
+  "inStock": true,
+  "order": 1,
+  "shortDescription": "A blend of carefully selected CTC teas from estates across India. Made for a strong, full-bodied chai with a bright colour and an aroma that fills the kitchen.",
+  "longDescription": "Every batch of Bakerlooms CTC Chai is blended from tea drawn from estates across India, each one adding something of its own: depth of colour, body in the cup, a note in the aroma that lingers after the glass is empty.\n\nIt is a tea built for a proper boil. It takes milk without going flat, and settles into the kind of chai that tastes familiar from the first sip.\n\nPacked in a sealed pillow pouch to keep it fresh. 250 g net weight, for brewing at home.",
+  "features": [
+    "Blended from CTC tea sourced across multiple Indian estates",
+    "Strong, full-bodied character made for milk chai",
+    "Bright, rich colour in the cup",
+    "Aroma you notice from the first boil",
+    "Sealed pillow pouch",
+    "250 g net weight",
+    "Maximum 10 packets per order"
+  ],
+  "packagingNote": "",
+  "image": null,
+  "imageAlt": ""
+}
