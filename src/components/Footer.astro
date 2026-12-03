@@ -1,68 +1,83 @@
 ---
-import { getSiteSettings } from "../lib/site";
+import { settings, businessAddress } from '../lib/settings';
+import { footer, copyrightLine } from '../lib/footer';
+import { footerLegalLinks } from '../lib/legal';
 
-const site = await getSiteSettings();
-const year = new Date().getFullYear();
-
-const addressLines = site.addressLines
-  .split("\n")
-  .map((line) => line.trim())
-  .filter(Boolean);
-
-const policies = [
-  { href: "/policies/terms", label: "Terms and conditions" },
-  { href: "/policies/privacy", label: "Privacy policy" },
-  { href: "/policies/refunds", label: "Refunds and cancellations" },
-  { href: "/policies/shipping", label: "Shipping policy" },
-];
+const legalLinks = footer.autoListLegalPages ? footerLegalLinks() : [];
+const columnCount = footer.columns.length + (legalLinks.length ? 1 : 0);
+const gridClass = columnCount >= 3 ? 'sm:grid-cols-3' : columnCount === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-1';
 ---
 
-<footer class="mt-20 bg-emerald-950 text-amber-50">
-  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
-    <div>
-      <p class="text-xl font-bold">{site.brandName}</p>
-      <p class="mt-3 max-w-xs text-sm text-amber-100/80">{site.shortDescription}</p>
-      {site.fssaiNumber && (
-        <p class="mt-4 text-xs text-amber-100/70">FSSAI licence: {site.fssaiNumber}</p>
+<footer class="mt-20 border-t border-stone-200 bg-stone-50">
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_2fr]">
+      <div>
+        <p class="text-lg font-semibold text-stone-900">{settings.tradeName || settings.siteName}</p>
+        {footer.tagline && <p class="mt-2 max-w-sm text-sm leading-relaxed text-stone-600">{footer.tagline}</p>}
+
+        {footer.showBusinessDetails && businessAddress() && (
+          <address class="mt-4 not-italic text-sm leading-relaxed text-stone-600">{businessAddress()}</address>
+        )}
+
+        {footer.showContact && (
+          <div class="mt-4 space-y-1 text-sm text-stone-600">
+            {settings.email && <p><a href={`mailto:${settings.email}`} class="hover:underline">{settings.email}</a></p>}
+            {settings.phone && <p><a href={`tel:${settings.phone.replace(/\s+/g, '')}`} class="hover:underline">{settings.phone}</a></p>}
+            {settings.supportHours && <p class="text-stone-500">{settings.supportHours}</p>}
+          </div>
+        )}
+
+        {footer.showSocial && settings.socialLinks.length > 0 && (
+          <ul class="mt-4 flex flex-wrap gap-3 text-sm">
+            {settings.socialLinks.map((link) => (
+              <li><a href={link.url} target="_blank" rel="noopener" class="text-stone-700 underline underline-offset-2 hover:text-stone-900">{link.platform}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {columnCount > 0 && (
+        <div class={`grid gap-8 ${gridClass}`}>
+          {footer.columns.map((column) => (
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500">{column.title}</h2>
+              <ul class="mt-3 space-y-2 text-sm">
+                {column.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.url}
+                      target={link.newTab ? '_blank' : undefined}
+                      rel={link.newTab ? 'noopener' : undefined}
+                      class="text-stone-700 hover:text-stone-900 hover:underline"
+                    >{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          {legalLinks.length > 0 && (
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500">{footer.legalHeading}</h2>
+              <ul class="mt-3 space-y-2 text-sm">
+                {legalLinks.map((link) => (
+                  <li><a href={link.url} class="text-stone-700 hover:text-stone-900 hover:underline">{link.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       )}
     </div>
 
-    <div>
-      <p class="text-sm font-semibold uppercase tracking-widest text-amber-200">Contact</p>
-      <ul class="mt-4 space-y-2 text-sm text-amber-100/90">
-        {site.email && (
-          <li><a class="hover:text-white" href={`mailto:${site.email}`}>{site.email}</a></li>
-        )}
-        {site.phone && (
-          <li><a class="hover:text-white" href={`tel:${site.phone.replace(/\s+/g, "")}`}>{site.phone}</a></li>
-        )}
-        {site.whatsapp && (
-          <li><a class="hover:text-white" href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`}>WhatsApp</a></li>
-        )}
-        {addressLines.map((line) => <li>{line}</li>)}
-      </ul>
-
-      {(site.instagramUrl || site.facebookUrl) && (
-        <ul class="mt-4 flex gap-4 text-sm text-amber-100/90">
-          {site.instagramUrl && <li><a class="hover:text-white" href={site.instagramUrl}>Instagram</a></li>}
-          {site.facebookUrl && <li><a class="hover:text-white" href={site.facebookUrl}>Facebook</a></li>}
-        </ul>
-      )}
+    <div class="mt-10 border-t border-stone-200 pt-6 text-sm text-stone-500">
+      <div class="flex flex-wrap gap-x-6 gap-y-1">
+        {footer.showFssai && settings.fssaiNumber && <span>FSSAI licence {settings.fssaiNumber}</span>}
+        {footer.showGstin && settings.gstin && <span>GSTIN {settings.gstin}</span>}
+        {footer.paymentNote && <span>{footer.paymentNote}</span>}
+      </div>
+      <p class="mt-3">{copyrightLine()}</p>
+      {footer.bottomNote && <p class="mt-2 text-xs leading-relaxed text-stone-500">{footer.bottomNote}</p>}
     </div>
-
-    <div>
-      <p class="text-sm font-semibold uppercase tracking-widest text-amber-200">Information</p>
-      <ul class="mt-4 space-y-2 text-sm text-amber-100/90">
-        {policies.map((item) => (
-          <li><a class="hover:text-white" href={item.href}>{item.label}</a></li>
-        ))}
-      </ul>
-    </div>
-  </div>
-
-  <div class="border-t border-amber-100/10">
-    <p class="mx-auto max-w-6xl px-5 py-5 text-xs text-amber-100/60">
-      &copy; {year} {site.brandName}. All rights reserved.
-    </p>
   </div>
 </footer>

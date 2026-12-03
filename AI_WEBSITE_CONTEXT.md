@@ -193,11 +193,24 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Fill in Store settings in Keystatic (business details, FSSAI, shipping text, marketplace links and logos), add prices and product photos. Then: contact form API, server-priced cart and checkout (must honour the online-orders switch), Razorpay sandbox, domain connection.
+Owner enters: Footer text, all four legal pages, shipping zones and charges, Store settings business details. Then code: contact form API (D1 + email + Turnstile + rate limit), cart and server-priced checkout honouring the online-orders switch and quoteShipping(), Razorpay sandbox with webhook-only order creation, domain connection.
 
 ## Change log
 
 
+
+
+### 2026-12-04 - Footer, legal pages, shipping rate table, orders schema
+
+- Keystatic singleton `Footer` (`src/keystatic/footer.ts`, data `src/content/footer/index.json`, read by `src/lib/footer.ts`): tagline, toggles for business details / FSSAI / GSTIN / contact / social, link columns, legal column heading, auto-list legal pages, payment note, copyright with `{year}`, bottom small print. Rendered by `Footer.astro` which is now included in BaseLayout.
+- Keystatic collection `Legal pages` (`src/keystatic/legal.ts`, entries `src/content/legal/<slug>.json`, read by `src/lib/legal.ts`): title, order, show in footer, last updated, summary, intro, numbered sections (heading, text, bullets), closing text, contact block toggle, pincode checker toggle, SEO fields, noindex. Pages served at `/policies/<slug>` by `src/pages/policies/[slug].astro`; index at `/policies`.
+- Seeded empty legal pages: terms, privacy, refunds, shipping. All text to be entered by the owner. Refunds are not offered; the owner writes the policy accordingly. Empty pages show a "being prepared" notice.
+- Keystatic singleton `Shipping and delivery charges` (`src/keystatic/shipping.ts`, data `src/content/shipping/index.json`, read by `src/lib/shipping.ts`): mode (flat / pincode table / courier API), charge label, free-above threshold, flat rate, pincode rate table (zone label, match by exact / prefix / range, base charge, hidden extra charge, delivery estimate, COD flag, enabled), weight steps with hidden add-on, overweight add-on, unlisted pincode handling with default base + hidden extra, unserviced message, COD switch and fee, courier provider name (keys are Worker secrets, never in Keystatic), fallback to table if courier fails, pending message, checker heading and button, pickup option, dispatch note.
+- Extra charges are never displayed separately. `quoteShipping()` returns a single `charge` = base + extra + weight add-on, shown under one label. The database keeps `shipping_base_paise` and `shipping_extra_paise` separately for the owner's records only.
+- `src/pages/shipping-rates.json.ts` publishes a static JSON of combined totals (never the split) for the browser checker. `PincodeChecker.astro` is on every product page (uses the product weight) and on any legal page with the checker toggle on. Checkout must requote on the server with `quoteShipping()`; the browser figure is a preview only.
+- `database/schema/001_orders.sql` (not yet applied): customers, addresses (shipping and billing), orders, order_items (sku, unit weight, packaging type, qty, max qty at purchase, unit price, line total, hsn, bulk acknowledgement + time), payment_events (unique event id for idempotency), contact_requests, and view `order_lookup` so any one of name / email / phone / pincode / order number returns the full order. Money stored in paise as integers.
+- `database/ORDER_NUMBERS.md`: order number = `BL-` + 10 random characters from an unambiguous alphabet, generated server-side with `crypto.getRandomValues` only after webhook signature verification, UNIQUE index with retry on collision, never edited.
+- No customer accounts. Customers are rows keyed by details, not logins.
 
 ### 2026-12-04 - Store settings singleton and full product schema
 
@@ -450,6 +463,31 @@ Fill in Store settings in Keystatic (business details, FSSAI, shipping text, mar
 - src/lib/settings.ts
 - src/pages/tea/[slug].astro
 - src/pages/tea/index.astro
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
+### 4 December 2026: Published website update
+
+- Summary: Add footer, legal pages, shipping rate table, pincode checker and orders schema
+- Files included in this update:
+- AI_WEBSITE_CONTEXT.md
+- database/
+- keystatic.config.ts
+- src/components/Footer.astro
+- src/components/shop/PincodeChecker.astro
+- src/content/footer/
+- src/content/legal/
+- src/content/shipping/
+- src/keystatic/footer.ts
+- src/keystatic/legal.ts
+- src/keystatic/shipping.ts
+- src/lib/footer.ts
+- src/lib/legal.ts
+- src/lib/shipping.ts
+- src/pages/policies/[slug].astro
+- src/pages/policies/index.astro
+- src/pages/shipping-rates.json.ts
+- src/pages/tea/[slug].astro
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.

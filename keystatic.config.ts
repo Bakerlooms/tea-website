@@ -1,6 +1,9 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
 import { productsCollection } from './src/keystatic/products';
 import { settingsSingleton } from './src/keystatic/settings';
+import { legalPagesCollection } from './src/keystatic/legal';
+import { shippingSingleton } from './src/keystatic/shipping';
+import { footerSingleton } from './src/keystatic/footer';
 
 const multiline = (label: string, description?: string) =>
   fields.text({ label, description, multiline: true });
@@ -41,6 +44,8 @@ export default config({
   },
 
   singletons: {
+    shipping: shippingSingleton,
+    footer: footerSingleton,
     settings: settingsSingleton,
     siteSettings: singleton({
       label: "Site settings",
@@ -226,6 +231,7 @@ export default config({
   },
 
   collections: {
+    legal: legalPagesCollection,
     products: productsCollection,
     products: collection({
       label: "Products",
