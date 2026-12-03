@@ -1,5 +1,6 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
 import { productsCollection } from './src/keystatic/products';
+import { settingsSingleton } from './src/keystatic/settings';
 
 const multiline = (label: string, description?: string) =>
   fields.text({ label, description, multiline: true });
@@ -40,6 +41,7 @@ export default config({
   },
 
   singletons: {
+    settings: settingsSingleton,
     siteSettings: singleton({
       label: "Site settings",
       path: "src/content/site-settings",

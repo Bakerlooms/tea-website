@@ -1,0 +1,27 @@
+---
+import type { MarketplaceLink } from '../../lib/settings';
+interface Props { links: MarketplaceLink[]; heading: string; note?: string; compact?: boolean; }
+const { links, heading, note, compact = false } = Astro.props;
+---
+{links.length > 0 && (
+  <div class={compact ? 'mt-4' : 'mt-6 rounded-2xl border border-stone-200 bg-stone-50 p-5'}>
+    <h3 class={compact ? 'text-xs font-semibold uppercase tracking-wide text-stone-500' : 'text-sm font-semibold text-stone-900'}>{heading}</h3>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener nofollow"
+            class="flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 hover:border-stone-400 hover:bg-stone-50"
+          >
+            {link.logo && <img src={link.logo} alt={link.logoAlt || link.name} width="20" height="20" loading="lazy" decoding="async" class="h-5 w-auto object-contain" />}
+            <span>{link.name}</span>
+          </a>
+          {!compact && link.note && <p class="mt-1 text-xs text-stone-500">{link.note}</p>}
+        </li>
+      ))}
+    </ul>
+    {!compact && note && <p class="mt-3 text-xs text-stone-500">{note}</p>}
+  </div>
+)}

@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 3 December 2026
+Last updated: 4 December 2026
 
 ## Purpose of this file
 
@@ -193,10 +193,23 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Add prices and product photos in Keystatic. Next build tasks in order: contact form API (D1 + email to quality@bakerlooms.com + rate limit 5/IP/10 min), then server-priced cart and checkout, then Razorpay sandbox payments and webhooks, then domain connection.
+Fill in Store settings in Keystatic (business details, FSSAI, shipping text, marketplace links and logos), add prices and product photos. Then: contact form API, server-priced cart and checkout (must honour the online-orders switch), Razorpay sandbox, domain connection.
 
 ## Change log
 
+
+
+### 2026-12-04 - Store settings singleton and full product schema
+
+- Added Keystatic singleton `Store settings` in `src/keystatic/settings.ts`, data at `src/content/settings/index.json`, read by `src/lib/settings.ts`.
+- Store settings controls: accept online orders (global switch), message when ordering is off, sold out badge text, always show marketplaces, marketplace heading and note, default marketplace links (name, URL, logo, alt, note, enabled), announcement bar (on/off, text, link), tea page heading and intro, currency symbol, business details (legal name, trade name, address, FSSAI, GSTIN, phone, WhatsApp, email, support hours), shipping summary, free-shipping threshold, flat rate, dispatch time, returns summary, payments enabled flag, payment methods note, reasons-to-buy strip, site name, default SEO title/description/share image, X handle, analytics ID (stored only), social links.
+- Products schema (`src/keystatic/products.ts`) expanded with: brand, hidden, per-product online ordering switch, badge, MRP, price note, min qty, net quantity label, pack type, gallery, ingredients, shelf life, storage, country of origin, product FSSAI (falls back to store), manufacturer details (falls back to store address), HSN code, brewing instructions, tasting notes, best for, specification rows, FAQs, use-default-marketplaces toggle, per-product marketplace links, SEO title/description/share image, search keywords, noindex, related products.
+- Sold-out logic in `availability()` (`src/lib/products.ts`): store switch off OR product switch off OR out of stock = sold out. Sold-out products show the badge under the image on `/tea` and on the product page, the quantity form is replaced by a message, and marketplace buttons appear (per-product links merged with store defaults unless the product opts out). `alwaysShowMarketplaces` shows them even when ordering is on.
+- New components: `src/components/shop/AnnouncementBar.astro` and `src/components/shop/MarketplaceLinks.astro`. Marketplace links open in a new tab with `rel="noopener nofollow"`.
+- Product pages emit schema.org Product JSON-LD (name, sku, brand, image, weight, offer with InStock/OutOfStock when a price exists).
+- Logos for marketplaces upload to `public/images/marketplaces/`, settings images to `public/images/settings/`.
+- Cart stub still writes to `localStorage` `bakerlooms_cart` (now also stores `minQty`). Server checkout must re-check `availability()` and the store switch before accepting any order.
+- Nothing yet reads `paymentsEnabled`, `analyticsId`, `freeShippingThreshold` or `flatShippingRate`; they are stored for the checkout and layout work.
 
 ### 2026-12-03 - Product pages and Keystatic products collection
 
@@ -416,6 +429,27 @@ Add prices and product photos in Keystatic. Next build tasks in order: contact f
 - src/lib/products.ts
 - src/pages/tea.astro
 - src/pages/tea/
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
+### 4 December 2026: Published website update
+
+- Summary: Add store settings, full product schema, sold-out mode and marketplace links
+- Files included in this update:
+- AI_WEBSITE_CONTEXT.md
+- keystatic.config.ts
+- public/images/marketplaces/
+- public/images/settings/
+- src/components/shop/
+- src/content/products/bakerlooms-ctc-250g.json
+- src/content/products/bakerlooms-ctc-5kg-bulk.json
+- src/content/settings/
+- src/keystatic/products.ts
+- src/keystatic/settings.ts
+- src/lib/products.ts
+- src/lib/settings.ts
+- src/pages/tea/[slug].astro
+- src/pages/tea/index.astro
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.

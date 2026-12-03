@@ -1,0 +1,12 @@
+---
+import { settings } from '../../lib/settings';
+const show = settings.announcementEnabled && settings.announcementText.length > 0;
+---
+{show && (
+  <div class="bg-stone-900 px-4 py-2 text-center text-sm text-white">
+    <span>{settings.announcementText}</span>
+    {settings.announcementLinkUrl && settings.announcementLinkLabel && (
+      <a href={settings.announcementLinkUrl} class="ml-2 underline underline-offset-2">{settings.announcementLinkLabel}</a>
+    )}
+  </div>
+)}

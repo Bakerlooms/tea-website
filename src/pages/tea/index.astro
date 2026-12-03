@@ -1,43 +1,84 @@
 ---
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllProducts, formatPrice, formatWeight } from '../../lib/products';
-const products = getAllProducts().filter((p) => p.inStock);
+import AnnouncementBar from '../../components/shop/AnnouncementBar.astro';
+import MarketplaceLinks from '../../components/shop/MarketplaceLinks.astro';
+import { settings } from '../../lib/settings';
+import { getVisibleProducts, availability, marketplacesFor, showMarketplaces, formatPrice, formatWeight } from '../../lib/products';
+
+const products = getVisibleProducts();
+const pageTitle = settings.teaPageHeading;
+const pageDescription = settings.teaPageIntro || settings.defaultSeoDescription;
 ---
 
-<BaseLayout title="Our tea" description="Bakerlooms CTC chai, blended from carefully selected teas from estates across India.">
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <AnnouncementBar />
+
   <section class="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-    <h1 class="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">Our tea</h1>
-    <p class="mt-4 max-w-2xl text-stone-600">
-      Strong, full-bodied chai for every home. Blended from carefully selected CTC teas from estates across India,
-      for a unique taste, a bright colour and an aroma you notice from the first boil.
-    </p>
+    <h1 class="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">{settings.teaPageHeading}</h1>
+    {settings.teaPageIntro && <p class="mt-4 max-w-2xl text-stone-600">{settings.teaPageIntro}</p>}
+
+    {!settings.onlineOrdersEnabled && settings.orderingDisabledMessage && (
+      <p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{settings.orderingDisabledMessage}</p>
+    )}
+
     <div class="mt-10 grid gap-8 sm:grid-cols-2">
-      {products.map((product) => (
-        <article class="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white">
-          <a href={`/tea/${product.slug}`} class="block aspect-[4/3] bg-stone-100">
-            {product.image ? (
-              <img src={product.image} alt={product.imageAlt || product.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
-            ) : (
-              <span class="flex h-full w-full items-center justify-center text-sm text-stone-400">Product photo coming soon</span>
+      {products.map((product) => {
+        const stock = availability(product);
+        const links = marketplacesFor(product);
+        return (
+          <article class="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <a href={`/tea/${product.slug}`} class="relative block aspect-[4/3] bg-stone-100">
+              {product.image ? (
+                <img src={product.image} alt={product.imageAlt || product.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              ) : (
+                <span class="flex h-full w-full items-center justify-center text-sm text-stone-400">Product photo coming soon</span>
+              )}
+              {product.badge && !stock.soldOut && (
+                <span class="absolute left-3 top-3 rounded-full bg-stone-900 px-3 py-1 text-xs font-medium text-white">{product.badge}</span>
+              )}
+            </a>
+
+            {stock.soldOut && (
+              <div class="border-y border-stone-200 bg-stone-100 px-6 py-2 text-center text-xs font-semibold uppercase tracking-wide text-stone-700">
+                {settings.soldOutBadgeText}
+              </div>
             )}
-          </a>
-          <div class="flex flex-1 flex-col p-6">
-            <h2 class="text-xl font-semibold text-stone-900">
-              <a href={`/tea/${product.slug}`} class="hover:underline">{product.name}</a>
-            </h2>
-            <p class="mt-1 text-sm text-stone-500">{formatWeight(product.weightGrams)} net weight</p>
-            <p class="mt-3 flex-1 text-sm leading-relaxed text-stone-600">{product.shortDescription}</p>
-            {!product.branded && (
-              <p class="mt-3 inline-flex w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">Plain, non-branded packaging</p>
-            )}
-            <div class="mt-5 flex items-center justify-between">
-              <span class="text-base font-semibold text-stone-900" set:html={formatPrice(product.price)} />
-              <a href={`/tea/${product.slug}`} class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">View details</a>
+
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-xl font-semibold text-stone-900">
+                <a href={`/tea/${product.slug}`} class="hover:underline">{product.name}</a>
+              </h2>
+              <p class="mt-1 text-sm text-stone-500">{product.netQuantityLabel || formatWeight(product.weightGrams)} net weight</p>
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-stone-600">{product.shortDescription}</p>
+
+              {!product.branded && (
+                <p class="mt-3 inline-flex w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">Plain, non-branded packaging</p>
+              )}
+
+              {showMarketplaces(product) && (
+                <MarketplaceLinks links={links} heading={settings.marketplaceSectionHeading} compact={true} />
+              )}
+
+              <div class="mt-5 flex items-center justify-between gap-3">
+                <span class="text-base font-semibold text-stone-900">{formatPrice(product.price)}</span>
+                <a href={`/tea/${product.slug}`} class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">View details</a>
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
+
+    {settings.usps.length > 0 && (
+      <div class="mt-14 grid gap-6 border-t border-stone-200 pt-10 sm:grid-cols-3">
+        {settings.usps.map((usp) => (
+          <div>
+            <h3 class="text-sm font-semibold text-stone-900">{usp.title}</h3>
+            <p class="mt-1 text-sm text-stone-600">{usp.text}</p>
+          </div>
+        ))}
+      </div>
+    )}
   </section>
 </BaseLayout>
