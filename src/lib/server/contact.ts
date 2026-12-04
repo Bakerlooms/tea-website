@@ -1,0 +1,80 @@
+import { validateContact, type RawContact } from './validate';
+import { getDb, ensureContactTable, insertContact, markEmailed } from './db';
+import { checkRateLimit } from './ratelimit';
+import { verifyTurnstile } from './turnstile';
+import { sendContactEmail } from './email';
+import { clientIp, hashIp } from './hash';
+
+export const RATE_LIMIT = 5;
+export const RATE_WINDOW_MINUTES = 10;
+export const MAX_BODY_BYTES = 20 * 1024;
+
+export type ContactOutcome = {
+  status: number; ok: boolean; code: string; message: string;
+  errors: Record<string, string>; stored: boolean; emailed: boolean;
+};
+
+function reply(status: number, ok: boolean, code: string, message: string,
+  errors: Record<string, string> = {}, stored = false, emailed = false): ContactOutcome {
+  return { status, ok, code, message, errors, stored, emailed };
+}
+
+export async function handleContact(request: Request, env: any, raw: RawContact): Promise<ContactOutcome> {
+  const ip = clientIp(request);
+  const salt = env && env.IP_SALT ? String(env.IP_SALT) : 'bakerlooms-default-salt';
+  const ipHash = await hashIp(ip, salt);
+
+  const db = getDb(env);
+  if (db) { try { await ensureContactTable(db); } catch { /* must never block a customer */ } }
+
+  const limit = await checkRateLimit(db, ipHash, RATE_LIMIT, RATE_WINDOW_MINUTES);
+  if (!limit.allowed) {
+    return reply(429, false, 'rate-limited',
+      'You have sent several messages already. Please wait about ten minutes, or email us directly.');
+  }
+
+  const result = validateContact(raw, Date.now());
+  if (!result.ok) {
+    return reply(422, false, 'invalid', 'Please check the highlighted fields.', result.errors);
+  }
+
+  if (result.trap) {
+    return reply(200, true, 'accepted', 'Thank you. Your message has been received.');
+  }
+
+  const turnstile = await verifyTurnstile(env, String(raw.turnstileToken || ''), ip);
+  if (turnstile.configured && !turnstile.ok) {
+    return reply(403, false, 'challenge-failed',
+      'We could not confirm you are a person. Please reload the page and try again.');
+  }
+
+  if (!db) {
+    return reply(503, false, 'no-storage',
+      'Our message system is being set up. Please email us at quality@bakerlooms.com and we will reply.');
+  }
+
+  let id: number | null = null;
+  try {
+    id = await insertContact(db, {
+      name: result.value.name, email: result.value.email, phone: result.value.phone,
+      subject: result.value.subject, message: result.value.message, ipHash,
+      userAgent: (request.headers.get('user-agent') || '').slice(0, 200),
+      spamScore: result.spamScore, trap: '', turnstile: turnstile.detail, source: 'website',
+    });
+  } catch {
+    return reply(500, false, 'store-failed',
+      'Something went wrong saving your message. Please email us at quality@bakerlooms.com.');
+  }
+
+  const send = await sendContactEmail(env, {
+    id, name: result.value.name, email: result.value.email, phone: result.value.phone,
+    subject: result.value.subject, message: result.value.message, receivedAt: new Date().toISOString(),
+  });
+
+  if (id !== null) {
+    try { await markEmailed(db, id, send.sent, send.error); } catch { /* message is already safe */ }
+  }
+
+  return reply(200, true, 'accepted',
+    'Thank you. Your message has been received and we will reply soon.', {}, true, send.sent);
+}

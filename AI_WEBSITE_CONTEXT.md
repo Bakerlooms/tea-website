@@ -4,7 +4,17 @@ Last updated: 4 December 2026
 
 ## Purpose of this file
 
-This is the permanent technical and decision record for the Bakerlooms website. Any AI or developer working on the site must read this file before making changes and update it after every feature, design, configuration or deployment change.
+This is the permanent technical and decision record for the Bakerlooms website. Any AI or developer working on the site must read this file before making changes and update it after ## Waiting on the owner
+
+| # | Task | Blocks | Where |
+|---|------|--------|-------|
+| 1 | Verify a destination address for Cloudflare email, or create a Resend API key | Email delivery. Messages are stored safely in D1 meanwhile | Cloudflare dashboard > Email Routing, or resend.com |
+| 2 | Create Turnstile site key and secret | Nothing. Honeypot, timing trap and rate limit are active | Cloudflare dashboard > Turnstile |
+| 3 | Enter footer text, store business details and the four legal pages | Razorpay approval; finished footer and policy pages | /keystatic |
+| 4 | Enter shipping zones and charges | Accurate delivery charges at checkout | /keystatic |
+| 5 | Razorpay KYC: PAN, bank, business registration, GST, FSSAI | Live payments (sandbox can be built first) | razorpay.com |
+| 6 | Move bakerlooms.com nameservers to Cloudflare; verify Zoho Mail | Live domain | Namecheap + Cloudflare |
+every feature, design, configuration or deployment change.
 
 Never store passwords, API keys, payment secrets or private customer information in this file.
 
@@ -193,12 +203,26 @@ Structural layout changes and complex animation logic will continue to be suppli
 
 ## Immediate next task
 
-Owner enters: Footer text, all four legal pages, shipping zones and charges, Store settings business details. Then code: contact form API (D1 + email + Turnstile + rate limit), cart and server-priced checkout honouring the online-orders switch and quoteShipping(), Razorpay sandbox with webhook-only order creation, domain connection.
+Cart and server-priced checkout: cart state, server-side price lookup, honour the online-orders switch, re-check availability, requote shipping with quoteShipping(), server-side quantity limits. Then the Razorpay sandbox with webhook-only order creation.
 
 ## Change log
 
 
 
+
+
+### 2026-12-04 - Contact form API (Cloudflare adapter + Vite plugin, D1 storage)
+
+- Confirmed the project uses @astrojs/cloudflare v13/v14 on @cloudflare/vite-plugin. The adapter sets `main` and the ASSETS binding itself and writes its own wrangler.json into the build output, which `wrangler deploy` reads. Setting `main`/`assets` in the root config broke the earlier builds; both are now left to the adapter.
+- Root wrangler config: added `nodejs_compat` and the D1 binding `DB` only. Any stale `_worker.js` main field is stripped.
+- D1 database `bakerlooms-db` (id `000cd3fa-3bb8-430d-911d-2021f36a02b2`) bound as `DB`, schema applied locally and remotely.
+- Server modules in `src/lib/server/`: validate, hash, db, ratelimit, turnstile, email, contact, env (binding resolver that works with both `locals.runtime.env` and `cloudflare:workers`).
+- `POST /api/contact`: same-origin check, 20 KB cap, JSON and form encoding, rate limit 5 per IP per 10 minutes, honeypot and timing traps, Turnstile (skipped until configured), store in D1 first, then email. Email failure never fails the request.
+- `GET /api/health`: `{ok:true}` publicly; binding details in dev only.
+- `ContactForm.astro` added to the contact page; `/contact/sent` thank-you page for the no-JavaScript path.
+- `database/schema/002_contact_messages.sql` is the authoritative contact table.
+- `.dev.vars` created locally with a random IP salt (gitignored); `.dev.vars.example` documents every variable.
+- Follow-up: the old "form will be added when configured" placeholder line on the contact page can be removed on the next edit.
 
 ### 2026-12-04 - Footer, legal pages, shipping rate table, orders schema
 
@@ -488,6 +512,27 @@ Owner enters: Footer text, all four legal pages, shipping zones and charges, Sto
 - src/pages/policies/index.astro
 - src/pages/shipping-rates.json.ts
 - src/pages/tea/[slug].astro
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
+### 4 December 2026: Published website update
+
+- Summary: Add contact form API: D1 storage, rate limit, traps, email adapter
+- Files included in this update:
+- .dev.vars.example
+- AI_WEBSITE_CONTEXT.md
+- astro.config.mjs
+- database/schema/001_orders.sql
+- database/schema/002_contact_messages.sql
+- package.json
+- package-lock.json
+- src/components/ContactForm.astro
+- src/lib/server/
+- src/pages/api/
+- src/pages/contact.astro
+- src/pages/contact/
+- src/pages/policies/[slug].astro
+- wrangler.jsonc
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.

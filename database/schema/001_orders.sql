@@ -102,19 +102,6 @@ CREATE TABLE IF NOT EXISTS payment_events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_order ON payment_events (order_id);
 
-CREATE TABLE IF NOT EXISTS contact_requests (
-  id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  name            TEXT NOT NULL,
-  email           TEXT NOT NULL,
-  phone           TEXT,
-  subject         TEXT,
-  message         TEXT NOT NULL,
-  ip_hash         TEXT,
-  emailed         INTEGER NOT NULL DEFAULT 0,
-  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_contact_email   ON contact_requests (email);
-CREATE INDEX IF NOT EXISTS idx_contact_created ON contact_requests (created_at);
 
 -- One row per order with the customer and address details joined,
 -- so searching by name, email, phone, pincode or order number returns everything.

@@ -1,4 +1,6 @@
 {
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [ { "binding": "DB", "database_name": "bakerlooms-db", "database_id": "000cd3fa-3bb8-430d-911d-2021f36a02b2" } ],
   "name": "tea-website",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist" }
