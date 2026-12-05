@@ -812,3 +812,16 @@ This section supersedes conflicting older descriptions, but older entries remain
 - FAIL: /contact/ genuine acceptance not verified; stored=0 valid=0; owner reference=TS-06 verification service unavailable.
 - Genuine browser acceptance: INCOMPLETE/FAILED. No verification bypass applied.
 - Evidence: bakerlooms-captcha-repair.txt. No customer information, raw tokens, secrets, DNS or payments changed. Synthetic records retained where actually stored. Dependency review remains pending.
+
+### 2026-12-05T16:26:44 - Siteverify transport failure and targeted repair (prepublication)
+
+- At a11eb9d, previous deployed application b05edb1 passed 14 offline tests and build/local/live smoke checks but genuine contact submission returned TS-06 and D1 contained zero matching rows. Both forged-token checks also returned TS-06 before and after matching secret re-entry. Browser widget displayed success; owner reported hidden cursor at password prompt, expected getpass behavior. Secret format and protected presence checks passed, not proof of correct upstream authentication.
+- Prior TS-06 conflated fetch exceptions, non-success HTTP, parsing failure and provider internal-error; exact root cause unknown. This repair adopts documented Worker URL-encoded Siteverify POST, omits optional remoteip, uses AbortController timeout, rejects redirects and separates fixed failure categories. Recognized negative JSON is classified even on non-2xx; acceptance requires HTTP success and exact hostname/action. No CAPTCHA bypass, no test keys, no secret changes or raw error payload logging.
+- Reference: https://developers.cloudflare.com/turnstile/spin/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
+- Existing dependency audit (4 high, 1 low) still pending; no dependencies changed in this outage repair. Cashfree only deferred; Namecheap DNS, email, analytics and other pending tasks unchanged.
+
+### 2026-12-05 16:26 - Publication candidate
+
+- Isolate Siteverify transport and provider errors
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

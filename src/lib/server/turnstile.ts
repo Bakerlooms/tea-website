@@ -5,30 +5,46 @@ const providerCodes: Record<string,string> = {
   'missing-input-response':'TS-01', 'invalid-input-response':'TS-03',
   'timeout-or-duplicate':'TS-04', 'bad-request':'TS-05', 'internal-error':'TS-06'
 };
-export async function verifyTurnstile(env: any, token: string, ip: string, hostname: string, action: string): Promise<TurnstileResult> {
+export async function verifyTurnstile(env: any, token: string, _ip: string, hostname: string, action: string): Promise<TurnstileResult> {
   const rawSecret = env?.TURNSTILE_SECRET_KEY;
   if (rawSecret === undefined || rawSecret === null || rawSecret === '') return { configured: false, ok: true, detail: 'skipped' };
   const reject = (detail: string): TurnstileResult => ({ configured: true, ok: false, detail });
   const secret = typeof rawSecret === 'string' ? rawSecret.trim() : '';
   if (!secret) return reject('TS-02');
   if (typeof token !== 'string' || !token || token.length > 2048) return reject('TS-01');
-  const body: Record<string,string> = { secret, response:token };
-  if (ip) body.remoteip = ip;
+  // Cloudflare's Worker example uses URL-encoded form data. remoteip is optional;
+  // omit it to isolate transport from IP formatting, not to relax token checks.
+  const body = new URLSearchParams({ secret, response: token });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:AbortSignal.timeout(8000)
-    });
-    if (!response.ok) return reject('TS-06');
-    const data: any = await response.json();
-    if (data?.success !== true) {
-      const codes = Array.isArray(data?.['error-codes']) ? data['error-codes'] : [];
-      for (const code of ['missing-input-secret','invalid-input-secret','missing-input-response','timeout-or-duplicate','invalid-input-response','bad-request','internal-error']) {
-        if (codes.includes(code)) return reject(providerCodes[code]);
-      }
-      return reject('TS-09');
+    let response: Response;
+    try {
+      response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body, signal: controller.signal, redirect: 'error'
+      });
+    } catch (err) {
+      // Fixed categories only. Never include exception messages or request contents.
+      const name = err instanceof Error ? err.name : '';
+      return reject(controller.signal.aborted || name === 'AbortError' || name === 'TimeoutError' ? 'TS-06-TIMEOUT' : name === 'TypeError' ? 'TS-06-FETCH-TYPE' : 'TS-06-FETCH');
     }
+    const http = Number.isInteger(response.status) && response.status >= 100 && response.status <= 599 ? String(response.status) : 'UNKNOWN';
+    let data: any;
+    try { data = await response.json(); }
+    catch { return reject(controller.signal.aborted ? 'TS-06-TIMEOUT' : 'TS-06-JSON-' + http); }
+    if (data?.success === false) {
+      const codes = Array.isArray(data['error-codes']) ? data['error-codes'] : [];
+      // Interpret documented negative responses even if HTTP is not 200.
+      for (const code of ['missing-input-secret','invalid-input-secret','missing-input-response','timeout-or-duplicate','invalid-input-response','bad-request','internal-error']) {
+        if (codes.includes(code)) return reject(code === 'internal-error' ? 'TS-06-PROVIDER-' + http : providerCodes[code]);
+      }
+      return reject(response.ok ? 'TS-09' : 'TS-06-HTTP-' + http);
+    }
+    if (!response.ok) return reject('TS-06-HTTP-' + http);
+    if (data?.success !== true) return reject('TS-06-SCHEMA-' + http);
     if (data.hostname !== hostname) return reject('TS-07');
     if (data.action !== action) return reject('TS-08');
     return { configured: true, ok: true, detail: 'passed' };
-  } catch { return reject('TS-06'); }
+  } finally { clearTimeout(timer); }
 }
