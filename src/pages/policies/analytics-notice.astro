@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { settings } from '../../lib/settings';
 import analytics from '../../content/analytics/config.json';
 import security from '../../content/security/intelligence.json';
 const active=analytics.enabled===true;
@@ -16,6 +17,6 @@ const active=analytics.enabled===true;
  <h2 class="text-xl font-semibold">Security</h2>
  <p>Our forms and APIs use anti-abuse controls independently of optional analytics. {security.enabled?'Selected rejected API requests may be recorded for investigation, including pseudonymous network references, approximate city/region/country, network operator and technical request references.':'Expanded security-event recording is currently switched off.'}</p>
  {security.enabled&&<p>Security records have a configured expiry of {security.retentionDays} days. {security.retainRawIp?'Full IP addresses are restricted to selected rejected requests and redacted from this event store after 30 days or earlier expiry.':'Full IP addresses are not retained in the expanded security-event store.'} Network indicators are not proof of someone’s identity or wrongdoing.</p>}
- <p>Contact <a class="underline" href="mailto:quality@bakerlooms.com">quality@bakerlooms.com</a> for privacy questions or requests. See our <a class="underline" href="/policies/privacy/">privacy policy</a>.</p>
+ <p>Contact <a class="underline" href={`mailto:${settings.email}`}>{settings.email}</a> for privacy questions or requests. See our <a class="underline" href="/policies/privacy/">privacy policy</a>.</p>
  </section>
 </BaseLayout>

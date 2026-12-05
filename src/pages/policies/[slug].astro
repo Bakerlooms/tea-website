@@ -2,6 +2,7 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Prose from '../../components/Prose.astro';
+import GrievanceContact from '../../components/GrievanceContact.astro';
 import PincodeChecker from '../../components/shop/PincodeChecker.astro';
 import { getLegalPages } from '../../lib/legal';
 import { reader } from '../../lib/site';
@@ -29,7 +30,11 @@ const legacy = !filled ? await (async()=>{
     {!filled && <p class="mt-6 rounded-lg bg-amber-100 p-4">This policy is being prepared and must be reviewed before launch.</p>}
     <div class="mt-8 space-y-6">
       {filled ? <><Prose text={page.intro}/>{page.sections.map(s=><section>{s.heading && <h2 class="mb-3 text-xl font-semibold">{s.heading}</h2>}<Prose text={s.body}/>{s.bullets.length>0 && <ul class="mt-3 list-disc space-y-2 pl-5">{s.bullets.map(b=><li>{b}</li>)}</ul>}</section>)}<Prose text={page.closingText}/></> : <Prose text={legacy?.body}/>}
-      {page.showContactBlock && <div class="rounded-lg border border-stone-200 p-5"><h2 class="font-semibold">Contact Bakerlooms</h2>{settings.addressLine1 && <p class="mt-2">{businessAddress()}</p>}{settings.email && <a class="mt-2 block underline" href={`mailto:${settings.email}`}>{settings.email}</a>}<a class="mt-2 block underline" href="/contact/">Contact page</a></div>}
+      {page.showContactBlock && <div class="rounded-lg border border-stone-200 p-5"><h2 class="font-semibold">Contact Bakerlooms</h2>{settings.addressLine1 && <p class="mt-2">{businessAddress()}</p>}{settings.email && <a class="mt-2 block underline" href={`mailto:${settings.email}`}>{settings.email}</a>}<a class="mt-2 block underline" href="/contact/">Contact page</a><GrievanceContact /></div>}
+      <nav aria-label="Related policies" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {getLegalPages().filter(p=>p.slug!==page.slug).map(p=><a class="underline" href={`/policies/${p.slug}/`}>{p.title}</a>)}
+      </nav>
+      {page.slug==='privacy' && <p class="text-sm"><a class="underline" href="/policies/analytics-notice/">Analytics and security notice</a></p>}
       {page.showPincodeChecker && <PincodeChecker/>}
     </div>
   </section>

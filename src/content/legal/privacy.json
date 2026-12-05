@@ -2,14 +2,55 @@
   "title": "Privacy Policy",
   "order": 2,
   "showInFooter": true,
-  "lastUpdated": null,
-  "summary": "",
-  "intro": "",
-  "sections": [],
-  "closingText": "",
+  "lastUpdated": "2026-12-05",
+  "summary": "How Bakerlooms handles enquiry, order, technical and optional analytics information.",
+  "intro": "The business identified below operates Bakerlooms and is responsible for its handling of personal information. This notice describes information collected through this website, why it is used, the parties who may receive it and the choices available to you. Features that are not yet enabled do not collect information through our optional integrations.",
+  "sections": [
+    {
+      "heading": "1. Information we receive",
+      "body": "When you contact us, we receive the details you submit, which may include your name, email address, telephone or WhatsApp number, company, quantity requested and message. When purchasing is available, we also process order details, billing and shipping addresses, PIN code, transaction references and delivery or refund history. We collect information necessary to respond to your request, fulfil orders and administer the business. Please do not provide unnecessary identity documents or payment credentials.",
+      "bullets": []
+    },
+    {
+      "heading": "2. Essential technical and security information",
+      "body": "Our hosting, security and website systems may process public IP addresses, request times, browser and device information, request references, approximate IP-derived geography and network operator information. Anti-abuse checks may use pseudonymous network identifiers, CAPTCHA results, and rate-limit or request-failure records to protect the website, visitors and transactions. Where expanded security logging is enabled, selected suspicious requests may be retained for investigation with restricted access. IP-derived location and network information are approximate and do not establish an individual’s identity. We do not seek precise GPS location, Wi-Fi passwords or persistent device fingerprints.",
+      "bullets": []
+    },
+    {
+      "heading": "3. Optional analytics and local storage",
+      "body": "Necessary technologies support security, cart functions and remembering privacy preferences. Optional measurement, when enabled, requires your affirmative permission. It may include Google Analytics for aggregate traffic and engagement, Microsoft Clarity for masked recordings and heatmaps on eligible pages, and first-party measurement of random session references, pages, interactions, approximate geography, device/network characteristics and performance. Information submitted in contact or payment forms is excluded from our custom analytics events. We do not intentionally send raw IP addresses, contact details or payment credentials as custom analytics parameters. Providers may independently process technical network data as part of their services. See the Analytics and security notice for current feature status where available. You may reject or withdraw optional analytics through Privacy choices when displayed; this does not prevent essential security checks or ordinary enquiries and purchases.",
+      "bullets": []
+    },
+    {
+      "heading": "4. Purposes and lawful processing",
+      "body": "We use relevant information to respond to enquiries, confirm and fulfil orders, communicate dispatch and delivery, verify transactions, manage cancellations and claims, keep accounting and statutory records, protect against fraud, maintain website reliability and comply with lawful requirements. Optional analytics is used to understand and improve the website with consent. We process information on the lawful grounds applicable to each purpose; we do not treat visiting the site as blanket consent for optional tracking or marketing.",
+      "bullets": []
+    },
+    {
+      "heading": "5. Service providers and disclosure",
+      "body": "Information may be shared only as reasonably necessary with hosting and security providers (including Cloudflare), email providers, authorised payment processors (including Cashfree once enabled), delivery partners, professional advisers and applicable analytics providers where consent is given. We may disclose relevant information where required by law, to competent authorities, or to establish or defend lawful claims. We do not sell personal information or provide customer details for unrelated third-party advertising. Providers may process data in other jurisdictions, subject to applicable restrictions and safeguards. We do not represent that all systems are hosted exclusively in India.",
+      "bullets": []
+    },
+    {
+      "heading": "6. Retention and safeguards",
+      "body": "We retain information for the relevant purpose, statutory record-keeping, dispute resolution and security obligations, rather than indefinitely by default. Optional first-party session records, where enabled, are intended for short-term retention; the Analytics and security notice describes configured periods. Applicable mandatory security-log, accounting and legal preservation obligations take precedence over routine deletion. Access restrictions, protected credentials, encrypted transport, backups and reasonable security measures are used to reduce risk. No internet service can guarantee absolute security. We will take appropriate action on a personal data breach, including notifications required by applicable law.",
+      "bullets": []
+    },
+    {
+      "heading": "7. Your choices and rights",
+      "body": "You may contact us to request information about relevant processing, access, correction, updating or deletion of your personal information, withdrawal of consent, or grievance resolution, as applicable under Indian law. We may reasonably verify your identity and retain information required for legal obligations or valid unresolved disputes. Withdrawal is prospective and does not invalidate earlier lawful processing. You may exercise applicable nomination and other statutory rights when available under the law. We will respond to requests within applicable time limits. Optional analytics is not intended for children; if you are under 18, please do not enable it and ask a parent or guardian to make any purchase or enquiry on your behalf. If we learn that information has been collected from a child contrary to applicable requirements, we will take appropriate corrective action.",
+      "bullets": []
+    },
+    {
+      "heading": "8. Contact and updates",
+      "body": "For privacy concerns or grievances, use the contact details below and identify the nature of your request without sending passwords, financial credentials or unnecessary documents. We may update this notice when our processing or the applicable law changes. Material changes to optional processing will be communicated and renewed consent requested when required.",
+      "bullets": []
+    }
+  ],
+  "closingText": "This policy is intended to be applied consistently with the Information Technology Act, 2000 and applicable rules, and the Digital Personal Data Protection Act, 2023 and its rules as their provisions take effect. Statutory rights and obligations prevail.",
   "showContactBlock": true,
   "showPincodeChecker": false,
-  "seoTitle": "",
-  "seoDescription": "",
+  "seoTitle": "Privacy Policy",
+  "seoDescription": "How Bakerlooms handles enquiry, order, technical and optional analytics information.",
   "noindex": false
 }

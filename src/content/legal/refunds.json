@@ -2,14 +2,50 @@
   "title": "Cancellation and Refund Policy",
   "order": 3,
   "showInFooter": true,
-  "lastUpdated": null,
-  "summary": "",
-  "intro": "",
-  "sections": [],
-  "closingText": "",
+  "lastUpdated": "2026-12-05",
+  "summary": "Our pre-dispatch cancellation, food-product return and evidence-based refund procedure.",
+  "intro": "This policy applies to purchases placed directly through the Bakerlooms website when online ordering is available. It distinguishes voluntary cancellation and change-of-mind returns from claims concerning defective, damaged or otherwise non-conforming goods.",
+  "sections": [
+    {
+      "heading": "1. Cancellation before dispatch",
+      "body": "You may request cancellation by contacting customer support with your order reference and registered contact details. A request received before the parcel is handed to the delivery carrier qualifies for cancellation and a refund of the amount paid for the cancelled order, including associated delivery charges for a wholly cancelled order. No cancellation fee is charged under this policy. We will confirm the outcome using the order records.",
+      "bullets": []
+    },
+    {
+      "heading": "2. Cancellation after dispatch",
+      "body": "Ordinary change-of-mind cancellation is not available once the parcel has been dispatched and dispatch notification has been sent by email. If a request is received after handover but notification is missing or disputed, we will review the circumstances and communicate the outcome. This restriction does not remove remedies for non-delivery, defects, incorrect supply or other breaches of applicable law.",
+      "bullets": []
+    },
+    {
+      "heading": "3. Returns and food safety",
+      "body": "Tea is a packaged food product. We do not accept discretionary returns or exchanges of correctly supplied, sound products on grounds such as a change of preference, ordering error or taste preference. We will consider claims for transit damage, broken seals, contamination, wrong or missing goods, material defects, misdescription, or delivery outside the agreed schedule where a remedy is required by law. A genuine food safety complaint remains eligible for review even if the pack has been opened to discover the defect. Do not consume suspect food.",
+      "bullets": []
+    },
+    {
+      "heading": "4. Evidence and notification",
+      "body": "Please report visible transit damage as soon as reasonably possible, preferably within 48 hours of receipt, so that packaging and carrier evidence can be preserved. Provide the order reference, a description of the issue, and where available clear photographs of the outer parcel, shipping label, affected pack, seal and batch/date markings. Retain the packaging and affected goods where safe to do so, pending instructions. An unboxing video is helpful but is not a mandatory condition. If photographs or other requested material cannot reasonably be supplied, explain why; we will assess other credible evidence. This reporting preference does not shorten statutory claim periods or bar latent defects.",
+      "bullets": []
+    },
+    {
+      "heading": "5. Claims assessment and collection",
+      "body": "We review the material provided against relevant dispatch, transaction and delivery records and may request reasonable clarification or arrange inspection. The assessment is based on the evidence, not solely on a courier delivery scan or the absence of an unboxing video. Do not return food without contacting us for safe collection or disposal instructions. For an accepted claim requiring return, we will arrange or bear reasonable return shipping costs as applicable. No customer is required to consume unsafe food or preserve it in an unsafe manner.",
+      "bullets": []
+    },
+    {
+      "heading": "6. Refund decisions and processing",
+      "body": "A properly cancelled pre-dispatch order and a substantiated transit-damage claim qualify for a refund of the relevant amount paid. Other legally eligible claims will receive the appropriate remedy. If only part of an order is affected, we will assess the affected goods and associated charges fairly; this does not limit a full refund where warranted. Approved refunds will be initiated promptly within applicable prescribed or reasonable periods, normally through the original payment method. We will communicate the refund reference when available; settlement time may depend on the payment provider or bank. We do not require an OTP, UPI PIN or fee to release a refund.",
+      "bullets": []
+    },
+    {
+      "heading": "7. Integrity of claims and grievances",
+      "body": "We expect accurate information and authentic supporting material. We may decline a claim that is demonstrably fabricated, duplicated or otherwise unsupported after a reasonable review, explain the basis and consider new relevant evidence. A good-faith complaint or incomplete evidence alone is not fraud. Complaints will be acknowledged within 48 hours and addressed within one month, subject to any shorter mandatory period. Contact customer support below. The National Consumer Helpline (1915) and competent consumer authorities remain available.",
+      "bullets": []
+    }
+  ],
+  "closingText": "This policy does not restrict statutory rights under the Consumer Protection Act, 2019 or applicable E-Commerce Rules, including mandatory remedies for defective, deficient, spurious, misdescribed or qualifying late-delivered goods.",
   "showContactBlock": true,
   "showPincodeChecker": false,
-  "seoTitle": "",
-  "seoDescription": "",
+  "seoTitle": "Cancellation and Refund Policy",
+  "seoDescription": "Our pre-dispatch cancellation, food-product return and evidence-based refund procedure.",
   "noindex": false
 }

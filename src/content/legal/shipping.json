@@ -2,14 +2,45 @@
   "title": "Shipping and Delivery Policy",
   "order": 4,
   "showInFooter": true,
-  "lastUpdated": null,
-  "summary": "",
-  "intro": "",
-  "sections": [],
-  "closingText": "",
+  "lastUpdated": "2026-12-05",
+  "summary": "Delivery coverage, PIN-code-based charges, dispatch, tracking and delivery exceptions.",
+  "intro": "This policy governs direct retail deliveries from Bakerlooms when online ordering is available. Bulk enquiries are considered separately and do not constitute accepted retail orders.",
+  "sections": [
+    {
+      "heading": "1. Delivery coverage and charges",
+      "body": "Delivery eligibility and charges depend on the destination PIN code, parcel weight and available carrier services. We do not promise nationwide serviceability or a flat shipping rate. Applicable charges and delivery estimates will be shown before you confirm a purchase, together with the payable total. If a PIN code is not serviceable or a charge cannot be determined, checkout will not be available until confirmed. No undisclosed compulsory charge will be added after order acceptance.",
+      "bullets": []
+    },
+    {
+      "heading": "2. Processing and dispatch",
+      "body": "Orders are processed after confirmed payment, availability and delivery information are validated. We will use reasonable care to pack products securely and meet applicable food safety and remaining shelf-life requirements at delivery. The dispatch and delivery estimates applicable to your order will be provided before acceptance when checkout is available. Dispatch notification and available carrier tracking details will be communicated using the contact details supplied with the order.",
+      "bullets": []
+    },
+    {
+      "heading": "3. Delivery details and attempts",
+      "body": "Provide a complete, accurate serviceable address, PIN code and reachable contact number. If you identify an error, contact us promptly; a change after dispatch cannot be guaranteed. A carrier may attempt delivery again or return an undeliverable parcel. We will review the circumstances before any redelivery arrangement, disclose any lawful additional charge in advance and handle refunds in accordance with applicable law. We will not impose an undisclosed penalty.",
+      "bullets": []
+    },
+    {
+      "heading": "4. Delays, loss and non-delivery",
+      "body": "Weather, transport disruption, local restrictions and other circumstances beyond reasonable control can affect delivery. Where a material delay or loss occurs, we will investigate and communicate the available options, including refund or other remedies where applicable. A courier tracking status alone is not conclusive evidence of receipt in a disputed delivery. We remain responsible for the obligations imposed on us by applicable consumer law; the force majeure exception for late delivery applies only to the extent permitted by law.",
+      "bullets": []
+    },
+    {
+      "heading": "5. Damaged or incorrect deliveries",
+      "body": "Inspect the parcel when reasonably possible. If the packaging is visibly damaged, a seal is broken, goods are missing or the product is incorrect, contact us promptly with the order reference and available evidence. Do not consume suspect food. Our Cancellation and Refund Policy sets out the claim review, return collection and refund procedure. We do not require an unboxing video as the sole proof of a legitimate claim.",
+      "bullets": []
+    },
+    {
+      "heading": "6. Support",
+      "body": "Contact customer support below for dispatch, tracking, delivery exceptions or any concern about product condition. Include the order reference if available. We will acknowledge consumer complaints within 48 hours and address them within one month, or earlier where required by law.",
+      "bullets": []
+    }
+  ],
+  "closingText": "Nothing in this policy excludes a remedy required by Indian consumer protection or food safety law.",
   "showContactBlock": true,
   "showPincodeChecker": true,
-  "seoTitle": "",
-  "seoDescription": "",
+  "seoTitle": "Shipping and Delivery Policy",
+  "seoDescription": "Delivery coverage, PIN-code-based charges, dispatch, tracking and delivery exceptions.",
   "noindex": false
 }

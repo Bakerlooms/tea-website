@@ -2,14 +2,60 @@
   "title": "Terms and Conditions",
   "order": 1,
   "showInFooter": true,
-  "lastUpdated": null,
-  "summary": "",
-  "intro": "",
-  "sections": [],
-  "closingText": "",
+  "lastUpdated": "2026-12-05",
+  "summary": "The terms governing use of this website and purchases of Bakerlooms products.",
+  "intro": "Bakerlooms is a brand operated by the business identified in the contact details below (referred to as “we”, “us” or “the business”). These terms apply to this website, its enquiries and purchases made directly through it. Please read them together with our privacy, shipping and cancellation and refund policies before placing an order.",
+  "sections": [
+    {
+      "heading": "1. Eligibility and use",
+      "body": "You must be legally competent to enter into a contract under Indian law to place an order. A minor may browse the website under appropriate supervision, but purchases must be made by a parent or lawful guardian. You must provide accurate contact, payment and delivery information and use the website lawfully.",
+      "bullets": []
+    },
+    {
+      "heading": "2. Product information",
+      "body": "Product descriptions, net quantity, pricing and applicable label declarations are provided to support an informed purchase. Tea is an agricultural product and natural variations in colour, aroma and flavour may occur between batches; this does not excuse a defect, adulteration or material departure from the advertised product. Follow the storage, preparation and date markings on the delivered pack. Do not consume food that appears contaminated or unsafe.",
+      "bullets": []
+    },
+    {
+      "heading": "3. Price, availability and order acceptance",
+      "body": "Prices are in Indian rupees. MRP includes applicable taxes; the payable price, taxes as applicable, delivery and any other compulsory or selected charges will be disclosed before confirmation. No optional purchase or charge will be preselected without your affirmative choice. Orders are subject to serviceability, availability and payment verification. Adding a product to a cart or receiving a payment reference is not a confirmation of acceptance. An accepted order will carry an order reference. If we cannot fulfil a paid order, we will notify you and refund the amount due. Confirmed orders will not be subjected to unilateral price increases.",
+      "bullets": []
+    },
+    {
+      "heading": "4. Payment and delivery",
+      "body": "When online checkout is available, payment must be made only through the authorised payment methods displayed at checkout. Payment credentials must never be sent by email or through the enquiry form. We verify payment independently before processing an order. Shipping coverage and charges depend on the delivery PIN code and the order. Please see the Shipping and Delivery Policy. Cancellation, returns and refunds are governed by the separate policy and applicable law.",
+      "bullets": []
+    },
+    {
+      "heading": "5. Accurate records and fair dealing",
+      "body": "Orders, enquiries and claims must be made in good faith. Fabricated evidence, altered invoices, duplicate claims for the same loss, unauthorised payment use, interference with website security and other unlawful conduct are not permitted. We may verify relevant order, payment, dispatch and delivery records and ask for proportionate supporting information. We assess discrepancies on their merits, communicate the reason for a decision and permit relevant clarification. We may restrict abusive access or reject substantiated fraudulent claims, subject to applicable law. This does not restrict genuine complaints, lawful reviews or access to consumer remedies.",
+      "bullets": []
+    },
+    {
+      "heading": "6. Intellectual property and external services",
+      "body": "Our original branding, packaging artwork, website content and other protected materials may not be reproduced or used commercially without permission, except as permitted by law. Third-party names and marks belong to their respective owners. Purchases made through independent marketplaces are subject to the relevant seller and platform terms and applicable law; this does not exclude any responsibility that the law places on us.",
+      "bullets": []
+    },
+    {
+      "heading": "7. Responsibility and unforeseen events",
+      "body": "We take reasonable care in operating the website and fulfilling accepted orders. Temporary interruptions and circumstances beyond reasonable control may affect availability or delivery. We will communicate material issues and provide remedies required by law. Nothing in these terms excludes liability for unsafe or defective products, negligence where exclusion is prohibited, fraud, unfair trade practices or any non-waivable consumer right.",
+      "bullets": []
+    },
+    {
+      "heading": "8. Complaints and governing law",
+      "body": "Indian law governs these terms, including applicable consumer protection, food safety and legal metrology requirements. Please submit complaints through the contact details below with the order reference, if available. We will acknowledge consumer complaints within 48 hours and work to redress them within one month of receipt, or earlier where required. You may also approach the National Consumer Helpline (1915) or a competent consumer commission, regulator or court. No provision requires you to waive statutory jurisdiction or remedies.",
+      "bullets": []
+    },
+    {
+      "heading": "9. Changes to terms",
+      "body": "We may revise these terms prospectively to reflect legal or operational changes. The terms applicable when an order was accepted continue to govern that order, subject to mandatory law. The date shown on this page identifies the latest revision.",
+      "bullets": []
+    }
+  ],
+  "closingText": "Nothing in these terms limits rights that cannot lawfully be excluded or restricted.",
   "showContactBlock": true,
   "showPincodeChecker": false,
-  "seoTitle": "",
-  "seoDescription": "",
+  "seoTitle": "Terms and Conditions",
+  "seoDescription": "The terms governing use of this website and purchases of Bakerlooms products.",
   "noindex": false
 }
