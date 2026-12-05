@@ -96,3 +96,13 @@ Unknown physical stock is not zero. An append-only movement ledger with atomic e
 - Live website and CAPTCHA verification: PASS
 
 Do not treat an isolated failure as failure of all modules. Preserve verified commits; never reset unrelated work. Retry only failed scopes after reviewing private report. No production restoration or data activation inferred from local tests.
+
+## 2026-12-05T13:49:32+00:00 — Windows local HTTP rejection interruption
+
+WinError 10053 while reading a 404 to a rejected POST; later unchanged tests passed. Do not classify as an inventory computation defect or proven antivirus/firewall issue. Test repeated synthetic rejection with no database access, preserve exact Origin/Host/token checks, bound reads by length and timeout, keep stock changes read-only. No retry of live mutations. Recovery outcomes:
+- Bounded rejected POST handling: PASS
+- Stock reconciliation and IST CSV: PASS
+- Private backup integrity: PASS
+- Read-only GA4 reporting authorization: PENDING
+- DNS cutover readiness: PENDING
+- Full regression and dependency audit: PASS

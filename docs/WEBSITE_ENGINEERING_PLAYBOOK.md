@@ -109,3 +109,7 @@ Distinguish physical count, availability flag and available-to-promise stock. Us
 ## Modular batch engineering
 
 Consolidate compatible work. Define a bounded file set and targeted tests for each independent module; stage and validate archive safety before committing. On local failure restore only uncommitted module-owned files, keep earlier commits, skip dependents, continue independent checks. Shared safety failures (dirty tree, Git divergence, uncertain commit or remote effects) block unsafe continuation. Journal actual module-level outcomes, then synchronize and export. Do not confuse pending owner inputs or disabled collection with completed production acceptance. Use concise final status and private detailed failure report only.
+
+## Rejected local HTTP request handling
+
+A server that closes while unread request body bytes remain may cause a TCP reset instead of a readable error on some stacks. Keep authorization checks first; only discard small, valid-length rejected bodies with a short timeout and never parse or execute them. Reject ambiguous framing and do not drain oversized bodies. Do not weaken CSRF controls or suppress test assertions. Distinguish a transport interruption from a failed business invariant, exercise repeated synthetic requests, and never retry an uncertain production mutation without verifying its result. Preserve independent successful modules and journal exact outcomes.

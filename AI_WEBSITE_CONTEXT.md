@@ -1002,3 +1002,15 @@ Owner confirmed inventory batch succeeded; explicitly requires maximum compatibl
 - Live website and CAPTCHA verification: PASS
 
 Successful local modules committed independently. Failed local modules rolled back only their scoped uncommitted paths where safe; dependent checks skipped. No public deployment, DNS, email, credential, payment, analytics activation, customer-record or stock-movement changes. Actual analytics authorization and live verification outcomes listed separately. Security persistence and expiry primitives remain dormant. See docs/CONSOLIDATED_OPERATIONS.md for all remaining launch gates. Detailed private run report retained outside Git. Final sync/export follows.
+
+## 2026-12-05T13:49:32+00:00 — Consolidated partial-batch recovery
+
+At revision 49a3d69, 10 checks/modules passed; stock reconciliation rolled back after WinError 10053 in an existing cross-origin local HTTP test. Its two new tests passed, and the same existing HTTP test later passed twice. Exact OS-level cause not established. An unread rejected request body is a plausible TCP reset mechanism. Recovery attempts bounded draining of valid small bodies before responding, without parsing or acting on rejected requests; unknown/oversized framing is not read. No retries of production mutations. Recover stock CSV and verify in isolated SQLite plus read-only live chain check; no stock writes. Other successful modules preserved. Actual outcomes:
+- Bounded rejected POST handling: PASS
+- Stock reconciliation and IST CSV: PASS
+- Private backup integrity: PASS
+- Read-only GA4 reporting authorization: PENDING
+- DNS cutover readiness: PENDING
+- Full regression and dependency audit: PASS
+
+No public deployment, DNS, email, credentials, payment, analytics or expanded security activation. External launch inputs remain pending; see docs/CONSOLIDATED_OPERATIONS.md. Detailed report retained privately. Owner requests consolidated batches and failure-only uploads.
