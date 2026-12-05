@@ -167,3 +167,16 @@ Independent failures remain isolated; no unsupported inference of malicious inte
 - Live business and policy content: PASS — verified
 
 Prevent unlawful blanket exclusions: preserve mandatory remedies, allow reasonable alternative evidence and distinguish policy preference from statutory deadline. Missing named grievance officer/phone and legal review remain launch blockers.
+
+## 2026-12-05T16:55:53+00:00 - Consolidated intelligence module outcomes
+
+- Visitor collection and security runtime: FAIL — RuntimeError
+- Private visitor and GA4 reporting: SKIP — prerequisite or shared state
+- D1 intelligence schema: SKIP — prerequisite or shared state
+- Retention Worker: SKIP — prerequisite or shared state
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: SKIP — prerequisite or shared state
+- Activation settings: SKIP — prerequisite or shared state
+- Full regressions and audit: PASS — verified
+
+Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.

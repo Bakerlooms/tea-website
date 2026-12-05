@@ -1103,3 +1103,20 @@ Actual batch outcomes:
 - Public website publication: PASS — public deployment and smoke tests completed
 - Live smoke and CAPTCHA verification: PASS — verified
 - Live business and policy content: PASS — verified
+
+## 2026-12-05T16:55:53+00:00 - Consolidated visitor and security intelligence
+
+Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approved expanded master tracking scope and consolidated independent updates. See docs/VISITOR_INTELLIGENCE.md for exact feature register, runtime scope, limits, provider responsibilities, activation/disable flags and retention requirements. No private report rows, secrets, or raw IPs in documentation.
+
+- Visitor collection and security runtime: FAIL — RuntimeError
+- Private visitor and GA4 reporting: SKIP — prerequisite or shared state
+- D1 intelligence schema: SKIP — prerequisite or shared state
+- Retention Worker: SKIP — prerequisite or shared state
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: SKIP — prerequisite or shared state
+- Activation settings: SKIP — prerequisite or shared state
+- Full regressions and audit: PASS — verified
+
+Pending: Expanded security logging OFF until policy, cron and metadata approval.
+
+No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.
