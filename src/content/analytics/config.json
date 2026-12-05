@@ -1,8 +1,8 @@
 {
-  "enabled": false,
+  "enabled": true,
   "ga4MeasurementId": "G-RZCHWXQH0K",
-  "clarityEnabled": false,
+  "clarityEnabled": true,
   "clarityProjectId": "zob7dxnya6",
-  "ga4Enabled": false,
+  "ga4Enabled": true,
   "firstPartyEnabled": false
 }
