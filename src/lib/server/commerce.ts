@@ -1,3 +1,4 @@
+import { boundedCommerceJson } from './commerce-request-json.mjs';
 import { getAllProducts } from '../products';
 import { settings } from '../settings';
 import { shipping, quoteShipping, matchRule } from '../shipping';
@@ -13,10 +14,11 @@ export async function safeBody(request: Request, max = 16384): Promise<Uint8Arra
   const out = new Uint8Array(size); let offset = 0; for (const chunk of chunks) { out.set(chunk,offset); offset += chunk.length; } return out;
 }
 export async function browserBody(request: Request): Promise<any> {
-  if (request.headers.get('origin') !== new URL(request.url).origin) fail(403,'origin','Request blocked.');
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) fail(415,'content-type','JSON required.');
+  if (request.headers.get('sec-fetch-site') === 'cross-site' || request.headers.get('origin') !== new URL(request.url).origin) fail(403,'origin','Request blocked.');
+  if (request.headers.get('content-encoding') && request.headers.get('content-encoding')?.toLowerCase() !== 'identity') fail(415,'content-type','Unsupported encoding.');
+  if (request.headers.get('content-type')?.split(';',1)[0].trim().toLowerCase() !== 'application/json') fail(415,'content-type','JSON required.');
   const bytes = await safeBody(request); let data: any;
-  try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { fail(400,'json','Invalid JSON.'); }
+  try { data = boundedCommerceJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes)); } catch { fail(400,'json','Invalid JSON.'); }
   if (!record(data)) fail(400,'json','Expected a JSON object.'); return data;
 }
 export function apiError(error: unknown) {
