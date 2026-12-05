@@ -1,6 +1,6 @@
 """Export a committed Bakerlooms release and its handoff journal. No live data or credentials exported intentionally."""
 from pathlib import Path, PurePosixPath
-import base64, hashlib, json, re, subprocess, sys, zipfile
+import base64, hashlib, json, re, subprocess, sys, zipfile, os, tempfile
 
 def git(*args):
     return subprocess.check_output(['git',*args])
@@ -30,10 +30,30 @@ def main():
     (out/'AI_WEBSITE_CONTEXT.md').write_text(journal,encoding='utf-8')
     manifest={'commit':revision,'sha256':digest,'archive':'bakerlooms-source.zip','tracked_paths':paths}
     (out/'source-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+    # Export maintained engineering knowledge from the same committed revision.
+    docs = {}
+    for name in ('START_HERE.md','WEBSITE_ENGINEERING_PLAYBOOK.md','INCIDENT_REGISTER.md'):
+        docs[name] = git('show',revision+':docs/'+name).decode('utf-8-sig')
+        (out/name).write_text(docs[name],encoding='utf-8')
+    manifest['knowledge_files'] = {name:hashlib.sha256((out/name).read_bytes()).hexdigest() for name in docs}
+    (out/'source-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     # A single-file option, outside Git to avoid recursively embedding snapshots.
     encoded=base64.b64encode(archive).decode('ascii')
-    portable=journal+'\n\n## Portable source archive (generated export, not the Git journal)\n\nCommit: '+revision+'\nSHA-256: '+digest+'\n\nThe following base64 encodes the complete Git archive at this revision. Decode it to a ZIP, verify its SHA-256, inspect paths and extract to an empty project directory. It contains tracked source and assets, not Git history, external account credentials, databases or untracked future media. Use the separate ZIP when possible; large embedded blocks may exceed an AI upload or context limit. Review tracked contents for accidentally committed secrets or private material before sharing; path checks are not a secret scanner.\n\n<!-- BAKERLOOMS_SOURCE_ZIP_BASE64_BEGIN -->\n'+ '\n'.join(encoded[i:i+120] for i in range(0,len(encoded),120))+'\n<!-- BAKERLOOMS_SOURCE_ZIP_BASE64_END -->\n'
+    portable=journal+'\n\n## Reusable engineering knowledge\n\n'+'\n\n'.join(docs.values())+'\n\n## Portable source archive (generated export, not the Git journal)\n\nCommit: '+revision+'\nSHA-256: '+digest+'\n\nThe following base64 encodes the complete Git archive at this revision. Decode it to a ZIP, verify its SHA-256, inspect paths and extract to an empty project directory. It contains tracked source and assets, not Git history, external account credentials, databases or untracked future media. Use the separate ZIP when possible; large embedded blocks may exceed an AI upload or context limit. Review tracked contents for accidentally committed secrets or private material before sharing; path checks are not a secret scanner.\n\n<!-- BAKERLOOMS_SOURCE_ZIP_BASE64_BEGIN -->\n'+ '\n'.join(encoded[i:i+120] for i in range(0,len(encoded),120))+'\n<!-- BAKERLOOMS_SOURCE_ZIP_BASE64_END -->\n'
     (out/'AI_WEBSITE_CONTEXT_PORTABLE.md').write_text(portable,encoding='utf-8')
+    # Publish latest pointer only after archive, journal, portable and knowledge files are written and verified.
+    assert hashlib.sha256(zip_path.read_bytes()).hexdigest()==digest
+    base=out.parent
+    def atomic_write(path, data):
+        fd,temp=tempfile.mkstemp(prefix='handoff-',dir=path.parent)
+        try:
+            with os.fdopen(fd,'w',encoding='utf-8',newline='\n') as f: f.write(data)
+            os.replace(temp,path)
+        finally:
+            if os.path.exists(temp): os.unlink(temp)
+    atomic_write(base/'START_HERE.md',docs['START_HERE.md'])
+    atomic_write(base/'LATEST.json',json.dumps({'commit':revision,'snapshot':out.name,'source_zip_sha256':digest,'read_first':out.name+'/START_HERE.md'},indent=2)+'\n')
+    print('Latest pointer: '+str(base/'LATEST.json'))
     print('Handoff folder: '+str(out));print('Source commit: '+revision);print('Source ZIP SHA-256: '+digest);print('Review before sharing; no private D1 export included.')
 
 if __name__=='__main__':

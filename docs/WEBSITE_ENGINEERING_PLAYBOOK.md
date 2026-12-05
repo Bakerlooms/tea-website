@@ -1,0 +1,63 @@
+# Website engineering playbook — transferable practices
+
+Updated 2026-12-05. Read alongside INCIDENT_REGISTER.md and the current project's journal. These practices are derived from Bakerlooms, but are not a mandate to use the same stack. Validate current official docs and the target project's constraints before applying them. Examples are historical unless marked verified.
+
+## 1. Start a new website or recover an existing one
+- Establish scope, budget, user journeys, ownership, country, legal obligations, accessibility, hosting, editorial workflow, email, payment and analytics requirements. Record open decisions instead of inventing business facts.
+- For an existing site, inspect actual source, lockfile, environment versions, Git status, remote revision, deployment state, database schemas and external configuration. Do not recreate working code blindly. Capture a source-only backup and a separate private database backup before risky changes.
+- For a new site choose the simplest maintainable architecture: static for content; server endpoints for secrets, validation, writes, payments; hybrid if both are needed. Select CMS and hosting according to actual requirements. Astro, Keystatic, Cloudflare Workers and D1 are one verified combination for this project, not universal defaults.
+- Use repository version control from the first change. Commit source, assets, lockfile, migrations, tests, configuration templates, documentation; ignore credentials, private data, build outputs, local runtime state and backup files. Inspect tracked files for accidentally committed private content. A filename filter is not a secret scanner.
+- Capture reproducible tool versions and installation commands. Use npm ci from reviewed lockfile for Node projects, not arbitrary latest versions. Keep deploy and local editor modes separate if runtime compatibility requires it.
+
+## 2. Implementation order and release gates
+1. Requirements and architecture, local repository and repeatable installation.
+2. Minimal working page and production-like preview; verify target deployment, protected diagnostics and rollback route.
+3. Content model, responsive layouts, navigation, accessibility, semantic markup, stable URLs, sitemap, canonical URLs, error pages and draft exclusion.
+4. Database migrations, backend validation, permissions, forms, authenticated admin, backup and restore.
+5. Security and genuine browser acceptance before public use; apply consent controls before optional analytics.
+6. Business workflows, inventory, fulfilment, notification delivery, monitoring, operational reporting.
+7. Provider integrations according to user priority, including payments if needed, and approved production data/settings.
+8. Domain migration only after DNS inventory and service-preservation plan; verify DNS, HTTPS, email and custom domain.
+9. End-to-end production acceptance, rollback readiness, performance, mobile, keyboard and assistive technology tests, then launch.
+
+Group compatible changes to reduce repeated interactions, but isolate active outages, migrations and provider changes when simultaneous changes would obscure causality. Use short phases within one guarded updater. Stop on unexpected revision or dirty working tree. Never reset, force-push or overwrite user changes to resolve a mismatch. Record the exact reviewed paths. Run unstaged and staged git diff --check before release; fix offending lines instead of disabling checks. Git commit and push are not proof of deployment. Build with the actual target adapter and inspect the generated config; verify runtime after deployment. Record source commit, documentation commit, deploy version, date, test evidence and pending status separately.
+
+## 3. Runtime compatibility and external API integration
+- Check framework/adapter/runtime compatibility dates, feature flags, generated configuration and lockfile, not just package docs for latest versions. Static prerendering and live Worker runtime differ; do not use build-time environment values for runtime secrets. Mocked Node tests do not prove Workers behavior.
+- Test third-party communication first using safe dummy requests from the actual target runtime. Distinguish missing input, local runtime exception, timeout, HTTP status, schema, upstream errors, credentials, context mismatch, business rules and storage. Keep sensitive details out of public errors. Protected diagnostic probes must be authenticated, bounded, fixed-destination and data-minimal; remove or restrict temporary probes after diagnosis.
+- For outbound credentialed requests use a fixed HTTPS endpoint, TLS verification, bounded timeout and no forwarding of credentials to redirects. Check whether redirect options are supported by deployed runtime. For the recorded Workers compatibility date 2026-11-01, manual redirect with explicit 3xx rejection worked; redirect:error did not. Recheck current docs on new projects.
+- Use official APIs/SDKs where compatible with runtime; validate all responses. Handle external retries deliberately, using provider idempotency where available. Never treat HTTP 200 alone as a business success.
+
+## 4. Form security and CAPTCHA acceptance
+- Validate allowed origin, size, content type, shape, types, lengths and business constraints server-side. Reject invalid inputs before paid or expensive upstream operations. Use parameterized queries and atomic rate-limit checks; do not trust arbitrary forwarded IP headers. Minimize PII and logs; define retention.
+- CAPTCHA sitekey is public, secret private. Confirm widget/hostname/action and exact runtime binding; use local test credentials only in isolated tests. Securely preflight a production secret with a deliberately invalid token before activating; a recognized invalid-token response demonstrates a usable credential/transport, not positive acceptance. Never log raw secrets or real tokens. A browser success badge is not proof of server success. Validate token server-side, success, hostname/action, expiry and replay. Fail closed on upstream failure and provide alternate contact channel. Test missing, forged, expired, reused and valid tokens; do not ask owner to repeat positive tests until negative checks show working transport and credential recognition. Confirm exactly one labelled DB record after real browser submission. Avoid blind key rotation and repeat deployments.
+- Use security headers for static assets and dynamic responses, separate public/private cache rules, CSP compatible with required integrations, clickjacking and MIME protections. Audit headers on live pages and APIs. Strict script CSP, monitoring and retention need separate validation.
+
+## 5. Database, administration and commerce
+- Version schema changes in migrations. Inspect live schema and backup before applying only unapplied migrations. Never use production data for unapproved test restores. Use local/isolated restore and integrity checks; actual provider recovery needs a separate rehearsal.
+- Keep PII out of CMS/Git. Administrative access needs auth, least privilege, loopback or appropriately secured server, audit trail and input validation. Read-only query validation is not proof of editing or fulfillment support. Use parameterized search and safe exports; exclude or label synthetic tests. Prevent CSV formula injection when adding CSV exports.
+- Derive pricing, currency, inventory and shipping on server; integer minor units, quantity limits, valid product IDs and fail closed for missing commercial settings. Ignore browser totals. Use transactions and idempotency for order/payment processing. Verify provider webhook raw-body signature/timestamp per current provider docs, captured status, amount, currency and reference before creating paid orders. Handle retries, duplicate events, failure, refunds and reconciliation. Never turn on live payments before approved test-mode acceptance. Provider-specific code must be replaced when owner changes provider; never activate old credentials.
+
+## 6. DNS, mail, analytics and content
+- Keep registrar and DNS hosting roles separate. Inventory authoritative DNS plus account records, priorities, verification TXT, DKIM, SPF, DMARC, other services and DNSSEC/DS before migration. Compare imported records with originals; never assume automatic import is complete. Verify nameserver delegation, TLS, apex/www redirect and inbound/outbound mail after change. Do not replace an existing mail service's MX merely to send notifications. Check provider policies, quotas, pricing and account eligibility; free tiers may not allow arbitrary customer messages. Persist enquiries before attempting mail, distinguish stored from delivered, and implement retry/idempotency when needed.
+- For analytics use consent before nonessential tracking, do not collect PII in analytics, mask forms in session replay, and use tagged links for QR/campaign attribution. Direct traffic is ambiguous. GA4/Clarity and search webmaster tools were planned for Bakerlooms but not yet activated at this checkpoint. Validate actual event collection and data availability, not just links to dashboards. Decide retention and reporting requirements.
+- Verify CMS draft/publish behavior, rich text and links, image accessibility, internal/external linking, SEO and sitemap before production. Empty-content warnings are not automatically errors. Test real editor-produced records and production rendering separately.
+
+## 7. Dependency and incident management
+- Record full advisories, affected versions, dependency chains, severity and runtime reachability. Do not equate audit counts with independently exploitable defects. Evaluate remediation in an isolated clone or temp directory; review manifest/lockfile graph changes, run install/build/regression/preview; only deploy accepted candidate. Never use npm audit fix --force by default. If blocked, document risk, compensating controls and follow-up. Do not falsely mark vulnerabilities fixed.
+- Incident workflow: identify exact failure stage and symptoms; preserve evidence, revision, runtime and inputs (sanitized); separate hypothesis from proven cause; compare actual source and generated deployment configuration; reproduce narrowly; fix minimally; test failure AND success on target runtime; record remaining risks and rollback. Avoid changing credentials before transport reaches provider. Avoid guessing from a generic error. Document each failed attempt to prevent repeating it.
+- Use an append-only journal for every batch (including failure); update incident register when an incident changes; record user decisions and superseded plans, source paths and exact command procedures. GitHub synchronization and handoff export follow clean committed source. On failed push, record local-only state; do not advertise a synced snapshot. A live site can differ from the latest documentation-only Git revision.
+
+## 8. Handoff and fresh-site use
+- Read START_HERE.md, the latest manifest, playbook, incident register and full AI_WEBSITE_CONTEXT.md; use the source ZIP for exact project recovery, not as universal template. Verify SHA-256 and safe archive paths before extraction. Clone authorized repository if history is required. Preserve historical snapshots. On a different project do not reuse domains, business identity, IDs, secrets, database contents or provider accounts.
+- Recreate approved external resources with fresh authorized credentials, substitute correct account identifiers, inspect and apply schema to new empty DB, install dependencies, build, test and deploy. Source snapshots do not contain live data or credentials and cannot guarantee every external account is available. Review for accidental secrets before sharing.
+- For ongoing work, update journal with requirements, changes, commands, tests, actual failures, cause evidence, deployment and unresolved work; commit/push reviewed changes; regenerate handoff and confirm latest pointer. Extend the generic playbook and incident register when a new transferable lesson is established. Do not claim background monitoring or automatic updates outside executed scripts.
+
+## Official reference starting points (verify current versions)
+- https://docs.astro.build/ — framework and adapter behavior
+- https://keystatic.com/docs — editor integration
+- https://developers.cloudflare.com/workers/ — runtime, compatibility, secrets, deployment
+- https://developers.cloudflare.com/d1/ — schema, migrations and export
+- https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ — verification and provider errors
+- https://docs.npmjs.com/cli/ — lockfile and audit
+- https://git-scm.com/docs — revision, diff, commit and archive
