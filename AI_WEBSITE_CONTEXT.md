@@ -976,3 +976,11 @@ This section supersedes conflicting older descriptions, but older entries remain
 ### 2026-12-05T18:37:52 - Publication outcome
 
 Application revision 2f68ccae1d31a119933130d8dec7b46da07f91a9; guarded publisher, local/live HTTP and live CAPTCHA negative checks passed. Analytics and expanded security OFF. Reporting: Not configured (numeric property ID and read-only credential profile required).. Domain cutover still blocked pending full review.
+
+## 2026-12-05T18:45:30 - Manual inventory ledger
+
+Owner reports prior analytics privacy batch successful; providers and expanded security remain OFF. Added private manual stock ledger for BL-CTC-250 only. Initial physical count unknown; no fabricated quantity, no test records in production. Includes count, receipt, offline sale, damage and other removal, IST history, atomic compare-and-insert and idempotent operation IDs; local same-origin POST. Five synthetic SQLite/HTTP groups plus existing console/reporting/handoff tests and zero-finding production audit passed. Private D1 backup restored into isolated SQLite; no private content exported to Git or handoff. Additive migration database/schema/006_inventory_movements.sql; actual migration and read-only production check outcome follows. Checkout, stock flags, reservations, payment-driven deductions and fulfilment remain separate and Cashfree deferred. No public deployment, DNS, email, analytics, credentials or existing customer-record changes.
+
+### 2026-12-05T18:45:48 - Inventory installation outcome
+
+Local and remote additive D1 schema execution succeeded; both ledgers empty. Actual authenticated remote read-only inventory page renders Not counted. No stock adjustment performed against production. Local tests and audit passed. No public Worker deployment needed.

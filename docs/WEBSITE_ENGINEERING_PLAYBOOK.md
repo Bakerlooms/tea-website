@@ -101,3 +101,7 @@ Before a registrar nameserver change, inventory the complete active zone, check 
 ## Analytics loader acceptance and cached pages
 
 Recheck persisted consent on cross-tab changes and page restore, focus and visibility. If storage denies writes, attempt to clear prior permission; stop custom events and request provider denial, warn if persistence unavailable. Account for automatic vendor-collected metadata as well as custom parameters. Restrict unsafe referrers; privacy tradeoffs can reduce measured traffic. Verify real network traffic, provider settings, privacy disclosure and actual reporting separately from synthetic control-flow tests.
+
+## Counted inventory and payment integration
+
+Distinguish physical count, availability flag and available-to-promise stock. Use append-only, idempotent ledger entries and one atomic compare-and-insert; reject stale requests and negative balances. Verify with isolated fixtures, preserve private backups, never seed production with invented counts. Link paid-order reservations and reconciliation only after verified payment and cancellation lifecycle is designed. Keep UTC storage and business timezone display.

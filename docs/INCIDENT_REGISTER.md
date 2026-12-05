@@ -75,3 +75,7 @@ No new outage observed in this batch. Recursive DNS observations cannot enumerat
 ## 2026-12-05T18:36:52 - Consent and DNS preventive review
 
 Potential stale permission on BFCache restore and automatic provider metadata from unsafe referrer were identified in source review, not observed production leaks (tracking OFF). Hardened guards and synthetic checks. Saved DNS comparison review: ["bakerlooms.com TXT: REVIEW (Google PRESENT, Cloudflare PRESENT)", "zmail._domainkey.bakerlooms.com TXT: REVIEW (Google PRESENT, Cloudflare PRESENT)"]. Do not infer authoritative truth from two recursive resolver responses; no cutover approved.
+
+## 2026-12-05T18:45:30 - Inventory preventive controls
+
+Unknown physical stock is not zero. An append-only movement ledger with atomic expected-sequence checks, bounds and operation uniqueness protects against stale forms and duplicate submissions. No test stock in production; restore backup before schema changes. No claim of stock reservation until payment lifecycle is implemented. No observed production inventory error in this batch.

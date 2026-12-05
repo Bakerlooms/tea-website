@@ -107,8 +107,48 @@ def operations_page():
     counts=query("SELECT status, COUNT(*) AS orders FROM orders WHERE payment_provider='cashfree' AND payment_signature_ok=1 AND paid_at IS NOT NULL GROUP BY status ORDER BY status")
     return '<p class="notice">Inventory flags below are from local Keystatic content, not a live unit-count inventory. Publish reviewed CMS changes separately. Cashfree is deferred and these order counts are not a payment reconciliation or a fulfilment authorization.</p><h3>Retail catalogue readiness</h3>'+table(rows)+'<p><a href="http://127.0.0.1:4321/keystatic">Open Keystatic to edit catalogue availability</a></p><h3>Cashfree-signed order records by status</h3>'+table(counts)+'<p>Historical test orders are excluded from this view. No dispatch, stock deduction, order mutation or refund controls are enabled. Bulk enquiries do not reserve inventory.</p>'
 
+INVENTORY_SKU='BL-CTC-250'
+INVENTORY_REASONS={'count':'Physical stock count / correction','receipt':'Stock received','offline_sale':'Offline sale','damage':'Damaged or written off','other_removal':'Other stock removal'}
+
+def inventory_current():
+    rows=query("SELECT movement_id,after_units,created_at FROM inventory_movements WHERE sku='BL-CTC-250' ORDER BY movement_id DESC LIMIT 1")
+    return rows[0] if rows else None
+
+def inventory_save(p):
+    # Same-origin, tokenized local POST handler supplies p. One conditional INSERT is atomic.
+    if set(p)!={'operation','expected','reason','quantity','confirm'} or p['confirm']!='yes':raise ValueError('Invalid stock change')
+    op,expected,reason,qty=p['operation'],p['expected'],p['reason'],p['quantity']
+    if not re.fullmatch(r'[a-f0-9]{32}',op) or not re.fullmatch(r'0|[1-9][0-9]{0,14}',expected) or reason not in INVENTORY_REASONS or not re.fullmatch(r'0|[1-9][0-9]{0,6}',qty):raise ValueError('Invalid stock change')
+    prev,n=int(expected),int(qty)
+    if n>1000000 or (reason!='count' and n==0) or (prev==0 and reason!='count'):raise ValueError('First movement must be a physical count; quantities must be in range')
+    existing=query('SELECT movement_id FROM inventory_movements WHERE operation_id='+lit(op))
+    if existing:return 'This operation was already recorded. No duplicate movement created.'
+    q=(f"INSERT INTO inventory_movements(operation_id,sku,previous_sequence,reason,quantity,before_units,after_units) "
+       f"SELECT {lit(op)},'BL-CTC-250',seq,{lit(reason)},{n},units,CASE {lit(reason)} WHEN 'count' THEN {n} WHEN 'receipt' THEN units+{n} ELSE units-{n} END "
+       "FROM (SELECT COALESCE((SELECT movement_id FROM inventory_movements WHERE sku='BL-CTC-250' ORDER BY movement_id DESC LIMIT 1),0) AS seq, "
+       "COALESCE((SELECT after_units FROM inventory_movements WHERE sku='BL-CTC-250' ORDER BY movement_id DESC LIMIT 1),0) AS units) "
+       f"WHERE seq={prev} AND (seq>0 OR {lit(reason)}='count') AND (CASE {lit(reason)} WHEN 'count' THEN {n} WHEN 'receipt' THEN units+{n} ELSE units-{n} END) BETWEEN 0 AND 1000000 "
+       f"AND NOT EXISTS(SELECT 1 FROM inventory_movements WHERE operation_id={lit(op)}) RETURNING movement_id,after_units")
+    rows=query(q)
+    if len(rows)==1:return 'Stock movement saved.'
+    if query('SELECT movement_id FROM inventory_movements WHERE operation_id='+lit(op)):return 'This operation was already recorded. No duplicate movement created.'
+    return 'No movement recorded: another change occurred or stock would fall outside the allowed range. Review the latest balance before retrying.'
+
+def inventory_page(notice=''):
+    current=inventory_current(); seq=current['movement_id'] if current else 0
+    balance=str(current['after_units'])+' packets' if current else 'Not counted'
+    options=''.join(f'<option value="{esc(k)}">{esc(v)}</option>' for k,v in INVENTORY_REASONS.items() if seq or k=='count')
+    body=('<p class="notice">'+esc(notice)+'</p>' if notice else '')
+    body+='<p class="notice">Manual physical stock only. This does not change the public catalogue availability, reserve stock, create orders or deduct paid-order quantities. Bulk enquiries do not reserve stock. Cashfree integration is pending.</p>'
+    body+='<div class="grid"><div class="metric">250 g retail packets<strong>'+esc(balance)+'</strong>SKU '+INVENTORY_SKU+'</div><div class="metric">Last count or movement<strong style="font-size:1.1rem">'+esc(timestamp(current['created_at']) if current else 'None')+'</strong></div></div>'
+    body+=f'<h3>Record a movement</h3><form method="post" action="{PREFIX}inventory/change">'+hidden('operation',secrets.token_hex(16))+hidden('expected',seq)+f'<label>Movement <select name="reason">{options}</select></label><label>Quantity (packets) <input name="quantity" type="number" min="0" max="1000000" step="1" required></label><label><input type="checkbox" name="confirm" value="yes" required> Confirm actual physical stock change</label><button>Record movement</button></form>'
+    body+='<p>Physical count sets the total (including zero if actually counted); receipt adds packets; all removal reasons subtract packets. Correct mistakes with a fresh physical count; previous movements remain in history. Do not record a second deduction for future automated paid-order events.</p><h3>Movement history (latest 100)</h3>'
+    rows=query("SELECT movement_id,created_at,reason,quantity,before_units,after_units FROM inventory_movements WHERE sku='BL-CTC-250' ORDER BY movement_id DESC LIMIT 100")
+    for row in rows:row['reason']=INVENTORY_REASONS.get(row['reason'],row['reason'])
+    return body+table(rows)+'<p>All times IST. No customer details in this ledger.</p>'
+
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness'}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness','inventory':'Inventory ledger'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
@@ -161,12 +201,13 @@ class Handler(BaseHTTPRequestHandler):
     def safe(self,fn):
         try:fn()
         except (ValueError,OverflowError):self.send(shell('Invalid request','<p>Check filters or status values.</p>'),400)
-        except Exception:self.send(shell('Data unavailable','<p>Check local Wrangler authentication and database schema. If an update was attempted, reload the enquiry to verify its status before retrying.</p>'),503)
+        except Exception:self.send(shell('Data unavailable','<p>Check local Wrangler authentication and database schema. If an update was attempted, reload its detail or inventory history to verify the outcome before retrying.</p>'),503)
     def do_GET(self):
         if not self.allowed():return self.send('Not found',404)
         path=self.path[len(PREFIX):]
         def work():
             if path=='':self.send(shell('Overview',overview()))
+            elif path=='inventory':self.send(shell('Inventory ledger',inventory_page()))
             elif path=='operations':self.send(shell('Operations readiness',operations_page()))
             elif path=='security':self.send(shell('Security intelligence',security_page()))
             elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
@@ -189,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
             if path=='analytics':
                 if set(p)!={'days'} or p['days'] not in ('7','30','90'):raise ValueError('Invalid analytics range')
                 self.send(shell('Analytics reports',analytics_page(int(p['days']))));return
+            if path=='inventory/change':
+                notice=inventory_save(p);self.send(shell('Inventory ledger',inventory_page(notice)));return
             if path=='status':
                 id,notice=update_status(p);self.send(shell('Enquiry detail',detail(id,notice)));return
             kind,sep,view=path.partition('/')
