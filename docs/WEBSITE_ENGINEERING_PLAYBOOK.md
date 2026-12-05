@@ -61,3 +61,7 @@ Group compatible changes to reduce repeated interactions, but isolate active out
 - https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ — verification and provider errors
 - https://docs.npmjs.com/cli/ — lockfile and audit
 - https://git-scm.com/docs — revision, diff, commit and archive
+
+## Credential-only deployment acceptance
+
+After a recognized direct provider preflight and a successful secret update, do not immediately rotate or upload the secret again solely because one live request rejects it. Inspect active deployment versions and repeat bounded, harmless negative checks against each affected endpoint. Require consistent invalid-token rejection before genuine browser acceptance. Mixed results can indicate propagation, traffic splitting, binding scope or provider variation; do not assert causation without evidence. Record actual outcomes, not just command success. Never record secret values.

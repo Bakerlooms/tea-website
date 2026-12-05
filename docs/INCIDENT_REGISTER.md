@@ -27,3 +27,15 @@ As of 2026-12-05, summarized from available project reports and the cumulative j
 Direct credential preflight recognized, Worker upload returned success, but deployed endpoints still returned TS-01, TS-02, TS-01, TS-03. Investigate binding/configuration; no genuine tests attempted.
 
 See cumulative journal and report for actual verification. No CAPTCHA bypass.
+
+## 2026-12-05T16:54:31 - Post-credential deployment verification
+
+- Prior report: direct Siteverify preflight recognized the secret; secret-only Worker update succeeded; immediate checks returned mixed TS-02/TS-03. Deployment propagation was a hypothesis, not established.
+- No secret, runtime code, DNS, payment, email or dependency changes in this verification batch.
+- Genuine acceptance remains pending or failed; see observations. Do not bypass CAPTCHA.
+- Read-only active deployment status: ('9965ba6c-5073-45d6-94af-e6b4f97288e6', 100)
+- Round 1: TS-01, TS-03, TS-01, TS-03
+- Round 2: TS-01, TS-03, TS-01, TS-03
+- FAIL: /contact/ genuine acceptance not verified; stored=0 valid=0; owner reference=not available.
+- Evidence: bakerlooms-handoff-update.txt and bakerlooms-captcha-final-check.txt. Current application source remains ee12f25; secret-only deployment version may differ.
+- Dependency findings (four high, one low), advanced administration, analytics, DNS/email and final Cashfree integration remain outstanding.
