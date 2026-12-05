@@ -90,8 +90,15 @@ def filter_form(view,p):
 def nav_form(view,p,num,label,export=False):
     action=('export/' if export else 'filter/')+view
     return f'<form class="inline" method="post" action="{PREFIX}{action}">'+''.join(hidden(k,p.get(k,'')) for k in ('term','start','end','state'))+hidden('page',str(num))+f'<button>{esc(label)}</button></form>'
+def security_page():
+    # Existing contact hashes are evidence of submitted enquiries, not visitor/session tracking.
+    rows=query("SELECT substr(ip_hash,1,16) AS network_reference, COUNT(*) AS enquiries, SUM(CASE WHEN turnstile='passed' THEN 1 ELSE 0 END) AS captcha_passed, MAX(created_at) AS last_seen_at FROM contact_messages WHERE ip_hash IS NOT NULL AND ip_hash<>'' GROUP BY ip_hash ORDER BY COUNT(*) DESC, MAX(created_at) DESC LIMIT 100")
+    body='<p>Expanded network collection: OFF. Existing pseudonymous enquiry network references only; these are not full IP addresses or a list of all visitors. Shared IPs do not identify individuals. Showing up to 100 groups.</p>'+table(rows)
+    body+='<h3>Security event monitoring — setup pending</h3><p>Prepared fields: rejected API route, HTTP status, approximate city, region, country, ASN, network operator and Cloudflare Ray ID. Full IP retention is a separate restricted option. No new security event collection is active.</p><p><a href="https://dash.cloudflare.com/">Cloudflare dashboard</a> · See docs/SECURITY_INTELLIGENCE.md for activation prerequisites.</p>'
+    return body
+
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports'}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
@@ -150,6 +157,7 @@ class Handler(BaseHTTPRequestHandler):
         path=self.path[len(PREFIX):]
         def work():
             if path=='':self.send(shell('Overview',overview()))
+            elif path=='security':self.send(shell('Security intelligence',security_page()))
             elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
             elif path in VIEWS:self.send(shell(VIEWS[path],listing(path,{})))
             elif re.fullmatch(r'detail/[1-9]\d{0,15}',path):self.send(shell('Enquiry detail',detail(int(path.split('/')[1]))))

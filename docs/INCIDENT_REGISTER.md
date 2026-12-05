@@ -55,3 +55,7 @@ Observed: npm audit candidate zero findings, rejected solely because the existin
 ## 2026-12-05T18:02:05 - Analytics account/reporting boundary
 
 Previous exact dependency transition passed according to owner; current audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Do not interpret empty GA4 reports, missing custom dimensions or unconfigured provider access as zero traffic. Local console reporting is separate from collection and activation. No production report acceptance claimed.
+
+## 2026-12-05T18:11:23 - Network attribution and security evidence
+
+IP addresses, cities and ASNs are not reliable identities or proof of malicious intent. Existing hashes are not reversible. Request metadata may be absent in framework/static paths; validate at the real edge. Separate security collection from marketing and do not activate without retention and quota controls. No live event capture verified.

@@ -81,3 +81,7 @@ A toolchain can legitimately depend on a prerelease internally; compare the actu
 ## Provider reporting vs collection
 
 Use read-only, least-privilege provider credentials outside source control; fixed allowlisted API requests, escaped HTML, bounded date ranges, no query/report data in diagnostic logs. Native aggregate reporting and individual replays are distinct. A dashboard should show unconfigured/empty/error states explicitly rather than fabricate data. Keep reporting setup separate from consent-gated collection, review provider defaults and privacy disclosure before activating tracking.
+
+## Security telemetry design
+
+Separate bounded security evidence from consented aggregate analytics. Use trusted edge metadata, fixed route/status categories, pseudonymous HMAC correlation, no request bodies/query strings/credentials, narrow raw IP access only if necessary, legal retention review, independent purge and quota controls. Never infer identity or maliciousness solely from IP geography or ASN. Preserve UTC storage/IST presentation. Test real runtime metadata and routing coverage; do not imply historical reconstruction or complete visitor coverage.

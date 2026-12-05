@@ -25,3 +25,7 @@ This section supersedes the earlier foundation-only limitations. Both providers 
 5. Open the local Business Console and Analytics reports, choose 7/30/90 days. Native audience/device/browser metrics and custom event aggregates are separate requests; custom reports require registered definitions. Empty/missing/thresholded rows are not proof of zero traffic. Durations are estimates; source categories count page views, not unique acquisitions. GA4 Data API aggregates are not a per-visitor session log. Clarity replay/heatmaps stay in Clarity; confirmed enquiry/payment attribution and a consent-gated network acceptance test remain pending.
 
 Official references: https://support.google.com/analytics/answer/9304153 ; https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart ; https://support.google.com/analytics/answer/14240153 ; https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-management .
+
+## Additional reporting dimensions
+
+The private GA4 report helper now requests aggregate operatingSystem, screenResolution and country/region/city reports. Collection remains OFF; authorization and provider acceptance pending. Security network identifiers are separate and must not enter GA4 or Clarity.
