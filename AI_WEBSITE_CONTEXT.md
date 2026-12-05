@@ -754,3 +754,15 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Security hardening, atomic enquiry rate limit, Cashfree decision and Turnstile preparation
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T15:23:20 - Security batch actual results
+
+- Offline rate-limit SQL and security/commerce tests passed.
+- npm audit --omit=dev counts: {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}. Findings require review; no dependency versions changed automatically.
+- Actual private D1 export restored to ephemeral SQLite; integrity check and core tables passed. No remote restore performed.
+- Guarded publisher build, local and live smoke tests passed; source revision 8b620226032579bdb6ec1561411bfc77f31d074d.
+- Live static/API security headers and both retired payment endpoints verified.
+- Real secret configured; live missing and forged CAPTCHA tokens rejected on both forms.
+- Genuine browser CAPTCHA acceptance deferred by owner.
+- No test payment or real customer enquiry initiated. Any labelled synthetic browser test is described above. No DNS change.
+- Evidence: bakerlooms-security-results.txt. Documentation-only commit does not deploy a new Worker.
