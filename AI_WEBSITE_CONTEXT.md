@@ -1014,3 +1014,23 @@ At revision 49a3d69, 10 checks/modules passed; stock reconciliation rolled back 
 - Full regression and dependency audit: PASS
 
 No public deployment, DNS, email, credentials, payment, analytics or expanded security activation. External launch inputs remain pending; see docs/CONSOLIDATED_OPERATIONS.md. Detailed report retained privately. Owner requests consolidated batches and failure-only uploads.
+
+## 2026-12-05T15:32:46+00:00 - Consolidated visitor and security intelligence
+
+Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approved expanded master tracking scope and consolidated independent updates. See docs/VISITOR_INTELLIGENCE.md for exact feature register, runtime scope, limits, provider responsibilities, activation/disable flags and retention requirements. No private report rows, secrets, or raw IPs in documentation.
+
+- Visitor collection and security runtime: PASS — installed and verified
+- Private visitor and GA4 reporting: PASS — installed and verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled Worker deployed; first heartbeat pending
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Cloudflare metadata probe: PASS — available
+- Activation settings: PASS — installed and verified
+- Activation publication: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Pending: Expanded security logging OFF until policy, cron and metadata approval; Await first retention cron heartbeat.
+
+No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.

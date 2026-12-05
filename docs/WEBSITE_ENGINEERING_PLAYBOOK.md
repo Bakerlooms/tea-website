@@ -113,3 +113,7 @@ Consolidate compatible work. Define a bounded file set and targeted tests for ea
 ## Rejected local HTTP request handling
 
 A server that closes while unread request body bytes remain may cause a TCP reset instead of a readable error on some stacks. Keep authorization checks first; only discard small, valid-length rejected bodies with a short timeout and never parse or execute them. Reject ambiguous framing and do not drain oversized bodies. Do not weaken CSRF controls or suppress test assertions. Distinguish a transport interruption from a failed business invariant, exercise repeated synthetic requests, and never retry an uncertain production mutation without verifying its result. Preserve independent successful modules and journal exact outcomes.
+
+## Separate consented visitor measurement from security evidence
+
+Use minimal bounded event schemas, random scoped identifiers, no persistent device fingerprints or raw ordinary IP; allowlist actual public routes, separate security evidence and provider analytics, keep customer records out. Store UTC, display IST, label network/geo unknown or inferred, do not treat network operator as personal identity. Deploy independent retention job with verified heartbeat; fail closed for new collection when stale; expiry is not proof of deletion from backups or legal compliance. Avoid build-system generated config redirection when deploying a separate Worker. Test scoped rollback, empty reports, missing schema/metadata, real consent and provider behaviour. Do not activate tracking by merely installing code.

@@ -106,3 +106,19 @@ WinError 10053 while reading a 404 to a rejected POST; later unchanged tests pas
 - Read-only GA4 reporting authorization: PENDING
 - DNS cutover readiness: PENDING
 - Full regression and dependency audit: PASS
+
+## 2026-12-05T15:32:46+00:00 - Consolidated intelligence module outcomes
+
+- Visitor collection and security runtime: PASS — installed and verified
+- Private visitor and GA4 reporting: PASS — installed and verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled Worker deployed; first heartbeat pending
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Cloudflare metadata probe: PASS — available
+- Activation settings: PASS — installed and verified
+- Activation publication: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.
