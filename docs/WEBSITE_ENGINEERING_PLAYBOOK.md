@@ -105,3 +105,7 @@ Recheck persisted consent on cross-tab changes and page restore, focus and visib
 ## Counted inventory and payment integration
 
 Distinguish physical count, availability flag and available-to-promise stock. Use append-only, idempotent ledger entries and one atomic compare-and-insert; reject stale requests and negative balances. Verify with isolated fixtures, preserve private backups, never seed production with invented counts. Link paid-order reservations and reconciliation only after verified payment and cancellation lifecycle is designed. Keep UTC storage and business timezone display.
+
+## Modular batch engineering
+
+Consolidate compatible work. Define a bounded file set and targeted tests for each independent module; stage and validate archive safety before committing. On local failure restore only uncommitted module-owned files, keep earlier commits, skip dependents, continue independent checks. Shared safety failures (dirty tree, Git divergence, uncertain commit or remote effects) block unsafe continuation. Journal actual module-level outcomes, then synchronize and export. Do not confuse pending owner inputs or disabled collection with completed production acceptance. Use concise final status and private detailed failure report only.
