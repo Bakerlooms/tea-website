@@ -76,11 +76,23 @@ def commit_module(name,changes,verify,exporter):
             else:(ROOT/p).write_bytes(v)
         check(clean(),'Failed module rolled back without undoing earlier commits');raise
 
+def expected_payload(p):
+    # Business policies updater (a796814) intentionally centralized the support email.
+    # Accept only this reviewed exact successor, never arbitrary source drift.
+    value=PAYLOADS[p].rstrip()+'\n'
+    if p=='src/pages/policies/analytics-notice.astro':
+        value=patch(value,"import BaseLayout from '../../layouts/BaseLayout.astro';","import BaseLayout from '../../layouts/BaseLayout.astro';\nimport { settings } from '../../lib/settings';")
+        value=patch(value,'href="mailto:quality@bakerlooms.com">quality@bakerlooms.com</a>','href={`mailto:${settings.email}`}>{settings.email}</a>')
+    return value
+
 def existing_payload(paths):
     out={}
     for p in paths:
-        if (ROOT/p).exists() and text(p)!=PAYLOADS[p].rstrip()+'\n':raise RuntimeError('Unexpected existing source: '+p)
-        out[p]=PAYLOADS[p]
+        desired=expected_payload(p)
+        if (ROOT/p).exists():
+            current=text(p)
+            if current not in (PAYLOADS[p].rstrip()+'\n',desired):raise RuntimeError('Unexpected existing source: '+p)
+        out[p]=desired
     return out
 
 def platform_changes():
@@ -269,7 +281,10 @@ def main(args):
     if (ROOT/SELF).exists():check(text(SELF)==Path(__file__).read_text(encoding='utf-8-sig'),'Existing updater exact match')
     results={};pending=[]
     def module(name,func,deps=()):
-        if not clean() or any(results.get(d,('FAIL',''))[0]!='PASS' for d in deps):results[name]=('SKIP','prerequisite or shared state');return False
+        blocked=[d for d in deps if results.get(d,('FAIL',''))[0]!='PASS']
+        if not clean() or blocked:
+            reason='; '.join(blocked) if blocked else 'unclean shared state'
+            print('MODULE SKIPPED: '+name+' | '+reason);results[name]=('SKIP',reason);return False
         try:
             print('\n===== '+name+' =====');v=func();status='PENDING' if isinstance(v,str) and v.startswith('PENDING') else 'PASS';results[name]=(status,str(v or 'verified'));return status=='PASS'
         except Exception as exc:

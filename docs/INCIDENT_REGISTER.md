@@ -180,3 +180,7 @@ Prevent unlawful blanket exclusions: preserve mandatory remedies, allow reasonab
 - Full regressions and audit: PASS — verified
 
 Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.
+
+## 2026-12-05T17:07:58+00:00 - Visitor intelligence rerun compatibility recovery
+
+Revision d29ceb1 reported the first failure at analytics-notice.astro; the later business policy updater a796814 had intentionally centralized the support email. 55 JavaScript tests and executed Python regressions passed; the remaining analytics modules were skipped. Corrected the exact-source allowlist to accept the reviewed centralized notice without reverting it. Unknown changes still fail closed. Skipped prerequisites now logged. No provider, DNS, payment or security switches modified by this repair. Subsequent rerun outcome recorded separately.
