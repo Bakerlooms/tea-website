@@ -972,3 +972,7 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Harden optional analytics consent and review saved DNS observations
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T18:37:52 - Publication outcome
+
+Application revision 2f68ccae1d31a119933130d8dec7b46da07f91a9; guarded publisher, local/live HTTP and live CAPTCHA negative checks passed. Analytics and expanded security OFF. Reporting: Not configured (numeric property ID and read-only credential profile required).. Domain cutover still blocked pending full review.
