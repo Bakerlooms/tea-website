@@ -825,3 +825,10 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Isolate Siteverify transport and provider errors
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T16:27:40 - Siteverify actual outcome
+
+- Application revision 6ad7a71b14c9a9c4f8510be6fc23a9eb4b4333f7; build/local/live smoke checks passed.
+- Live contact missing/forged and bulk missing/forged references respectively: TS-01, TS-06-FETCH-TYPE, TS-01, TS-06-FETCH-TYPE.
+- Genuine acceptance: NOT VERIFIED. No bypass; no credential change. Original TS-06 root cause is not proven solely by transport changes.
+- Evidence: bakerlooms-siteverify-recovery.txt. No payment, DNS, email or dependency changes.
