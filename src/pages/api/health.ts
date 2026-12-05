@@ -8,7 +8,7 @@ export async function GET(context: APIContext): Promise<Response> {
   const env = resolveEnv(context);
 
   const supplied =
-    context.request.headers.get('x-diag-key') || context.url.searchParams.get('key') || '';
+    context.request.headers.get('x-diag-key') || '';
   const expected = env && env.DIAG_KEY ? String(env.DIAG_KEY) : '';
   const authorised = Boolean(expected) && supplied === expected;
 

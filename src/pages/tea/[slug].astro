@@ -1,0 +1,54 @@
+---
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AnnouncementBar from '../../components/shop/AnnouncementBar.astro';
+import MarketplaceLinks from '../../components/shop/MarketplaceLinks.astro';
+import PincodeChecker from '../../components/shop/PincodeChecker.astro';
+import { getVisibleProducts, getProduct, availability, marketplacesFor, showMarketplaces, formatPrice, formatWeight, paragraphs } from '../../lib/products';
+import { settings, businessAddress } from '../../lib/settings';
+export function getStaticPaths() {
+  return getVisibleProducts().map(product => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props;
+const stock = availability(product);
+const priced = product.price !== null && Number.isFinite(product.price) && product.price > 0;
+const related = product.relatedProducts.map(getProduct).filter(p => p && !p.hidden);
+const specs = [...product.specifications];
+const info = [ ['Ingredients',product.ingredients], ['Storage',product.storageInstructions], ['Shelf life',product.shelfLife], ['Country of origin',product.countryOfOrigin], ['FSSAI licence',product.fssaiNumber || settings.fssaiNumber], ['Manufacturer / packer',product.manufacturerDetails || (settings.addressLine1 ? businessAddress() : '')], ['HSN',product.hsnCode] ].filter(([,v])=>v);
+const schema = { '@context':'https://schema.org', '@type':'Product', name:product.name, sku:product.sku, description:product.shortDescription, brand:{'@type':'Brand',name:product.brand}, ...(product.image ? {image:new URL(product.image,Astro.site ?? Astro.url).href}:{}), ...(priced && settings.paymentsEnabled ? {offers:{'@type':'Offer',price:product.price,priceCurrency:'INR',availability:stock.canOrderOnline?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:Astro.url.href}}:{}) };
+---
+<BaseLayout title={product.seoTitle || product.name} description={product.seoDescription || product.shortDescription} noindex={product.noindex}>
+  <AnnouncementBar />
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+  <section class="mx-auto max-w-5xl px-5 py-12">
+    <a href="/tea/" class="text-sm underline">Back to our tea</a>
+    <div class="mt-6 grid gap-10 md:grid-cols-2">
+      <div>
+        {product.image ? <img src={product.image} alt={product.imageAlt || product.name} class="w-full rounded-2xl object-contain" width="600" height="600" /> : <div class="flex aspect-square items-center justify-center rounded-2xl bg-stone-100 text-stone-500">Product photo coming soon</div>}
+        <div class="mt-4 grid grid-cols-3 gap-3">{product.gallery.map(g => <img src={g.asset || ''} alt={g.alt || product.name} loading="lazy" decoding="async" class="rounded-lg object-contain" />)}</div>
+      </div>
+      <div>
+        {product.badge && <p class="text-sm font-medium text-orange-700">{product.badge}</p>}
+        <h1 class="mt-2 text-3xl font-semibold md:text-4xl">{product.name}</h1>
+        <p class="mt-2 text-sm text-stone-600">SKU: {product.sku} · {product.netQuantityLabel || formatWeight(product.weightGrams)}</p>
+        <p class="mt-5 leading-relaxed">{product.shortDescription}</p>
+        <div class="mt-6 flex items-baseline gap-3"><strong class="text-2xl">{formatPrice(product.price)}</strong>{priced && product.mrp !== null && product.mrp > product.price! && <del>{formatPrice(product.mrp)}</del>}</div>
+        {priced && <p class="text-sm text-stone-600">{product.priceNote}</p>}
+        {!product.branded && <p class="mt-4 rounded-lg bg-amber-100 p-4 text-sm">{product.packagingNote || 'Supplied in plain, non-branded packaging.'}</p>}
+        {stock.soldOut ? <p class="mt-5 font-medium">{settings.soldOutBadgeText}: {stock.message}</p> : <p class="mt-5 text-sm">Online checkout is being prepared. <a class="underline" href="/contact/">Contact us</a> for enquiries.</p>}
+        {showMarketplaces(product) && <MarketplaceLinks links={marketplacesFor(product)} heading={settings.marketplaceSectionHeading} note={settings.marketplaceSectionNote}/>}
+        <PincodeChecker grams={product.weightGrams} />
+      </div>
+    </div>
+    <div class="mt-12 max-w-3xl space-y-6">
+      {paragraphs(product.longDescription).map(p=><p class="leading-relaxed">{p}</p>)}
+      {product.features.length>0 && <div><h2 class="text-xl font-semibold">Product features</h2><ul class="mt-3 list-disc space-y-2 pl-5">{product.features.map(f=><li>{f}</li>)}</ul></div>}
+      {product.brewingInstructions && <div><h2 class="text-xl font-semibold">Brewing instructions</h2><p class="mt-2">{product.brewingInstructions}</p></div>}
+      {product.tastingNotes && <div><h2 class="text-xl font-semibold">Tasting notes</h2><p class="mt-2">{product.tastingNotes}</p></div>}
+      {product.bestFor && <p><strong>Best for:</strong> {product.bestFor}</p>}
+      {(specs.length>0 || info.length>0) && <div><h2 class="text-xl font-semibold">Product information</h2><dl class="mt-4 divide-y divide-stone-200">{[...specs.map(s=>[s.label,s.value]),...info].map(([k,v])=><div class="grid grid-cols-2 gap-4 py-3"><dt class="font-medium">{k}</dt><dd>{v}</dd></div>)}</dl></div>}
+      {product.faqs.length>0 && <div><h2 class="text-xl font-semibold">Common questions</h2>{product.faqs.map(f=><details class="mt-3 rounded-lg border border-stone-200 p-4"><summary class="cursor-pointer font-medium">{f.question}</summary><p class="mt-3">{f.answer}</p></details>)}</div>}
+      {related.length>0 && <div><h2 class="text-xl font-semibold">Related products</h2>{related.map(p=>p && <a class="mt-3 block underline" href={`/tea/${p.slug}/`}>{p.name}</a>)}</div>}
+    </div>
+  </section>
+</BaseLayout>

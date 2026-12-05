@@ -9,7 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 const localEditor = process.env.npm_lifecycle_event === 'dev';
 
 export default defineConfig({
-  adapter: cloudflare(),
+  ...(localEditor ? {} : { adapter: cloudflare() }),
   site: 'https://tea-website.bakerlooms.workers.dev',
   integrations: [
     react(),

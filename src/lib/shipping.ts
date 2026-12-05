@@ -60,7 +60,7 @@ export const shipping = {
     .filter((w: WeightSlab) => w.uptoGrams > 0)
     .sort((a: WeightSlab, c: WeightSlab) => a.uptoGrams - c.uptoGrams),
   overweightAddCharge: i(raw.overweightAddCharge, 0),
-  allowUnlistedPincodes: b(raw.allowUnlistedPincodes, true),
+  allowUnlistedPincodes: b(raw.allowUnlistedPincodes, false),
   defaultBaseCharge: i(raw.defaultBaseCharge, 0),
   defaultExtraCharge: i(raw.defaultExtraCharge, 0),
   defaultEstimate: s(raw.defaultEstimate),
@@ -77,6 +77,12 @@ export const shipping = {
   pickupNote: s(raw.pickupNote),
   dispatchNote: s(raw.dispatchNote),
 };
+
+export function shippingConfigured(): boolean {
+  if (shipping.mode === 'courier') return false; // No courier integration yet.
+  if (shipping.mode === 'flat') return shipping.flatRate !== null && shipping.flatRate >= 0;
+  return shipping.rules.length > 0 || shipping.allowUnlistedPincodes;
+}
 
 function weightAddition(grams: number): number {
   const slabs = shipping.weightSlabs;
@@ -111,6 +117,9 @@ export type ShippingQuote = {
 };
 
 export function quoteShipping(pincode: string, grams: number, orderValue: number): ShippingQuote {
+  if (!/^[1-9]\d{5}$/.test(String(pincode).trim()) || !Number.isFinite(grams) || grams < 0 || !Number.isFinite(orderValue) || orderValue < 0 || !shippingConfigured()) {
+    return { serviceable: false, charge: 0, freeApplied: false, estimate: '', codAvailable: false, message: shipping.courierPendingMessage };
+  }
   const freeApplied = shipping.freeAbove !== null && shipping.freeAbove > 0 && orderValue >= shipping.freeAbove;
 
   if (shipping.mode === 'flat') {
@@ -139,7 +148,7 @@ function chargeLadder(base: number): { uptoGrams: number; total: number }[] {
 
 export function shippingRatesPayload() {
   return {
-    mode: shipping.mode,
+    mode: shippingConfigured() ? shipping.mode : "pending",
     currency: settings.currencySymbol,
     chargeLabel: shipping.chargeLabel,
     freeAbove: shipping.freeAbove,

@@ -20,6 +20,15 @@ function reply(status: number, ok: boolean, code: string, message: string,
 }
 
 export async function handleContact(request: Request, env: any, raw: RawContact): Promise<ContactOutcome> {
+  const result = validateContact(raw, Date.now());
+  if (!result.ok) {
+    return reply(422, false, 'invalid', 'Please check the highlighted fields.', result.errors);
+  }
+
+  if (result.trap) {
+    return reply(200, true, 'accepted', 'Thank you. Your message has been received.');
+  }
+
   const ip = clientIp(request);
   const salt = env && env.IP_SALT ? String(env.IP_SALT) : 'bakerlooms-default-salt';
   const ipHash = await hashIp(ip, salt);
@@ -31,15 +40,6 @@ export async function handleContact(request: Request, env: any, raw: RawContact)
   if (!limit.allowed) {
     return reply(429, false, 'rate-limited',
       'You have sent several messages already. Please wait about ten minutes, or email us directly.');
-  }
-
-  const result = validateContact(raw, Date.now());
-  if (!result.ok) {
-    return reply(422, false, 'invalid', 'Please check the highlighted fields.', result.errors);
-  }
-
-  if (result.trap) {
-    return reply(200, true, 'accepted', 'Thank you. Your message has been received.');
   }
 
   const turnstile = await verifyTurnstile(env, String(raw.turnstileToken || ''), ip);

@@ -1,0 +1,36 @@
+---
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Prose from '../../components/Prose.astro';
+import PincodeChecker from '../../components/shop/PincodeChecker.astro';
+import { getLegalPages } from '../../lib/legal';
+import { reader } from '../../lib/site';
+import { settings, businessAddress } from '../../lib/settings';
+export function getStaticPaths() {
+  return getLegalPages().map(page => ({params:{slug:page.slug},props:{page}}));
+}
+const { page } = Astro.props;
+const filled = Boolean(page.intro || page.sections.length || page.closingText);
+const legacy = !filled ? await (async()=>{
+  switch(page.slug) {
+    case 'privacy': return reader.singletons.policyPrivacy.read();
+    case 'refunds': return reader.singletons.policyRefunds.read();
+    case 'shipping': return reader.singletons.policyShipping.read();
+    case 'terms': return reader.singletons.policyTerms.read();
+    default: return null;
+  }
+})() : null;
+---
+<BaseLayout title={page.seoTitle || page.title} description={page.seoDescription || page.summary || page.title} noindex={page.noindex || !filled}>
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <h1 class="text-3xl font-semibold md:text-5xl">{page.title}</h1>
+    {(page.lastUpdated || legacy?.lastUpdated) && <p class="mt-4 text-sm">Last updated: {page.lastUpdated || legacy?.lastUpdated}</p>}
+    {page.summary && <p class="mt-6 text-lg">{page.summary}</p>}
+    {!filled && <p class="mt-6 rounded-lg bg-amber-100 p-4">This policy is being prepared and must be reviewed before launch.</p>}
+    <div class="mt-8 space-y-6">
+      {filled ? <><Prose text={page.intro}/>{page.sections.map(s=><section>{s.heading && <h2 class="mb-3 text-xl font-semibold">{s.heading}</h2>}<Prose text={s.body}/>{s.bullets.length>0 && <ul class="mt-3 list-disc space-y-2 pl-5">{s.bullets.map(b=><li>{b}</li>)}</ul>}</section>)}<Prose text={page.closingText}/></> : <Prose text={legacy?.body}/>}
+      {page.showContactBlock && <div class="rounded-lg border border-stone-200 p-5"><h2 class="font-semibold">Contact Bakerlooms</h2>{settings.addressLine1 && <p class="mt-2">{businessAddress()}</p>}{settings.email && <a class="mt-2 block underline" href={`mailto:${settings.email}`}>{settings.email}</a>}<a class="mt-2 block underline" href="/contact/">Contact page</a></div>}
+      {page.showPincodeChecker && <PincodeChecker/>}
+    </div>
+  </section>
+</BaseLayout>

@@ -2,7 +2,7 @@ import { singleton, fields } from '@keystatic/core';
 
 export const settingsSingleton = singleton({
   label: 'Store settings',
-  path: 'src/content/settings',
+  path: 'src/content/settings/',
   format: { data: 'json' },
   schema: {
     onlineOrdersEnabled: fields.checkbox({

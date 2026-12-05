@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 5 December 2026
+Last updated: 2026-12-05 12:32
 
 ## Purpose of this file
 
@@ -570,3 +570,43 @@ Cart and server-priced checkout: cart state, server-side price lookup, honour th
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.
 - Deployment target: Cloudflare Worker tea-website.
+
+### 05 December 2026 - Runtime and Keystatic recovery
+
+- Cloudflare runtime logs confirmed that the removed
+  Astro.locals.runtime.env interface caused HTTP 500 errors.
+- The environment resolver now uses the direct Cloudflare
+  Workers environment import exclusively.
+- Local npm run dev enables Keystatic without the
+  Cloudflare adapter.
+- Production builds and previews retain the Cloudflare adapter.
+- Removed the duplicate legacy product collection declaration
+  that overrode the complete JSON product collection.
+- Existing product content files have been retained.
+- Added Store settings, Shipping, Footer and Legal records
+  to the Keystatic navigation.
+- Corrected singleton paths to match existing index.json files.
+- No dependency versions, database schemas, DNS records,
+  credentials or animation files were changed.
+- Local editor, production preview and live endpoint
+  validation are required before declaring recovery complete.
+- Legacy policy routes and missing product detail routes
+  remain subject to a separate audit.
+
+### 2026-12-05 12:32 - Foundation recovery batch
+
+- Owner confirmed that runtime repair build passed and local Keystatic opened.
+- Restored static product detail pages from the current JSON catalogue. Checkout remains unavailable until server-priced cart and checkout are implemented.
+- Legal pages now use current JSON records; old YAML drafts remain available as a fallback and in the legacy editor group. Empty legal pages remain drafts and noindex.
+- Unconfigured shipping returns pending, rather than implying free shipping. No prices, actual shipping charges or DNS changes were introduced.
+- Contact API rejects malformed/non-object JSON, oversized request bodies and cross-origin requests; diagnostic key accepted only via header.
+- Guarded publisher runs a build, local Worker smoke tests, Git backup, deployment and live HTTP checks. See tools/bakerlooms-verify.py.
+- Actual contact message storage and SMTP delivery can be checked with tools/bakerlooms-verify.py contact-test (one explicitly labelled test); inbox arrival remains a manual check. Concurrency-safe rate limiting, email retries, cart/checkout, legal/business facts, security headers/CSP, domain and animation still require verification or implementation.
+- Future updates should be grouped into large compatible, guarded batches. Use this file and current Git status/log as the handover; never include secrets.
+- These changes are candidates until the local and live verification commands pass.
+
+### 2026-12-05 12:32 - Publication candidate
+
+- Foundation recovery, product pages, legal pages, shipping safety and API validation
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

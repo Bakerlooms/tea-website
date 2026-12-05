@@ -2,7 +2,7 @@ import { singleton, fields } from '@keystatic/core';
 
 export const footerSingleton = singleton({
   label: 'Footer',
-  path: 'src/content/footer',
+  path: 'src/content/footer/',
   format: { data: 'json' },
   schema: {
     tagline: fields.text({ label: 'Tagline under the logo', multiline: true }),

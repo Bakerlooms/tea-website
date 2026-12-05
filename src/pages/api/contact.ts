@@ -1,78 +1,52 @@
 import type { APIContext } from 'astro';
 import { handleContact, MAX_BODY_BYTES } from '../../lib/server/contact';
 import { resolveEnv } from '../../lib/server/env';
-
 export const prerender = false;
-
-function wantsJson(request: Request): boolean {
-  const accept = request.headers.get('accept') || '';
-  const requested = request.headers.get('x-requested-with') || '';
-  const type = request.headers.get('content-type') || '';
-  return accept.includes('application/json') || requested === 'fetch' || type.includes('application/json');
-}
-
-function sameOrigin(request: Request, url: URL): boolean {
-  const origin = request.headers.get('origin');
-  if (!origin) return true;
-  try { return new URL(origin).host === url.host; } catch { return false; }
-}
-
 function json(body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-    },
-  });
+  return new Response(JSON.stringify(body), {status, headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 }
-
-export async function POST(context: APIContext): Promise<Response> {
-  const { request, url } = context;
-
-  if (!sameOrigin(request, url)) {
-    return json({ ok: false, code: 'bad-origin', message: 'Request blocked.' }, 403);
-  }
-
-  const length = Number(request.headers.get('content-length') || '0');
-  if (length > MAX_BODY_BYTES) {
-    return json({ ok: false, code: 'too-large', message: 'Your message is too long.' }, 413);
-  }
-
-  const type = request.headers.get('content-type') || '';
-  let raw: any = {};
+const error = (status:number,code:string,message:string) => json({ok:false,code,message},status);
+async function readBounded(request: Request): Promise<Uint8Array | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const bytes = new Uint8Array(MAX_BODY_BYTES);
+  let size = 0;
   try {
-    if (type.includes('application/json')) {
-      const text = await request.text();
-      if (text.length > MAX_BODY_BYTES) {
-        return json({ ok: false, code: 'too-large', message: 'Your message is too long.' }, 413);
-      }
-      raw = JSON.parse(text || '{}');
-    } else {
-      const form = await request.formData();
-      raw = {
-        name: form.get('name'), email: form.get('email'), phone: form.get('phone'),
-        subject: form.get('subject'), message: form.get('message'),
-        website: form.get('website'), ts: form.get('ts'),
-        turnstileToken: form.get('cf-turnstile-response'),
-      };
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) return bytes.slice(0,size);
+      if (size + value.byteLength > MAX_BODY_BYTES) { await reader.cancel().catch(()=>{}); return null; }
+      bytes.set(value,size); size += value.byteLength;
     }
+  } finally { reader.releaseLock(); }
+}
+export async function POST(context: APIContext): Promise<Response> {
+  const {request,url} = context;
+  const origin = request.headers.get('origin');
+  if (origin && origin !== url.origin) return error(403,'bad-origin','Request blocked.');
+  if (Number(request.headers.get('content-length') || '0') > MAX_BODY_BYTES) return error(413,'too-large','Your message is too long.');
+  const type = request.headers.get('content-type') || '';
+  const isJson = type.includes('application/json');
+  const wantsJson = isJson || (request.headers.get('accept') || '').includes('application/json') || request.headers.get('x-requested-with') === 'fetch';
+  let raw: any;
+  try {
+    const bytes = await readBounded(request);
+    if (bytes === null) return error(413,'too-large','Your message is too long.');
+    if (isJson) {
+      raw = JSON.parse(new TextDecoder().decode(bytes) || '{}');
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return error(400,'bad-request','We could not read that submission.');
+    } else if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
+      const form = await new Response(bytes as BodyInit,{headers:{'content-type':type}}).formData();
+      raw = {name:form.get('name'),email:form.get('email'),phone:form.get('phone'),subject:form.get('subject'),message:form.get('message'),website:form.get('website'),ts:form.get('ts'),turnstileToken:form.get('cf-turnstile-response')};
+    } else return error(415,'unsupported-type','Unsupported form encoding.');
+  } catch { return error(400,'bad-request','We could not read that submission.'); }
+  try {
+    const outcome = await handleContact(request,resolveEnv(context),raw);
+    if (wantsJson) return json({ok:outcome.ok,code:outcome.code,message:outcome.message,errors:outcome.errors},outcome.status);
+    return new Response(null,{status:303,headers:{location:outcome.ok?'/contact/sent':'/contact?error='+encodeURIComponent(outcome.code),'cache-control':'no-store'}});
   } catch {
-    return json({ ok: false, code: 'bad-request', message: 'We could not read that submission.' }, 400);
+    console.error('Bakerlooms contact: unexpected processing error');
+    return error(500,'server-error','Something went wrong. Please email us at quality@bakerlooms.com.');
   }
-
-  const env = resolveEnv(context);
-  const outcome = await handleContact(request, env, raw);
-
-  if (wantsJson(request)) {
-    return json({ ok: outcome.ok, code: outcome.code, message: outcome.message, errors: outcome.errors }, outcome.status);
-  }
-
-  const target = outcome.ok ? '/contact/sent' : '/contact?error=' + encodeURIComponent(outcome.code);
-  return new Response(null, { status: 303, headers: { location: target, 'cache-control': 'no-store' } });
 }
-
-export async function GET(): Promise<Response> {
-  return json({ ok: false, code: 'method-not-allowed', message: 'Use POST.' }, 405);
-}
+export async function GET(): Promise<Response> { return error(405,'method-not-allowed','Use POST.'); }

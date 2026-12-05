@@ -61,7 +61,7 @@ const { grams = 0, compact = false } = Astro.props;
       event.preventDefault();
       const pin = (input.value || '').trim();
       note.textContent = '';
-      if (!/^\d{6}$/.test(pin)) { out.textContent = 'Please enter a valid 6 digit pincode.'; return; }
+      if (!/^[1-9]\d{5}$/.test(pin)) { out.textContent = 'Please enter a valid 6 digit pincode.'; return; }
       out.textContent = 'Checking...';
       try {
         if (!rates) {
@@ -72,7 +72,7 @@ const { grams = 0, compact = false } = Astro.props;
         out.textContent = 'Could not check right now. Delivery charges are shown at checkout.';
         return;
       }
-      if (rates.mode === 'courier') { out.textContent = rates.pendingMessage; return; }
+      if (rates.mode === 'courier' || rates.mode === 'pending') { out.textContent = rates.pendingMessage; return; }
 
       const entry = rates.mode === 'flat' ? rates.flat : (match(pin) || (rates.fallback.allowed ? rates.fallback : null));
       if (!entry) { out.textContent = rates.unservicedMessage; return; }

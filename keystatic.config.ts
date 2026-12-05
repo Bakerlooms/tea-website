@@ -1,4 +1,4 @@
-import { config, fields, singleton, collection } from "@keystatic/core";
+import { config, fields, singleton } from "@keystatic/core";
 import { productsCollection } from './src/keystatic/products';
 import { settingsSingleton } from './src/keystatic/settings';
 import { legalPagesCollection } from './src/keystatic/legal';
@@ -33,13 +33,14 @@ export default config({
     navigation: {
       Website: ["homepage", "aboutPage", "contactPage"],
       Shop: ["products"],
-      Policies: [
+      "Legacy policy drafts": [
         "policyTerms",
         "policyPrivacy",
         "policyRefunds",
         "policyShipping",
       ],
-      Settings: ["siteSettings"],
+      Settings: ["siteSettings", "settings", "shipping", "footer"],
+      "Legal page records": ["legal"],
     },
   },
 
@@ -233,36 +234,5 @@ export default config({
   collections: {
     legal: legalPagesCollection,
     products: productsCollection,
-    products: collection({
-      label: "Products",
-      path: "src/content/products/*",
-      slugField: "name",
-      format: { data: "yaml" },
-      schema: {
-        name: fields.slug({
-          name: {
-            label: "Product name",
-            validation: { isRequired: true },
-          },
-        }),
-        weight: fields.text({
-          label: "Pack size",
-          description: "For example 250 g or 1 kg.",
-        }),
-        priceRupees: fields.integer({ label: "Price in rupees" }),
-        shortDescription: multiline("Short description"),
-        image: fields.image({
-          label: "Product image",
-          directory: "src/assets/managed/products",
-          publicPath: "/src/assets/managed/products/",
-        }),
-        imageAlt: fields.text({ label: "Image description" }),
-        inStock: fields.checkbox({ label: "In stock", defaultValue: true }),
-        displayOrder: fields.integer({
-          label: "Display order",
-          defaultValue: 1,
-        }),
-      },
-    }),
   },
 });

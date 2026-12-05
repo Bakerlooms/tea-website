@@ -7,12 +7,12 @@ if (-not (Test-Path $devVars)) { throw ".dev.vars not found." }
 $key = ([regex]::Match((Get-Content $devVars -Raw), '(?m)^DIAG_KEY="?([^"\r\n]+)"?')).Groups[1].Value
 if (-not $key) { throw "DIAG_KEY not found in .dev.vars." }
 
-$url = "https://tea-website.bakerlooms.workers.dev/api/health?key=$key"
+$url = "https://tea-website.bakerlooms.workers.dev/api/health"
 Write-Host "Checking the live website..." -ForegroundColor Cyan
 try {
-  $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
+  $response = Invoke-WebRequest -Uri $url -Headers @{ "x-diag-key" = $key } -UseBasicParsing -TimeoutSec 30
   Write-Host $response.Content
 }
 catch {
-  Write-Host "Request failed: $($_.Exception.Message)" -ForegroundColor Red
+  throw "Contact diagnostics request failed."
 }

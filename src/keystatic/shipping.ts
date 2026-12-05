@@ -2,7 +2,7 @@ import { singleton, fields } from '@keystatic/core';
 
 export const shippingSingleton = singleton({
   label: 'Shipping and delivery charges',
-  path: 'src/content/shipping',
+  path: 'src/content/shipping/',
   format: { data: 'json' },
   schema: {
     mode: fields.select({
@@ -80,7 +80,7 @@ export const shippingSingleton = singleton({
 
     allowUnlistedPincodes: fields.checkbox({
       label: 'Deliver to pincodes that are not in the table',
-      defaultValue: true,
+      defaultValue: false,
     }),
     defaultBaseCharge: fields.integer({ label: 'Default shipping charge (rupees)', defaultValue: 0 }),
     defaultExtraCharge: fields.integer({

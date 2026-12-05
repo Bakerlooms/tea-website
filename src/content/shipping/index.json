@@ -6,7 +6,7 @@
   "rules": [],
   "weightSlabs": [],
   "overweightAddCharge": 0,
-  "allowUnlistedPincodes": true,
+  "allowUnlistedPincodes": false,
   "defaultBaseCharge": 0,
   "defaultExtraCharge": 0,
   "defaultEstimate": "",
