@@ -1124,3 +1124,23 @@ No DNS, email, payment, stock or customer-message changes. Actual live provider 
 ## 2026-12-05T17:07:58+00:00 - Visitor intelligence rerun compatibility recovery
 
 Revision d29ceb1 reported the first failure at analytics-notice.astro; the later business policy updater a796814 had intentionally centralized the support email. 55 JavaScript tests and executed Python regressions passed; the remaining analytics modules were skipped. Corrected the exact-source allowlist to accept the reviewed centralized notice without reverting it. Unknown changes still fail closed. Skipped prerequisites now logged. No provider, DNS, payment or security switches modified by this repair. Subsequent rerun outcome recorded separately.
+
+## 2026-12-05T17:13:02+00:00 - Consolidated visitor and security intelligence
+
+Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approved expanded master tracking scope and consolidated independent updates. See docs/VISITOR_INTELLIGENCE.md for exact feature register, runtime scope, limits, provider responsibilities, activation/disable flags and retention requirements. No private report rows, secrets, or raw IPs in documentation.
+
+- Visitor collection and security runtime: PASS — already installed, verified
+- Private visitor and GA4 reporting: PASS — already installed, verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled expiry heartbeat already verified
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Cloudflare metadata probe: PASS — available
+- Activation settings: PASS — installed and verified
+- Activation publication: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Pending: Expanded security logging OFF until policy, cron and metadata approval.
+
+No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.

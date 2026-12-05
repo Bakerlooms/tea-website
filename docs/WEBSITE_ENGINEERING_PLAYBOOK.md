@@ -137,3 +137,7 @@ Use minimal bounded event schemas, random scoped identifiers, no persistent devi
 ## 2026-12-05T17:07:58+00:00 - Visitor intelligence rerun compatibility recovery
 
 Revision d29ceb1 reported the first failure at analytics-notice.astro; the later business policy updater a796814 had intentionally centralized the support email. 55 JavaScript tests and executed Python regressions passed; the remaining analytics modules were skipped. Corrected the exact-source allowlist to accept the reviewed centralized notice without reverting it. Unknown changes still fail closed. Skipped prerequisites now logged. No provider, DNS, payment or security switches modified by this repair. Subsequent rerun outcome recorded separately.
+
+## Separate consented visitor measurement from security evidence
+
+Use minimal bounded event schemas, random scoped identifiers, no persistent device fingerprints or raw ordinary IP; allowlist actual public routes, separate security evidence and provider analytics, keep customer records out. Store UTC, display IST, label network/geo unknown or inferred, do not treat network operator as personal identity. Deploy independent retention job with verified heartbeat; fail closed for new collection when stale; expiry is not proof of deletion from backups or legal compliance. Avoid build-system generated config redirection when deploying a separate Worker. Test scoped rollback, empty reports, missing schema/metadata, real consent and provider behaviour. Do not activate tracking by merely installing code.

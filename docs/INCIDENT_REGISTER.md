@@ -184,3 +184,19 @@ Independent failures remain isolated; no unsupported inference of malicious inte
 ## 2026-12-05T17:07:58+00:00 - Visitor intelligence rerun compatibility recovery
 
 Revision d29ceb1 reported the first failure at analytics-notice.astro; the later business policy updater a796814 had intentionally centralized the support email. 55 JavaScript tests and executed Python regressions passed; the remaining analytics modules were skipped. Corrected the exact-source allowlist to accept the reviewed centralized notice without reverting it. Unknown changes still fail closed. Skipped prerequisites now logged. No provider, DNS, payment or security switches modified by this repair. Subsequent rerun outcome recorded separately.
+
+## 2026-12-05T17:13:02+00:00 - Consolidated intelligence module outcomes
+
+- Visitor collection and security runtime: PASS — already installed, verified
+- Private visitor and GA4 reporting: PASS — already installed, verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled expiry heartbeat already verified
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Cloudflare metadata probe: PASS — available
+- Activation settings: PASS — installed and verified
+- Activation publication: PASS — build, local/live smoke and negative CAPTCHA checks passed
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.
