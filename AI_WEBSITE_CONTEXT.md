@@ -924,3 +924,9 @@ This section supersedes conflicting older descriptions, but older entries remain
 ### 2026-12-05T17:44:41 - Actual publication outcome
 
 - Application revision d2665162a5792ede6eaf7258229734b6593e4dc0. Build, local/production smoke tests, engagement unit tests, owner-console tests and live CAPTCHA negative tests passed. Final npm production audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. GA4 and Clarity OFF; real account and consent network acceptance still pending. No new enquiries submitted.
+
+## 2026-12-05T18:02:05 - Local analytics reporting and account preparation
+
+- Owner reported previous engagement/SDK batch SUCCESS; current production npm audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Private console now includes a read-only Analytics reports page (GA4 Data API, optional dedicated Viewer credentials kept outside Git). Native audience, device, browser aggregates and bounded custom engagement/source/article/link/scroll event reports; dates based on IST. No fabricated rows, no individual session log. Provider UI links for Clarity and search consoles.
+- Public IDs staged; both collection flags remain false. No provider activation, actual account data, credential, DNS, database write, payment or public website deployment in this batch. Local tests passed; actual reporting authorization and privacy/consent acceptance remain pending.
+- Failure-only reporting and complete GitHub/handoff workflow retained. Next: provider accounts and privacy review, activation with browser verification, inventory/fulfilment, content/SEO, DNS/email, cinematic media, actual pricing/shipping/legal, Cashfree last.

@@ -77,3 +77,7 @@ Generate lockfile repair candidates outside the working tree; inspect dependency
 ## Coordinated SDK upgrades and privacy-preserving engagement
 
 A toolchain can legitimately depend on a prerelease internally; compare the actual installed and proposed channel/version and vendor release, not just a generic semver predicate. Permit a narrowly reviewed graph, keep manifest and compatibility date fixed, require audit and real Worker regression gates. Do not equate a zero npm audit with zero security risk. Instrument analytics behind explicit default-off settings; bounded category labels, foreground-only sampled time, distinguish inferred reads and click intent from confirmed conversions, and verify network consent/revocation before activation. Never claim full session coverage from consent-limited analytics.
+
+## Provider reporting vs collection
+
+Use read-only, least-privilege provider credentials outside source control; fixed allowlisted API requests, escaped HTML, bounded date ranges, no query/report data in diagnostic logs. Native aggregate reporting and individual replays are distinct. A dashboard should show unconfigured/empty/error states explicitly rather than fabricate data. Keep reporting setup separate from consent-gated collection, review provider defaults and privacy disclosure before activating tracking.

@@ -3,13 +3,18 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs
 from datetime import datetime, date, timedelta, timezone
-import csv, html, io, json, subprocess, secrets, webbrowser, re
+import csv, html, io, json, subprocess, secrets, webbrowser, re, importlib.util
 ROOT=Path(__file__).resolve().parent.parent
 PREFIX='/'+secrets.token_urlsafe(32)+'/'
 IST=timezone(timedelta(hours=5,minutes=30),'IST')
 STATES=('new','read','replied','closed')
 VIEWS={'contacts':'Customer enquiries','bulk':'Bulk order enquiries','pending':'Unsent notifications','orders':'Orders'}
 LIMIT=50
+
+def analytics_page(days=None):
+    spec=importlib.util.spec_from_file_location("analytics_reports",ROOT/"tools/bakerlooms-analytics-reporting.py")
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module.page(PREFIX,days)
 
 def query(sql):
     pkg=ROOT/'node_modules/wrangler/package.json'
@@ -86,14 +91,14 @@ def nav_form(view,p,num,label,export=False):
     action=('export/' if export else 'filter/')+view
     return f'<form class="inline" method="post" action="{PREFIX}{action}">'+''.join(hidden(k,p.get(k,'')) for k in ('term','start','end','state'))+hidden('page',str(num))+f'<button>{esc(label)}</button></form>'
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
     r=query("SELECT COUNT(*) AS total, COALESCE(SUM(source='bulk-order'),0) AS bulk, COALESCE(SUM(status='new'),0) AS unread, COALESCE(SUM(emailed=0),0) AS unsent, COALESCE(SUM(turnstile='passed'),0) AS captcha_passed, COALESCE(SUM(datetime(created_at)>="+lit(lo)+" AND datetime(created_at)<"+lit(hi)+"),0) AS today FROM contact_messages")[0]
     o=query("SELECT COUNT(*) AS total, COALESCE(SUM(payment_provider='razorpay-test'),0) AS sandbox FROM orders")[0]
     metrics=[('All enquiries',r['total']),('Bulk enquiries',r['bulk']),('New enquiries',r['unread']),('Not emailed',r['unsent']),('CAPTCHA passed',r['captcha_passed']),('Today (IST)',r['today']),('All orders',o['total']),('Historical sandbox orders',o['sandbox'])]
-    return '<div class="grid">'+''.join(f'<div class="metric">{esc(k)}<strong>{esc(v)}</strong></div>' for k,v in metrics)+'</div><p>Counts include internal verification records. Email sending and Cashfree payments are not yet configured.</p><h3>Recent enquiries</h3>'+table(query('SELECT id,created_at,source,name,subject,status,emailed FROM contact_messages ORDER BY id DESC LIMIT 10'))+'<h3>Analytics — setup pending</h3><p><a href="https://analytics.google.com/">Google Analytics</a> · <a href="https://clarity.microsoft.com/">Clarity</a> · <a href="https://search.google.com/search-console/">Search Console</a> · <a href="https://www.bing.com/webmasters/">Bing Webmaster Tools</a></p><p>Links only; no visitor tracking is activated by this console.</p>'
+    return '<div class="grid">'+''.join(f'<div class="metric">{esc(k)}<strong>{esc(v)}</strong></div>' for k,v in metrics)+'</div><p>Counts include internal verification records. Email sending and Cashfree payments are not yet configured.</p><h3>Recent enquiries</h3>'+table(query('SELECT id,created_at,source,name,subject,status,emailed FROM contact_messages ORDER BY id DESC LIMIT 10'))+'<h3>Analytics — provider setup and reporting</h3><p><a href="https://analytics.google.com/">Google Analytics</a> · <a href="https://clarity.microsoft.com/">Clarity</a> · <a href="https://search.google.com/search-console/">Search Console</a> · <a href="https://www.bing.com/webmasters/">Bing Webmaster Tools</a></p><p>Use Analytics reports in the navigation for private aggregate reports when configured. No visitor tracking is activated by this console.</p>'
 def listing(view,p):
     _,page=filters(view,p);rows=query(list_sql(view,p)); body=filter_form(view,p)+f'<p>Page {page}. Up to {LIMIT} records. Open an enquiry ID or order reference for its complete record.</p>'+table(rows[:LIMIT])
     if page>1:body+=nav_form(view,p,page-1,'Previous')
@@ -145,6 +150,7 @@ class Handler(BaseHTTPRequestHandler):
         path=self.path[len(PREFIX):]
         def work():
             if path=='':self.send(shell('Overview',overview()))
+            elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
             elif path in VIEWS:self.send(shell(VIEWS[path],listing(path,{})))
             elif re.fullmatch(r'detail/[1-9]\d{0,15}',path):self.send(shell('Enquiry detail',detail(int(path.split('/')[1]))))
             elif re.fullmatch(r'order/BL-[2-9A-HJ-NP-Z]{10}',path):self.send(shell('Order detail',order_detail(path.split('/')[1])))
@@ -161,6 +167,9 @@ class Handler(BaseHTTPRequestHandler):
             raw=parse_qs(self.rfile.read(size).decode('utf-8'),keep_blank_values=True,max_num_fields=12)
             if any(len(v)!=1 for v in raw.values()):raise ValueError()
             p={k:v[0] for k,v in raw.items()}
+            if path=='analytics':
+                if set(p)!={'days'} or p['days'] not in ('7','30','90'):raise ValueError('Invalid analytics range')
+                self.send(shell('Analytics reports',analytics_page(int(p['days']))));return
             if path=='status':
                 id,notice=update_status(p);self.send(shell('Enquiry detail',detail(id,notice)));return
             kind,sep,view=path.partition('/')

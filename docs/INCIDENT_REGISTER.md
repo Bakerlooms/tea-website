@@ -51,3 +51,7 @@ Candidate rejected: major, prerelease or downgrade node_modules/miniflare. Origi
 ## 2026-12-05T17:43:39 - Overly restrictive dependency gate
 
 Observed: npm audit candidate zero findings, rejected solely because the existing Miniflare beta was upgraded within its current channel. Review exact transitions, official release and integrity metadata rather than blanket beta rejection; install and test before deploying. Compatible candidate installed; local build and regressions passed. Audit before {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}; after {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Remaining findings must not be marked resolved.
+
+## 2026-12-05T18:02:05 - Analytics account/reporting boundary
+
+Previous exact dependency transition passed according to owner; current audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Do not interpret empty GA4 reports, missing custom dimensions or unconfigured provider access as zero traffic. Local console reporting is separate from collection and activation. No production report acceptance claimed.
