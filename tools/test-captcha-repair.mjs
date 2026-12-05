@@ -6,7 +6,7 @@ test('safe verification categories, URL-encoded transport, trim secret, context 
  const old=globalThis.fetch;const env={TURNSTILE_SECRET_KEY:' test-secret \n'};
  const verify=()=>verifyTurnstile(env,'token','1.2.3.4','example.com','contact');
  try {
-  globalThis.fetch=async(url,options)=>{assert.equal(options.headers['Content-Type'],'application/x-www-form-urlencoded');assert.deepEqual(Object.fromEntries(options.body),{secret:'test-secret',response:'token'});assert.equal(options.redirect,'error');return Response.json({success:true,hostname:'example.com',action:'contact'});};
+  globalThis.fetch=async(url,options)=>{assert.equal(options.headers['Content-Type'],'application/x-www-form-urlencoded');assert.deepEqual(Object.fromEntries(new URLSearchParams(options.body)),{secret:'test-secret',response:'token'});assert.equal(options.redirect,'manual');return Response.json({success:true,hostname:'example.com',action:'contact'});};
   assert.equal((await verify()).detail,'passed');
   for(const [code,ref] of [['invalid-input-secret','TS-02'],['invalid-input-response','TS-03'],['timeout-or-duplicate','TS-04'],['bad-request','TS-05'],['internal-error','TS-06-PROVIDER-200'],['arbitrary-private-value','TS-09']]) {
     globalThis.fetch=async()=>Response.json({success:false,'error-codes':[code]});assert.equal((await verify()).detail,ref);
@@ -36,4 +36,15 @@ test('transport failures are distinguishable and always fail closed',async()=>{
   globalThis.fetch=async()=>{throw new DOMException('private detail','TimeoutError');}; assert.equal((await verify()).detail,'TS-06-TIMEOUT');
   globalThis.fetch=async()=>{throw new Error('private details');}; assert.equal((await verify()).detail,'TS-06-FETCH');
  } finally {globalThis.fetch=original;}
+});
+
+test('manual redirect is refused before reading provider body',async()=>{
+ const old=globalThis.fetch;
+ try {
+  for (const status of [301,302,303,307,308]) {
+   globalThis.fetch=async()=>({status,ok:false,json:async()=>{throw new Error('redirect body must not be read');}});
+   const res=await verifyTurnstile({TURNSTILE_SECRET_KEY:'unit-secret'},'token','','example.com','contact');
+   assert.equal(res.ok,false);assert.equal(res.detail,'TS-06-HTTP-'+status);
+  }
+ } finally { globalThis.fetch=old; }
 });

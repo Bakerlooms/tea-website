@@ -832,3 +832,17 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Live contact missing/forged and bulk missing/forged references respectively: TS-01, TS-06-FETCH-TYPE, TS-01, TS-06-FETCH-TYPE.
 - Genuine acceptance: NOT VERIFIED. No bypass; no credential change. Original TS-06 root cause is not proven solely by transport changes.
 - Evidence: bakerlooms-siteverify-recovery.txt. No payment, DNS, email or dependency changes.
+
+### 2026-12-05T16:32:28 - Worker fetch compatibility recovery (prepublication)
+
+- At c2ea7f1, deployed application 6ad7a71 passed 15 offline tests and build/local/live smoke checks. Both production forged-token requests returned TS-06-FETCH-TYPE. No new genuine submission attempted. Latest previous report bakerlooms-siteverify-recovery.txt. Earlier TS-06 and browser rejection remain historical evidence; original root cause not conclusively established.
+- Concrete incompatibility identified in last repair: redirect:error is gated behind fetch_redirect_error for compatibility dates before 2026-12-22. The recorded project config uses 2026-11-01. Confirmed current config evidence in report. Cloudflare documents that disabled mode throws TypeError before sending the request. Reference: https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/ and https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch.
+- Replace redirect:error with manual plus explicit rejection of every 3xx status before parsing. Use globalThis.fetch with correct receiver and URL-encoded string body. No compatibility date or dependency changes, no credential change, no CAPTCHA bypass. Retain strict success, hostname, action, rate limit and timeout checks.
+- Add opt-in owner-only /api/health probe (x-diag-key plus x-siteverify-probe: 1) comparing manual-form, previous error mode, and manual-json with fixed deliberately invalid dummy credentials/token. It never sends actual production secret or a visitor token and never returns raw upstream response content. Public health remains minimal. Probe is for diagnosis, not proof of genuine CAPTCHA acceptance.
+- Dependency vulnerabilities, Cashfree only at final phase, Namecheap migration, email, analytics and advanced Business Console remain pending.
+
+### 2026-12-05 16:32 - Publication candidate
+
+- Repair Worker fetch redirect compatibility and protect Siteverify diagnostics
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

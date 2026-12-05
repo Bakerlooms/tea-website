@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { detectProvider, contactTo, contactFrom, smtpHost, smtpPort } from '../../lib/server/email';
 import { resolveEnv } from '../../lib/server/env';
+import { probeSiteverifyTransport } from '../../lib/server/turnstile';
 
 export const prerender = false;
 
@@ -13,6 +14,10 @@ export async function GET(context: APIContext): Promise<Response> {
   const authorised = Boolean(expected) && supplied === expected;
 
   const body: Record<string, unknown> = { ok: true, runtime: 'worker' };
+
+  if (authorised && context.request.headers.get('x-siteverify-probe') === '1') {
+    body.siteverifyProbe = await probeSiteverifyTransport();
+  }
 
   if (authorised || import.meta.env.DEV) {
     body.database = env.DB ? 'bound' : 'missing';
