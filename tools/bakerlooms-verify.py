@@ -5,14 +5,113 @@ import argparse, json, os, socket, subprocess, time, urllib.request, urllib.erro
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = 'https://tea-website.bakerlooms.workers.dev'
 
+
+# Bakerlooms Windows curl transport
 def request(base, route, method='GET', data=None, headers=None):
-    hdr = {'User-Agent':'Bakerlooms-Smoke-Test/1.0','Cache-Control':'no-cache', **(headers or {})}
-    req = urllib.request.Request(base+route, data=data, headers=hdr, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=90 if route=='/api/contact' and method=='POST' and data and b'Bakerlooms System Test' in data else 20) as res:
-            return res.status, res.read().decode('utf-8', errors='replace')
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read().decode('utf-8', errors='replace')
+    import tempfile
+
+    hdr = {
+        'User-Agent': 'Bakerlooms-Smoke-Test/1.1',
+        'Cache-Control': 'no-cache',
+        **(headers or {})
+    }
+
+    timeout = 90 if (
+        route == '/api/contact'
+        and method == 'POST'
+        and data
+        and b'Bakerlooms System Test' in data
+    ) else 30
+
+    local = base.startswith('http://127.0.0.1:')
+
+    command = [
+        'curl.exe',
+        '--disable',
+        '--silent',
+        '--show-error',
+        '--connect-timeout', '8',
+        '--max-time', str(timeout),
+        '--proto', '=http,https',
+        '--request', method,
+        '--write-out', '\n%{http_code}',
+        '--config', '-'
+    ]
+
+    if local:
+        command += ['--noproxy', '*']
+
+    protected = any(
+        name.lower() == 'x-diag-key'
+        for name in hdr
+    )
+
+    if method == 'GET' and not protected:
+        command += [
+            '--location',
+            '--max-redirs', '5',
+            '--proto-redir',
+            '=http' if local else '=https'
+        ]
+
+    def config_quote(value):
+        value = str(value)
+
+        if '\n' in value or '\r' in value:
+            raise RuntimeError("Invalid HTTP header.")
+
+        return '"' + value.replace(
+            '\\', '\\\\'
+        ).replace('"', '\\"') + '"'
+
+    config = '\n'.join(
+        'header = ' + config_quote(f'{name}: {value}')
+        for name, value in hdr.items()
+    ) + '\n'
+
+    with tempfile.TemporaryDirectory() as folder:
+        if data is not None:
+            payload = Path(folder) / 'request-body.bin'
+            payload.write_bytes(data)
+
+            command += [
+                '--data-binary',
+                '@' + str(payload)
+            ]
+
+        command.append(base + route)
+
+        result = subprocess.run(
+            command,
+            input=config.encode('utf-8'),
+            capture_output=True,
+            timeout=timeout + 10
+        )
+
+    if result.returncode != 0:
+        detail = result.stderr.decode(
+            'utf-8', errors='replace'
+        ).strip()
+
+        message = (
+            f"HTTP transport failed: {method} {route}; "
+            f"curl exit {result.returncode}; {detail}"
+        )
+
+        if local and result.returncode in (7, 28):
+            raise urllib.error.URLError(message)
+
+        raise RuntimeError(message)
+
+    body, separator, status = result.stdout.rpartition(b'\n')
+
+    if not separator or not status.isdigit():
+        raise RuntimeError("Invalid HTTP verification response.")
+
+    return int(status), body.decode(
+        'utf-8', errors='replace'
+    )
+
 
 def check(ok, name):
     if not ok: raise RuntimeError('FAIL: '+name)

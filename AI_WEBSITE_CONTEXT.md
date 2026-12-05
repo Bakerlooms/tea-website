@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 2026-12-05 12:32
+Last updated: 05 December 2026
 
 ## Purpose of this file
 
@@ -608,5 +608,26 @@ Cart and server-priced checkout: cart state, server-side price lookup, honour th
 ### 2026-12-05 12:32 - Publication candidate
 
 - Foundation recovery, product pages, legal pages, shipping safety and API validation
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.
+
+
+### 05 December 2026 - HTTPS verification transport recovery
+
+- Foundation publisher encountered an SSL-related Python
+  HTTP verification failure.
+- Verification requests now use Windows curl.exe.
+- HTTPS certificate verification remains enabled.
+- Local loopback requests bypass proxy settings.
+- Protected diagnostic headers are supplied through standard
+  input, not included in URLs or process arguments.
+- Protected requests do not follow redirects.
+- HTTP response status and body validation remain active.
+- Existing foundation source changes are preserved.
+- Actual deployment and email delivery must still be verified.
+
+### 2026-12-05 13:01 - Publication candidate
+
+- Foundation recovery and Windows HTTPS verification
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
