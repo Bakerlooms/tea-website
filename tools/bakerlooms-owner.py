@@ -224,7 +224,7 @@ def csv_text(rows):
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
-    def allowed(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}' and self.path.startswith(PREFIX)
+    def allowed(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}' and self.path.startswith(PREFIX) and self.headers.get('Sec-Fetch-Site') not in ('cross-site','same-site')
     def send(self,body,status=200,download=False):
         data=body.encode('utf-8-sig' if download else 'utf-8');self.send_response(status)
         headers={'Content-Type':'text/csv; charset=utf-8' if download else 'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}
