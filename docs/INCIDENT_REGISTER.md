@@ -39,3 +39,7 @@ See cumulative journal and report for actual verification. No CAPTCHA bypass.
 - FAIL: /contact/ genuine acceptance not verified; stored=0 valid=0; owner reference=not available.
 - Evidence: bakerlooms-handoff-update.txt and bakerlooms-captcha-final-check.txt. Current application source remains ee12f25; secret-only deployment version may differ.
 - Dependency findings (four high, one low), advanced administration, analytics, DNS/email and final Cashfree integration remain outstanding.
+
+## 2026-12-05T17:14:16 - Genuine form reconciliation and IST display
+
+Owner confirms both messages visible in private console; exact prior synthetic contact marker query originally returned zero and the relaxed marker query now returned {"marker_rows": 0, "captcha_passed": 0, "contact_rows": 0, "sent": 0}. Do not confuse owner confirmation with automated matching. Current form acceptance is owner-confirmed; independent exact-marker proof remains limited to reported counts. Time display issue: UTC timestamps shown without local conversion. Fixed in local console by explicit UTC parsing, conversion to IST and half-open UTC filters. Five synthetic test groups and live read-only queries passed. Email not activated; recorded send flag is not proof of inbox delivery. No public deployment needed.

@@ -43,3 +43,7 @@ Turnstile, payment reconciliation and refund handling, live payment implementati
 
 ## Revised retail-only model
 The 5 kg SKU is retired. Bulk orders are enquiries, not cart items. Old schema fields remain for history; new retail orders do not require packaging acknowledgement. Owner console: `python tools/bakerlooms-owner.py` (private loopback, read-only).
+
+## Private Business Console (current)
+
+Run `python -X utf8 tools/bakerlooms-owner.py` from the project directory. All displayed dates and exports are IST; D1 remains UTC. Use enquiry ID links to see complete messages and explicitly confirm new/read/replied/closed status changes. Order references show read-only details. Filter by local dates and search fields; CSV exports are private and limited to 1,000 records. No email retry or fulfilment action enabled yet. Offline regression: `python -X utf8 tools/test-owner-console.py`. The older read-only-only console description above is superseded for enquiry status changes only.

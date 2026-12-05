@@ -1,76 +1,181 @@
-"""Private local-only business console. No data is written to Git or sent to analytics."""
+"""Private local business console. Live D1 via authenticated Wrangler; never publish this server."""
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs
-import html, json, subprocess, secrets, webbrowser
+from datetime import datetime, date, timedelta, timezone
+import csv, html, io, json, subprocess, secrets, webbrowser, re
 ROOT=Path(__file__).resolve().parent.parent
-TOKEN=secrets.token_urlsafe(32)
-PREFIX='/'+TOKEN+'/'
+PREFIX='/'+secrets.token_urlsafe(32)+'/'
+IST=timezone(timedelta(hours=5,minutes=30),'IST')
+STATES=('new','read','replied','closed')
+VIEWS={'contacts':'Customer enquiries','bulk':'Bulk order enquiries','pending':'Unsent notifications','orders':'Orders'}
+LIMIT=50
 
 def query(sql):
     pkg=ROOT/'node_modules/wrangler/package.json'
     b=json.loads(pkg.read_text(encoding='utf-8'))['bin']; cli=pkg.parent/(b['wrangler'] if isinstance(b,dict) else b)
-    r=subprocess.run(['node',str(cli),'d1','execute','DB','--remote','--command',sql,'--json'],cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace',timeout=60)
-    if r.returncode:raise RuntimeError('Database query unavailable. Check Wrangler login and schema.')
+    r=subprocess.run(['node',str(cli),'d1','execute','DB','--remote','--command',sql,'--json'],cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace',timeout=90)
+    if r.returncode:raise RuntimeError('Database query unavailable.')
     d=json.loads(r.stdout)
     if not d or not d[0].get('success'):raise RuntimeError('Database query not confirmed.')
     return d[0]['results']
 
 def esc(s):return html.escape('' if s is None else str(s),quote=True)
-def table(rows):
-    if not rows:return '<p>No matching records.</p>'
-    keys=list(rows[0]);return '<div class="scroll"><table><thead><tr>'+''.join('<th>'+esc(k.replace('_',' '))+'</th>' for k in keys)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+esc(row.get(k))+'</td>' for k in keys)+'</tr>' for row in rows)+'</tbody></table></div>'
-
-def page(view,term=''):
-    links=[('','Overview'),('orders','Orders'),('contacts','Customer enquiries'),('bulk','Bulk order enquiries'),('pending','Unsent notifications')]
-    menu=' '.join(f'<a href="{PREFIX}{k}">{v}</a>' for k,v in links)
-    title=dict(links).get(view,'Order search')
-    form=f'<form method="post" action="{PREFIX}search"><label>Find order by name, email, phone, pincode or order reference <input name="term" required maxlength="120" value="{esc(term)}"></label> <button>Search</button></form>'
+def lit(s):return "'"+s.replace("'","''")+"'"
+def timestamp(s):
+    if not s:return ''
     try:
-        if view=='':
-            data=query("SELECT COUNT(*) AS total_enquiries, COALESCE(SUM(source='bulk-order'),0) AS bulk_enquiries, COALESCE(SUM(emailed=0),0) AS unsent FROM contact_messages")
-            result=table(data)
-            try:result+=table(query('SELECT COUNT(*) AS orders FROM orders'))
-            except Exception:result+='<p>Order tables not yet available.</p>'
-            result+='<h2>Analytics services (setup pending)</h2><p>These links open the provider dashboards; they do not imply tracking is active.</p><p><a href="https://analytics.google.com/">Google Analytics</a> · <a href="https://clarity.microsoft.com/">Clarity</a> · <a href="https://search.google.com/search-console/">Search Console</a> · <a href="https://www.bing.com/webmasters/">Bing Webmaster Tools</a></p>'
-        elif view=='orders':result=table(query('SELECT order_number,status,payment_provider,grand_total_paise,created_at,items_summary FROM order_lookup ORDER BY created_at DESC LIMIT 100'))
-        elif view in ('contacts','bulk','pending'):
-            where={'contacts':"COALESCE(source,'') <> 'bulk-order'",'bulk':"source='bulk-order'",'pending':'emailed=0'}[view]
-            result=table(query('SELECT id,created_at,name,email,phone,subject,message,status,emailed FROM contact_messages WHERE '+where+' ORDER BY id DESC LIMIT 100'))
-        elif view=='search':
-            if not term or len(term)>120 or any(ord(c)<32 for c in term):raise ValueError('Invalid search')
-            lit="'"+term.lower().replace("'","''")+"'"
-            where=' OR '.join(f'instr(lower(COALESCE({col},\'\')),{lit})>0' for col in ('order_number','customer_name','customer_email','customer_phone','ship_pincode'))
-            result=table(query('SELECT * FROM order_lookup WHERE '+where+' ORDER BY created_at DESC LIMIT 100'))
-        else:result='<p>Unknown section.</p>'
-    except Exception:result='<p>Data unavailable. Check the local Wrangler authentication and database schema. No records were modified.</p>'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms private business console</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:2rem}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}}a{{color:#07583e}}input,button{{font:inherit;padding:.5rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.6rem;white-space:pre-wrap;vertical-align:top;max-width:30rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0}}</style></head><body><h1>Bakerlooms business console</h1><p>Private, read-only live database view. Latest 100 records per list. Close the console window when finished.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic content editor (start editor first)</a></nav>{form}<h2>{esc(title)}</h2>{result}</body></html>'''
+        d=datetime.fromisoformat(str(s).replace('Z','+00:00'))
+        if d.tzinfo is None:d=d.replace(tzinfo=timezone.utc)
+        return d.astimezone(IST).strftime('%d %b %Y, %I:%M:%S %p IST')
+    except (ValueError,OverflowError):return str(s)+' (unparsed source time)'
+def date_bound(s,end=False):
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',s):raise ValueError('Invalid date')
+    d=date.fromisoformat(s)+(timedelta(days=1) if end else timedelta())
+    return datetime.combine(d,datetime.min.time(),IST).astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+def filters(view,p):
+    if view not in VIEWS:raise ValueError('Unknown list')
+    term=p.get('term','').strip(); start=p.get('start',''); end=p.get('end',''); state=p.get('state',''); number=p.get('page','1')
+    if len(term)>120 or any(ord(c)<32 for c in term):raise ValueError('Invalid search')
+    if state and (state not in STATES or view=='orders'):raise ValueError('Invalid status')
+    if not re.fullmatch(r'[1-9]\d{0,3}',number):raise ValueError('Invalid page')
+    page=int(number); parts=[]
+    if view=='contacts':parts.append("COALESCE(source,'') <> 'bulk-order'")
+    if view=='bulk':parts.append("source='bulk-order'")
+    if view=='pending':parts.append('emailed=0')
+    if start:parts.append('datetime(created_at)>='+lit(date_bound(start)))
+    if end:parts.append('datetime(created_at)<'+lit(date_bound(end,True)))
+    if start and end and start>end:raise ValueError('Start date after end date')
+    if state:parts.append('status='+lit(state))
+    if term:
+        cols=('order_number','customer_name','customer_email','customer_phone','ship_pincode') if view=='orders' else ('CAST(id AS TEXT)','name','email','phone','subject','message')
+        parts.append('('+' OR '.join(f'instr(lower(COALESCE({c},\'\')),{lit(term.lower())})>0' for c in cols)+')')
+    return (' WHERE '+' AND '.join(parts) if parts else ''),page
+
+def list_sql(view,p,export=False):
+    where,page=filters(view,p)
+    if view=='orders':
+        cols='order_number,status,payment_provider,grand_total_paise,created_at,items_summary'; table='order_lookup'; sort='created_at DESC,order_number DESC'
+    else:
+        cols='id,created_at,source,name,email,phone,subject,message,status,turnstile,emailed,emailed_at'; table='contact_messages'; sort='id DESC'
+    return 'SELECT '+cols+' FROM '+table+where+' ORDER BY '+sort+(' LIMIT 1001' if export else f' LIMIT {LIMIT+1} OFFSET {(page-1)*LIMIT}')
+def display(key,value):
+    if key.endswith('_at'):return timestamp(value)
+    if key=='emailed':return 'Sent (recorded)' if value==1 else 'Not sent'
+    if key.endswith('_paise') and isinstance(value,int):return f'INR {value/100:,.2f}'
+    return '' if value is None else str(value)
+def table(rows,detail=False):
+    if not rows:return '<p>No matching records.</p>'
+    keys=list(rows[0]); parts=['<div class="scroll"><table><thead><tr>'+''.join('<th>'+esc(k.replace('_',' '))+'</th>' for k in keys)+'</tr></thead><tbody>']
+    for row in rows:
+        cells=[]
+        for k in keys:
+            val=display(k,row.get(k))
+            if k=='message' and not detail and len(val)>180:val=val[:180]+'…'
+            content=esc(val)
+            if k=='id' and not detail and isinstance(row.get(k),int):content=f'<a href="{PREFIX}detail/{row[k]}">#{row[k]}</a>'
+            if k=='order_number' and not detail and re.fullmatch(r'BL-[2-9A-HJ-NP-Z]{10}',val):content=f'<a href="{PREFIX}order/{val}">{esc(val)}</a>'
+            cells.append('<td>'+content+'</td>')
+        parts.append('<tr>'+''.join(cells)+'</tr>')
+    return ''.join(parts)+'</tbody></table></div>'
+def hidden(k,v):return f'<input type="hidden" name="{esc(k)}" value="{esc(v)}">'
+def filter_form(view,p):
+    options='<option value="">All statuses</option>'+''.join(f'<option value="{s}"'+(' selected' if p.get('state')==s else '')+'>'+s.title()+'</option>' for s in STATES)
+    return f'<form method="post" action="{PREFIX}filter/{view}"><label>Search <input name="term" maxlength="120" value="{esc(p.get("term",""))}"></label> <label>From (IST) <input type="date" name="start" value="{esc(p.get("start",""))}"></label> <label>Through (IST) <input type="date" name="end" value="{esc(p.get("end",""))}"></label> '+(f'<label>Status <select name="state">{options}</select></label> ' if view!='orders' else '')+f'<button>Apply filters</button> <a href="{PREFIX}{view}">Clear</a></form>'
+def nav_form(view,p,num,label,export=False):
+    action=('export/' if export else 'filter/')+view
+    return f'<form class="inline" method="post" action="{PREFIX}{action}">'+''.join(hidden(k,p.get(k,'')) for k in ('term','start','end','state'))+hidden('page',str(num))+f'<button>{esc(label)}</button></form>'
+def shell(title,body):
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS}.items())
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
+def overview():
+    today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
+    r=query("SELECT COUNT(*) AS total, COALESCE(SUM(source='bulk-order'),0) AS bulk, COALESCE(SUM(status='new'),0) AS unread, COALESCE(SUM(emailed=0),0) AS unsent, COALESCE(SUM(turnstile='passed'),0) AS captcha_passed, COALESCE(SUM(datetime(created_at)>="+lit(lo)+" AND datetime(created_at)<"+lit(hi)+"),0) AS today FROM contact_messages")[0]
+    o=query("SELECT COUNT(*) AS total, COALESCE(SUM(payment_provider='razorpay-test'),0) AS sandbox FROM orders")[0]
+    metrics=[('All enquiries',r['total']),('Bulk enquiries',r['bulk']),('New enquiries',r['unread']),('Not emailed',r['unsent']),('CAPTCHA passed',r['captcha_passed']),('Today (IST)',r['today']),('All orders',o['total']),('Historical sandbox orders',o['sandbox'])]
+    return '<div class="grid">'+''.join(f'<div class="metric">{esc(k)}<strong>{esc(v)}</strong></div>' for k,v in metrics)+'</div><p>Counts include internal verification records. Email sending and Cashfree payments are not yet configured.</p><h3>Recent enquiries</h3>'+table(query('SELECT id,created_at,source,name,subject,status,emailed FROM contact_messages ORDER BY id DESC LIMIT 10'))+'<h3>Analytics — setup pending</h3><p><a href="https://analytics.google.com/">Google Analytics</a> · <a href="https://clarity.microsoft.com/">Clarity</a> · <a href="https://search.google.com/search-console/">Search Console</a> · <a href="https://www.bing.com/webmasters/">Bing Webmaster Tools</a></p><p>Links only; no visitor tracking is activated by this console.</p>'
+def listing(view,p):
+    _,page=filters(view,p);rows=query(list_sql(view,p)); body=filter_form(view,p)+f'<p>Page {page}. Up to {LIMIT} records. Open an enquiry ID or order reference for its complete record.</p>'+table(rows[:LIMIT])
+    if page>1:body+=nav_form(view,p,page-1,'Previous')
+    if len(rows)>LIMIT:body+=nav_form(view,p,page+1,'Next')
+    return body+nav_form(view,p,1,'Download matching CSV (max 1,000)',True)+'<p>CSV contains private customer information. Store securely outside Git; never upload to chat.</p>'
+def order_detail(ref):
+    if not re.fullmatch(r'BL-[2-9A-HJ-NP-Z]{10}',ref):raise ValueError('Invalid order reference')
+    rows=query('SELECT * FROM order_lookup WHERE order_number='+lit(ref))
+    if not rows:return '<p>Order not found.</p>'
+    return table([{'field':k.replace('_',' '),'value':display(k,v)} for k,v in rows[0].items()],True)+'<p>Read-only. Fulfilment, reconciliation and payment controls remain pending. Do not fulfil historical sandbox orders.</p>'
+def get_detail(id):
+    if not isinstance(id,int) or not 1<=id<=2**53-1:raise ValueError('Invalid ID')
+    rows=query(f'SELECT id,created_at,source,name,email,phone,subject,message,status,turnstile,emailed,emailed_at,email_error FROM contact_messages WHERE id={id}')
+    return rows[0] if rows else None
+def detail(id,notice=''):
+    row=get_detail(id)
+    if row is None:return '<p>Enquiry not found.</p>'
+    message=row.pop('message'); state=row['status']; row.pop('email_error',None)
+    opts=''.join(f'<option value="{s}"'+(' selected' if s==state else '')+'>'+s.title()+'</option>' for s in STATES)
+    return ('<p class="notice">'+esc(notice)+'</p>' if notice else '')+table([row],True)+'<h3>Complete message</h3><pre>'+esc(message)+f'</pre><form method="post" action="{PREFIX}status">'+hidden('id',id)+hidden('old',state)+f'<label>Enquiry status <select name="new">{opts}</select></label><label><input type="checkbox" name="confirm" value="yes" required> Confirm change</label><button>Save status</button></form><p>Status changes do not send email or modify the message.</p>'
+def update_status(p):
+    id=int(p.get('id','0')); old=p.get('old'); new=p.get('new')
+    if not 1<=id<=2**53-1 or old not in STATES or new not in STATES or p.get('confirm')!='yes':raise ValueError('Invalid status change')
+    rows=query(f'UPDATE contact_messages SET status={lit(new)} WHERE id={id} AND status={lit(old)} RETURNING id,status')
+    return id, 'Status saved.' if len(rows)==1 else 'No update: record changed or no longer exists. Review current status.'
+def csv_text(rows):
+    if not rows:return ''
+    def cell(k,v):
+        s=display(k,v)
+        if s.lstrip().startswith(('=','+','-','@')) or s.startswith(('\t','\r','\n')):s="'"+s
+        return s
+    stream=io.StringIO(newline=''); w=csv.writer(stream);keys=list(rows[0]);w.writerow([k+' (IST)' if k.endswith('_at') else k for k in keys]);w.writerows([[cell(k,r.get(k)) for k in keys] for r in rows]);return stream.getvalue()
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def allowed(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}' and self.path.startswith(PREFIX)
-    def send(self,body,status=200):
-        data=body.encode('utf-8');self.send_response(status)
-        for k,v in {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}.items():self.send_header(k,v)
+    def send(self,body,status=200,download=False):
+        data=body.encode('utf-8-sig' if download else 'utf-8');self.send_response(status)
+        headers={'Content-Type':'text/csv; charset=utf-8' if download else 'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}
+        if download:headers['Content-Disposition']='attachment; filename="bakerlooms-private-export.csv"'
+        for k,v in headers.items():self.send_header(k,v)
         self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+    def safe(self,fn):
+        try:fn()
+        except (ValueError,OverflowError):self.send(shell('Invalid request','<p>Check filters or status values.</p>'),400)
+        except Exception:self.send(shell('Data unavailable','<p>Check local Wrangler authentication and database schema. If an update was attempted, reload the enquiry to verify its status before retrying.</p>'),503)
     def do_GET(self):
         if not self.allowed():return self.send('Not found',404)
-        view=self.path[len(PREFIX):]
-        if view not in ('','orders','contacts','bulk','pending'):return self.send('Not found',404)
-        self.send(page(view))
+        path=self.path[len(PREFIX):]
+        def work():
+            if path=='':self.send(shell('Overview',overview()))
+            elif path in VIEWS:self.send(shell(VIEWS[path],listing(path,{})))
+            elif re.fullmatch(r'detail/[1-9]\d{0,15}',path):self.send(shell('Enquiry detail',detail(int(path.split('/')[1]))))
+            elif re.fullmatch(r'order/BL-[2-9A-HJ-NP-Z]{10}',path):self.send(shell('Order detail',order_detail(path.split('/')[1])))
+            else:self.send('Not found',404)
+        self.safe(work)
     def do_POST(self):
         origin=f'http://127.0.0.1:{self.server.server_port}'
-        if not self.allowed() or self.path!=PREFIX+'search' or self.headers.get('Origin') != origin:return self.send('Not found',404)
-        try:
+        if not self.allowed() or self.headers.get('Origin')!=origin:return self.send('Not found',404)
+        path=self.path[len(PREFIX):]
+        def work():
+            if self.headers.get('Content-Type','').split(';')[0]!='application/x-www-form-urlencoded':raise ValueError()
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=2048:raise ValueError()
-            term=parse_qs(self.rfile.read(size).decode('utf-8')).get('term',[''])[0].strip()
-        except Exception:return self.send('Invalid search',400)
-        self.send(page('search',term))
+            if not 0<size<=4096:raise ValueError()
+            raw=parse_qs(self.rfile.read(size).decode('utf-8'),keep_blank_values=True,max_num_fields=12)
+            if any(len(v)!=1 for v in raw.values()):raise ValueError()
+            p={k:v[0] for k,v in raw.items()}
+            if path=='status':
+                id,notice=update_status(p);self.send(shell('Enquiry detail',detail(id,notice)));return
+            kind,sep,view=path.partition('/')
+            if not sep or view not in VIEWS or kind not in ('filter','export'):return self.send('Not found',404)
+            if kind=='filter':self.send(shell(VIEWS[view],listing(view,p)))
+            else:
+                rows=query(list_sql(view,p,True))
+                if len(rows)>1000:return self.send(shell('Export limit','<p>More than 1,000 records match. Narrow your date filters.</p>'),400)
+                self.send(csv_text(rows),download=True)
+        self.safe(work)
 
 if __name__=='__main__':
     with HTTPServer(('127.0.0.1',0),Handler) as server:
-        webbrowser.open(f'http://127.0.0.1:{server.server_port}'+PREFIX)
+        url=f'http://127.0.0.1:{server.server_port}'+PREFIX
+        webbrowser.open(url)
         print('Private business console opened. Press Ctrl+C to close. Do not share the local console URL.',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
