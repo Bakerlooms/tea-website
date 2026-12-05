@@ -40,7 +40,7 @@ export async function handleContact(request: Request, env: any, raw: RawContact,
   const turnstile = await verifyTurnstile(env, typeof raw.turnstileToken === 'string' ? raw.turnstileToken : '', ip, new URL(request.url).hostname, source === 'bulk-order' ? 'bulk-order' : 'contact');
   if (turnstile.configured && !turnstile.ok) {
     return reply(403, false, 'challenge-failed',
-      'We could not confirm you are a person. Please reload the page and try again.');
+      'We could not verify the security check. Please try again, or email quality@bakerlooms.com. Reference: ' + turnstile.detail);
   }
 
   if (!db) {

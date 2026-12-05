@@ -64,7 +64,7 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
   </div>
   <input type="hidden" name="ts" value="0" data-form-started="true" />
 
-  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact"></div>}
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-refresh-expired="auto" data-refresh-timeout="auto" data-action="contact"></div>}
 
   <div class="flex flex-wrap items-center gap-4">
     <button type="submit"
@@ -82,6 +82,7 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
 {siteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
 
 <script>
+ import { readEnquiryToken } from '../lib/enquiry-token.mjs';
   document.querySelectorAll('[data-contact-form]').forEach(function(form) {
     var started = form.querySelector('[data-form-started]');
     if (started) started.value = String(Date.now());
@@ -102,11 +103,12 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
       var original = button.textContent;
       button.textContent = 'Sending...';
 
-      var payload = {};
-      new FormData(form).forEach(function(value, key) { payload[key] = value; });
-      payload.turnstileToken = payload['cf-turnstile-response'] || '';
-
       try {
+        var token = await readEnquiryToken(form);
+        var payload = {};
+        new FormData(form).forEach(function(value, key) { payload[key] = value; });
+        payload.turnstileToken = token;
+        delete payload['cf-turnstile-response'];
         var response = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json', 'x-requested-with': 'fetch' },
@@ -131,12 +133,12 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
           failure.classList.remove('hidden');
         }
       } catch (err) {
-        failure.textContent = 'We could not reach the server. Please try again, or email us directly.';
+        failure.textContent = err instanceof Error && err.message === 'captcha-not-ready' ? 'Security check is not ready. Please wait for the widget and try again, or email quality@bakerlooms.com. Reference: TS-10' : 'We could not confirm submission. Please email us before trying again.';
         failure.classList.remove('hidden');
       } finally {
         button.disabled = false;
         button.textContent = original;
-        (window as any).turnstile?.reset();
+        try { (window as any).turnstile?.reset(); } catch { /* widget not ready */ }
       }
     });
   });

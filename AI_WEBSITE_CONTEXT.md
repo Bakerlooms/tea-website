@@ -791,3 +791,16 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Owner-reported form error category: submission rejected
 - Commands: npm audit --omit=dev --json; isolated npm audit fix --package-lock-only --ignore-scripts --omit=dev --force=false; apply only reviewed patch candidate, then npm ci, regression and guarded publisher if applicable. No forced or automatic major/minor upgrades.
 - Evidence: bakerlooms-security-closeout.txt. No secret values, real customer data, private backup or payment credentials recorded. Cashfree remains deferred; Namecheap migration, free email, analytics, advanced console and all previous pending tasks retained.
+
+### 2026-12-05T15:43:57 - CAPTCHA browser rejection and shared verification repair (prepublication)
+
+- At revision 2268851, both genuine contact and bulk enquiry submissions were rejected with the generic human-verification message. D1 verification found zero rows for both markers. Missing/forged tokens had been rejected but genuine acceptance was not verified. Cause remains unconfirmed: previous verifier discarded Cloudflare error codes and combined context checks.
+- Retain mandatory CAPTCHA, strict hostname/action comparison, atomic D1 rate limiting, trap checks, IP hashing and all existing payment restrictions. No test keys or bypass. Shared browser waits for a valid-length token; automatic widget refresh enabled; Siteverify now uses documented JSON transport and trims configured secret. Failure messages expose fixed TS-01 to TS-10 references only; no token, raw response or credential recorded.
+- Dependency audit remains 4 high and 1 low findings; isolated candidate reported zero but was not accepted because graph/manifest changed. Separate compatibility review still pending; avoid mixing dependency upgrades with current form outage.
+- Cashfree only, deferred. No DNS or email changes. All prior pending work remains. This entry describes intended edits, not production success.
+
+### 2026-12-05 15:43 - Publication candidate
+
+- Repair shared CAPTCHA token handling and safe diagnostics
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

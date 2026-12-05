@@ -20,7 +20,7 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
     <label class="grid gap-1 sm:col-span-2">Message (optional)<textarea class="rounded-lg border p-3" name="message" rows="5" maxlength="2000"></textarea></label>
     <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label></div>
     <input name="ts" type="hidden" value="0" />
-    {siteKey && <div class="cf-turnstile sm:col-span-2" data-sitekey={siteKey} data-action="bulk-order"></div>}
+    {siteKey && <div class="cf-turnstile sm:col-span-2" data-sitekey={siteKey} data-refresh-expired="auto" data-refresh-timeout="auto" data-action="bulk-order"></div>}
     <p class="sm:col-span-2 text-sm">Your details are used to respond to your enquiry. <a class="underline" href="/policies/privacy/">Privacy policy</a>.</p>
     <button class="rounded-lg bg-emerald-950 p-3 text-white sm:col-span-2" type="submit">Submit bulk enquiry</button>
     <p class="sm:col-span-2" role="status" aria-live="polite" id="bulk-status"></p>
@@ -30,6 +30,7 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
 {siteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
 </BaseLayout>
 <script>
+ import { readEnquiryToken } from '../lib/enquiry-token.mjs';
  const f=document.querySelector<HTMLFormElement>('#bulk-form');
  if(f){
  const phone=f.elements.namedItem('phone') as HTMLInputElement;
@@ -41,6 +42,6 @@ import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
  const sync=()=>{whatsapp.readOnly=same.checked;if(same.checked)whatsapp.value=phone.value;};
  ts.value=String(Date.now()); phone.addEventListener('input',sync);same.addEventListener('change',sync);
  f.addEventListener('submit',async e=>{e.preventDefault(); button.disabled=true; status.textContent='Submitting…';
- try{const data=Object.fromEntries(new FormData(f));const res=await fetch('/api/bulk-order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const result=await res.json();status.textContent=result.message||'Please try again.';if(res.ok&&result.ok){f.reset();sync();ts.value=String(Date.now());}}catch{status.textContent='Could not confirm submission. Please contact us by email before trying again.';}finally{button.disabled=false;(window as any).turnstile?.reset();}});
+ try{const token=await readEnquiryToken(f);const data=Object.fromEntries(new FormData(f));data['cf-turnstile-response']=token;const res=await fetch('/api/bulk-order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const result=await res.json();status.textContent=result.message||'Please try again.';if(res.ok&&result.ok){f.reset();sync();ts.value=String(Date.now());}}catch(err){status.textContent=err instanceof Error&&err.message==='captcha-not-ready'?'Security check is not ready. Please wait for the widget and try again, or email quality@bakerlooms.com. Reference: TS-10':'Could not confirm submission. Please contact us by email before trying again.';}finally{button.disabled=false;try { (window as any).turnstile?.reset(); } catch { /* widget not ready */ }}});
  }
 </script>
