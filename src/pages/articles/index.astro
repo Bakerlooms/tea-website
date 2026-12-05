@@ -1,0 +1,10 @@
+---
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const articles=(await getCollection('articles',a=>a.data.published===true)).sort((a,b)=>(b.data.date?.getTime()||0)-(a.data.date?.getTime()||0));
+---
+<BaseLayout title="Articles" description="Explore the Bakerlooms tea journal.">
+<section class="mx-auto max-w-4xl px-5 py-14"><h1 class="text-4xl font-semibold">Articles</h1>
+{articles.length===0 ? <p class="mt-6">Articles are being prepared.</p> : <div class="mt-8 grid gap-6 sm:grid-cols-2">{articles.map(a=><article class="rounded-2xl border p-6"><h2 class="text-2xl font-semibold"><a href={`/articles/${a.id}/`}>{a.data.title}</a></h2><p class="mt-2">{a.data.subtitle || a.data.summary}</p><a class="mt-4 inline-block underline" href={`/articles/${a.id}/`}>Read article</a></article>)}</div>}
+</section></BaseLayout>

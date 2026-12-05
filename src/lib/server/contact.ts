@@ -19,7 +19,7 @@ function reply(status: number, ok: boolean, code: string, message: string,
   return { status, ok, code, message, errors, stored, emailed };
 }
 
-export async function handleContact(request: Request, env: any, raw: RawContact): Promise<ContactOutcome> {
+export async function handleContact(request: Request, env: any, raw: RawContact, source: 'website' | 'bulk-order' = 'website'): Promise<ContactOutcome> {
   const result = validateContact(raw, Date.now());
   if (!result.ok) {
     return reply(422, false, 'invalid', 'Please check the highlighted fields.', result.errors);
@@ -59,7 +59,7 @@ export async function handleContact(request: Request, env: any, raw: RawContact)
       name: result.value.name, email: result.value.email, phone: result.value.phone,
       subject: result.value.subject, message: result.value.message, ipHash,
       userAgent: (request.headers.get('user-agent') || '').slice(0, 200),
-      spamScore: result.spamScore, trap: '', turnstile: turnstile.detail, source: 'website',
+      spamScore: result.spamScore, trap: '', turnstile: turnstile.detail, source,
     });
   } catch {
     return reply(500, false, 'store-failed',

@@ -26,8 +26,6 @@ export type Product = {
   netQuantityLabel: string;
   packType: string;
   branded: boolean;
-  requiresBulkAck: boolean;
-  packagingNote: string;
   image: string | null;
   imageAlt: string;
   gallery: GalleryImage[];
@@ -92,6 +90,7 @@ export function getAllProducts(): Product[] {
     const raw: any = (mod as any).default ?? mod;
     if (!raw || typeof raw.sku !== 'string') continue;
     const slug = slugFromPath(path);
+    if (slug === 'bakerlooms-ctc-5kg-bulk' || raw.sku === 'BL-CTC-5KG') continue; // Retired SKU: never list or sell.
     if (seen.has(slug)) continue;
     seen.add(slug);
     list.push({
@@ -116,8 +115,6 @@ export function getAllProducts(): Product[] {
       netQuantityLabel: s(raw.netQuantityLabel),
       packType: s(raw.packType),
       branded: b(raw.branded, true),
-      requiresBulkAck: b(raw.requiresBulkAck, false),
-      packagingNote: s(raw.packagingNote),
       image: raw.image ?? null,
       imageAlt: s(raw.imageAlt),
       gallery: (Array.isArray(raw.gallery) ? raw.gallery : [])

@@ -16,20 +16,18 @@ export function quoteItems(raw, products, storeEnabled) {
     if (!record(line) || typeof line.slug !== 'string' || line.slug.length > 100 || seen.has(line.slug)) fail(422,'cart','Invalid or duplicate product.');
     seen.add(line.slug);
     const p = products.find(p => p.slug === line.slug);
-    if (!p || p.hidden || !p.inStock || !p.onlineOrderingEnabled) fail(409,'unavailable','A selected product is unavailable.');
+    if (!p || p.sku === 'BL-CTC-5KG' || p.slug === 'bakerlooms-ctc-5kg-bulk' || p.hidden || !p.inStock || !p.onlineOrderingEnabled) fail(409,'unavailable','A selected product is unavailable.');
     if (typeof p.sku !== 'string' || !p.sku || seenSku.has(p.sku)) fail(422,'cart','Duplicate or invalid product SKU.');
     seenSku.add(p.sku);
     if (!Number.isSafeInteger(p.minQty) || !Number.isSafeInteger(p.maxQty) || p.minQty < 1 || p.maxQty < p.minQty || p.maxQty > 100 || !Number.isSafeInteger(p.weightGrams) || p.weightGrams <= 0 || p.weightGrams > 50000) fail(503,'configuration','A product requires configuration review.');
     // Fixed upper limits preserve the agreed restrictions even if CMS data is accidentally changed.
-    const cap = p.sku === 'BL-CTC-250' ? 10 : p.sku === 'BL-CTC-5KG' ? 5 : p.maxQty;
+    const cap = p.sku === 'BL-CTC-250' ? 10 : p.maxQty;
     const max = Math.min(p.maxQty, cap);
     if (!Number.isSafeInteger(line.qty) || line.qty < p.minQty || line.qty > max) fail(422,'quantity',`Quantity for ${p.name} must be ${p.minQty}–${max}.`);
-    const bulk = p.requiresBulkAck || !p.branded || p.sku === 'BL-CTC-5KG';
-    if (bulk && line.bulkPackagingAcknowledged !== true) fail(422,'bulk-ack','Confirm plain, non-branded packaging for the bulk pack.');
     if (typeof p.price !== 'number' || p.price <= 0) fail(409,'price-pending','A selected product does not yet have a selling price.');
     const unit = paise(p.price), total = unit * line.qty;
     subtotal += total; grams += p.weightGrams * line.qty;
-    return {slug:p.slug, sku:p.sku, name:p.name, qty:line.qty, maxQty:max, unitWeightGrams:p.weightGrams, packaging:bulk?'plain':'branded', acknowledged:bulk, unitPaise:unit, totalPaise:total, hsn:p.hsnCode || ''};
+    return {slug:p.slug, sku:p.sku, name:p.name, qty:line.qty, maxQty:max, unitWeightGrams:p.weightGrams, packaging:'branded', acknowledged:false, unitPaise:unit, totalPaise:total, hsn:p.hsnCode || ''};
   });
   if (subtotal > 100000000 || grams > 100000) fail(422,'cart-limit','Please contact us for larger orders.');
   return {items, subtotalPaise:subtotal, grams};

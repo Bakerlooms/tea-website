@@ -1,0 +1,46 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+---
+<BaseLayout title="Bulk Order" description="Enquire about bulk Bakerlooms CTC tea for your business.">
+<section class="mx-auto max-w-3xl px-5 py-14">
+  <h1 class="text-4xl font-semibold">Bulk Order</h1>
+  <p class="mt-4 text-stone-600">Tell us your tea requirements. We will contact you to discuss quantities, pricing and delivery.</p>
+  <form id="bulk-form" class="mt-8 grid gap-5 sm:grid-cols-2" method="post" action="/api/bulk-order">
+    <label class="grid gap-1">Name *<input class="rounded-lg border p-3" name="name" required maxlength="80" autocomplete="name" /></label>
+    <label class="grid gap-1">Company / shop name *<input class="rounded-lg border p-3" name="company" required maxlength="120" autocomplete="organization" /></label>
+    <label class="grid gap-1">Phone number *<input class="rounded-lg border p-3" name="phone" type="tel" required maxlength="30" autocomplete="tel" /></label>
+    <label class="grid gap-1">Email address *<input class="rounded-lg border p-3" name="email" type="email" required maxlength="120" autocomplete="email" /></label>
+    <div class="sm:col-span-2 grid gap-2">
+      <label class="grid gap-1">WhatsApp number (optional)<input class="rounded-lg border p-3" name="whatsapp" type="tel" maxlength="30" /></label>
+      <label class="flex gap-2 items-center"><input name="samePhone" type="checkbox" value="yes" /> Same as phone number</label>
+    </div>
+    <label class="grid gap-1 sm:col-span-2">Quantity required (kg) *<input class="rounded-lg border p-3" name="quantity" type="number" min="0.001" max="100000" step="0.001" required /></label>
+    <label class="grid gap-1 sm:col-span-2">Message (optional)<textarea class="rounded-lg border p-3" name="message" rows="5" maxlength="2000"></textarea></label>
+    <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <input name="ts" type="hidden" value="0" />
+    {siteKey && <div class="cf-turnstile sm:col-span-2" data-sitekey={siteKey}></div>}
+    <p class="sm:col-span-2 text-sm">Your details are used to respond to your enquiry. <a class="underline" href="/policies/privacy/">Privacy policy</a>.</p>
+    <button class="rounded-lg bg-emerald-950 p-3 text-white sm:col-span-2" type="submit">Submit bulk enquiry</button>
+    <p class="sm:col-span-2" role="status" aria-live="polite" id="bulk-status"></p>
+  </form>
+  <noscript><p class="mt-4">For assistance, email <a href="mailto:quality@bakerlooms.com">quality@bakerlooms.com</a>.</p></noscript>
+</section>
+{siteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
+</BaseLayout>
+<script>
+ const f=document.querySelector<HTMLFormElement>('#bulk-form');
+ if(f){
+ const phone=f.elements.namedItem('phone') as HTMLInputElement;
+ const whatsapp=f.elements.namedItem('whatsapp') as HTMLInputElement;
+ const same=f.elements.namedItem('samePhone') as HTMLInputElement;
+ const ts=f.elements.namedItem('ts') as HTMLInputElement;
+ const status=document.querySelector<HTMLElement>('#bulk-status')!;
+ const button=f.querySelector<HTMLButtonElement>('button')!;
+ const sync=()=>{whatsapp.readOnly=same.checked;if(same.checked)whatsapp.value=phone.value;};
+ ts.value=String(Date.now()); phone.addEventListener('input',sync);same.addEventListener('change',sync);
+ f.addEventListener('submit',async e=>{e.preventDefault(); button.disabled=true; status.textContent='Submitting…';
+ try{const data=Object.fromEntries(new FormData(f));const res=await fetch('/api/bulk-order',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const result=await res.json();status.textContent=result.message||'Please try again.';if(res.ok&&result.ok){f.reset();sync();ts.value=String(Date.now());}}catch{status.textContent='Could not confirm submission. Please contact us by email before trying again.';}finally{button.disabled=false;(window as any).turnstile?.reset();}});
+ }
+</script>

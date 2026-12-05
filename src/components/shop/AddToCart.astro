@@ -1,13 +1,11 @@
 ---
 import type { Product } from '../../lib/products';
 const {product} = Astro.props as {product:Product};
-const cap=product.sku==='BL-CTC-250'?10:product.sku==='BL-CTC-5KG'?5:product.maxQty;
+const cap=product.sku==='BL-CTC-250'?10:product.maxQty;
 const max=Math.min(cap,product.maxQty);
-const bulk=product.requiresBulkAck||!product.branded||product.sku==='BL-CTC-5KG';
 ---
-<div class="mt-6 space-y-3" data-add-to-cart data-product={JSON.stringify({slug:product.slug,name:product.name,qty:product.minQty,maxQty:max,minQty:product.minQty,bulk})}>
+<div class="mt-6 space-y-3" data-add-to-cart data-product={JSON.stringify({slug:product.slug,name:product.name,qty:product.minQty,maxQty:max,minQty:product.minQty})}>
   <label class="block text-sm font-medium">Quantity <input data-cart-qty type="number" min={product.minQty} max={max} value={product.minQty} class="ml-2 w-24 rounded-lg border p-2" /></label>
-  {bulk && <label class="flex items-start gap-2 text-sm"><input data-cart-bulk type="checkbox" class="mt-1" /> I understand this tea is supplied in plain, non-branded bulk packaging.</label>}
   <button type="button" data-cart-add class="rounded-lg bg-emerald-950 px-5 py-3 font-medium text-white">Add to cart</button>
   <a href="/cart/" class="ml-3 underline">View cart</a>
   <p data-cart-feedback role="status" class="text-sm"></p>
@@ -20,13 +18,13 @@ const bulk=product.requiresBulkAck||!product.branded||product.sku==='BL-CTC-5KG'
       try {
         const qty=Number(el.querySelector<HTMLInputElement>('[data-cart-qty]')?.value);
         if(!Number.isInteger(qty)||qty<p.minQty||qty>p.maxQty) throw new Error('Check the permitted quantity.');
-        if(p.bulk&&!el.querySelector<HTMLInputElement>('[data-cart-bulk]')?.checked) throw new Error('Confirm the bulk packaging first.');
         let items=JSON.parse(localStorage.getItem('bakerlooms_cart_v2')||'[]');
         if(!Array.isArray(items)) items=[];
+        items=items.filter(x=>x&&x.slug!=='bakerlooms-ctc-5kg-bulk'&&x.sku!=='BL-CTC-5KG');
         const old=items.find(x=>x.slug===p.slug); const total=(old?.qty||0)+qty;
         if(total>p.maxQty) throw new Error('Maximum quantity reached. Edit your cart to continue.');
         items=items.filter(x=>x.slug!==p.slug);
-        items.push({slug:p.slug,name:p.name,qty:total,maxQty:p.maxQty,minQty:p.minQty,bulk:p.bulk,bulkPackagingAcknowledged:p.bulk});
+        items.push({slug:p.slug,name:p.name,qty:total,maxQty:p.maxQty,minQty:p.minQty});
         localStorage.setItem('bakerlooms_cart_v2',JSON.stringify(items)); feedback.textContent='Added to cart.';
       } catch(e) { feedback.textContent=e instanceof Error?e.message:'Could not save the cart.'; }
     });

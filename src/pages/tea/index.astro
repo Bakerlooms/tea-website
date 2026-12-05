@@ -52,10 +52,6 @@ const pageDescription = settings.teaPageIntro || settings.defaultSeoDescription;
               <p class="mt-1 text-sm text-stone-500">{product.netQuantityLabel || formatWeight(product.weightGrams)} net weight</p>
               <p class="mt-3 flex-1 text-sm leading-relaxed text-stone-600">{product.shortDescription}</p>
 
-              {!product.branded && (
-                <p class="mt-3 inline-flex w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">Plain, non-branded packaging</p>
-              )}
-
               {showMarketplaces(product) && (
                 <MarketplaceLinks links={links} heading={settings.marketplaceSectionHeading} compact={true} />
               )}
@@ -69,6 +65,8 @@ const pageDescription = settings.teaPageIntro || settings.defaultSeoDescription;
         );
       })}
     </div>
+
+    <aside class="mt-10 rounded-2xl border border-emerald-900/20 p-6"><h2 class="text-xl font-semibold">Buying for a business?</h2><p class="mt-2">Tell us your bulk tea requirements.</p><a class="mt-4 inline-block underline font-semibold" href="/bulk-order/">Bulk Order</a></aside>
 
     {settings.usps.length > 0 && (
       <div class="mt-14 grid gap-6 border-t border-stone-200 pt-10 sm:grid-cols-3">

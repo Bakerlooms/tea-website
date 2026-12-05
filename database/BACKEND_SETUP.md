@@ -30,3 +30,6 @@ The `cloudflare` provider is prepared in code but not activated. Destination `qu
 
 ## Before launch
 Turnstile, payment reconciliation and refund handling, live payment implementation, inventory/stock operations, customer order confirmation delivery, private administration access model, data-retention policy, security/performance audit, legal/business details, domain migration and cinematic media remain outstanding. No real payments or DNS changes were made by this batch.
+
+## Revised retail-only model
+The 5 kg SKU is retired. Bulk orders are enquiries, not cart items. Old schema fields remain for history; new retail orders do not require packaging acknowledgement. Owner console: `python tools/bakerlooms-owner.py` (private loopback, read-only).

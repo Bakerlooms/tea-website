@@ -12,6 +12,8 @@ def verify_shop(base, request, check):
     check(status in (409,422) and body.get('ok') is False,'Empty quote rejected')
     status,body=post('/api/shop/quote',{'items':[{'slug':'invalid-product','qty':1}],'pincode':'695101'})
     check(status in (409,422) and body.get('ok') is False,'Unknown product rejected')
+    status,body=post('/api/shop/quote',{'items':[{'slug':'bakerlooms-ctc-5kg-bulk','qty':1,'bulkPackagingAcknowledged':True}],'pincode':'695101'})
+    check(status in (409,422) and body.get('ok') is False,'Retired SKU cannot be quoted')
     status,body=post('/api/shop/quote',{},dict(headers,Origin='https://example.invalid'))
     check(status==403 and body.get('ok') is False,'Cross-origin quote rejected')
     status,body=post('/api/shop/quote',None)

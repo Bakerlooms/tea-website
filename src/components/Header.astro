@@ -9,6 +9,9 @@ const links = [
   { href: "/cart", label: "Cart" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/articles", label: "Articles" },
+  { href: "/bulk-order", label: "Bulk Order" },
+  { href: "/tea", label: "Buy Now" },
 ];
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
@@ -20,14 +23,14 @@ const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
       {site.brandName}
     </a>
 
-    <nav class="hidden md:block" aria-label="Main">
-      <ul class="flex items-center gap-7 text-sm font-medium">
+    <nav class="hidden lg:block" aria-label="Main">
+      <ul class="flex items-center gap-3 text-sm font-medium">
         {links.map((link) => (
           <li>
             <a
               href={link.href}
-              aria-current={path === link.href ? "page" : undefined}
-              class={path === link.href
+              aria-current={path === link.href && link.label !== "Buy Now" ? "page" : undefined}
+              class={link.label === "Buy Now" ? "rounded-full bg-emerald-900 px-4 py-2 text-white" : link.label === "Bulk Order" ? "rounded-full border border-emerald-900/30 px-3 py-2 text-emerald-900" : path === link.href
                 ? "text-orange-600"
                 : "text-emerald-900 transition hover:text-orange-600"}
             >
@@ -43,7 +46,7 @@ const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
       data-menu-toggle
       aria-expanded="false"
       aria-controls="mobile-nav"
-      class="rounded-lg border border-emerald-900/15 p-2 text-emerald-900 md:hidden"
+      class="rounded-lg border border-emerald-900/15 p-2 text-emerald-900 lg:hidden"
     >
       <span class="sr-only">Open menu</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -52,7 +55,7 @@ const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
     </button>
   </div>
 
-  <nav id="mobile-nav" hidden aria-label="Mobile" class="border-t border-emerald-900/10 bg-amber-50 md:hidden">
+  <nav id="mobile-nav" hidden aria-label="Mobile" class="border-t border-emerald-900/10 bg-amber-50 lg:hidden">
     <ul class="mx-auto max-w-6xl px-5 py-2 text-sm font-medium">
       {links.map((link) => (
         <li>

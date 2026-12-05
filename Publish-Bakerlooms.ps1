@@ -4,9 +4,11 @@ Set-Location $PSScriptRoot
 function Run-Checked {
     param([string]$Program, [string[]]$Arguments)
     & $Program @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { throw "$Program $($Arguments -join ' ') failed with exit code $LASTEXITCODE" }
 }
 if (-not (Test-Path 'tools/bakerlooms-verify.py')) { throw 'Verification tool missing.' }
+Run-Checked 'git' @('diff','--check')
+Run-Checked 'git' @('diff','--cached','--check')
 $status = @(git status --porcelain --untracked-files=all)
 if ($LASTEXITCODE -ne 0) { throw 'Git status failed.' }
 if ($status.Count -gt 0) {

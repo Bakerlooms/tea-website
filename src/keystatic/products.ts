@@ -51,12 +51,6 @@ export const productsCollection = collection({
     netQuantityLabel: fields.text({ label: 'Net quantity as printed', description: 'For example 250 g.' }),
     packType: fields.text({ label: 'Pack type', description: 'For example sealed pillow pouch.' }),
     branded: fields.checkbox({ label: 'Branded retail packaging', defaultValue: true }),
-    requiresBulkAck: fields.checkbox({
-      label: 'Require plain packaging acknowledgement',
-      defaultValue: false,
-      description: 'Shows a pop-up the customer must accept before adding this product.',
-    }),
-    packagingNote: fields.text({ label: 'Packaging acknowledgement text', multiline: true }),
 
     image: fields.image({ label: 'Main product image', directory: 'public/images/products', publicPath: '/images/products/', validation: { isRequired: false } }),
     imageAlt: fields.text({ label: 'Main image alt text' }),

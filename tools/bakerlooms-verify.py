@@ -126,6 +126,14 @@ def verify(base):
     if base == LIVE:
         check('database' not in public and 'smtpPassword' not in public, 'Public health does not expose protected diagnostics')
     routes = {'/':'<main','/tea/':'<main','/about/':'<main','/contact/':'data-contact-form', '/policies/':'<main'}
+    routes['/bulk-order/']='bulk-form'
+    routes['/articles/']='<main'
+    status, _ = request(base,'/tea/bakerlooms-ctc-5kg-bulk/')
+    check(status == 404,'Retired 5 kg route absent')
+    status, body = request(base,'/api/bulk-order','POST',b'{}',{'Content-Type':'application/json','Origin':base})
+    check(status == 422 and json.loads(body).get('ok') is False,'Invalid bulk enquiry rejected')
+    status, _ = request(base,'/api/bulk-order','POST',b'{}',{'Content-Type':'application/json','Origin':'https://example.invalid'})
+    check(status == 403,'Cross-origin bulk enquiry rejected')
     for p in (ROOT/'src/content/products').glob('*.json'):
         product = json.loads(p.read_text(encoding='utf-8-sig'))
         if not product.get('hidden') and product.get('sku'):
