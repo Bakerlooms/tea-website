@@ -779,3 +779,15 @@ This section supersedes conflicting older descriptions, but older entries remain
 - No automatically acceptable dependency repair: candidate must use patch-only upgrades, preserve package paths and manifest, reduce findings and increase no severity count. Actual project dependencies unchanged. Manual advisory review required.
 - Commands: npm audit --omit=dev --json; isolated npm audit fix --package-lock-only --ignore-scripts --omit=dev --force=false; apply only reviewed patch candidate, then npm ci, regression and guarded publisher if applicable. No forced or automatic major/minor upgrades.
 - Evidence: bakerlooms-security-closeout.txt. No secret values, real customer data, private backup or payment credentials recorded. Cashfree remains deferred; Namecheap migration, free email, analytics, advanced console and all previous pending tasks retained.
+
+### 2026-12-05T15:37:43 - Security closeout: actual browser verification
+
+- Starting security journal revision: 0afea34b2d75908751fb05ef91ada77825f2210c.
+- Prior security batch: 12/12 unit tests and seven SQL rate-limit checks passed; private D1 export restored in isolated SQLite; production security headers and rejection of missing/forged CAPTCHA verified; Razorpay endpoints hard-disabled; production audit reported four high and one low findings. Genuine browser acceptance was not recorded.
+- No dependency changes deployed. Advisory review retained in previous journal entry.
+- NOT VERIFIED: /contact/ browser acceptance; owner response=FAIL; matching rows=0; valid rows=0; marker=BL-CAPTCHA-e6c53b3ef919. Do not repeat blindly.
+- Owner-reported form error category: submission rejected
+- NOT VERIFIED: /bulk-order/ browser acceptance; owner response=FAIL; matching rows=0; valid rows=0; marker=BL-CAPTCHA-f369fedbf8ad. Do not repeat blindly.
+- Owner-reported form error category: submission rejected
+- Commands: npm audit --omit=dev --json; isolated npm audit fix --package-lock-only --ignore-scripts --omit=dev --force=false; apply only reviewed patch candidate, then npm ci, regression and guarded publisher if applicable. No forced or automatic major/minor upgrades.
+- Evidence: bakerlooms-security-closeout.txt. No secret values, real customer data, private backup or payment credentials recorded. Cashfree remains deferred; Namecheap migration, free email, analytics, advanced console and all previous pending tasks retained.
