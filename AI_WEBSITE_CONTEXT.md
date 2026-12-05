@@ -920,3 +920,7 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Coordinated SDK security review and default-off engagement instrumentation
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T17:44:41 - Actual publication outcome
+
+- Application revision d2665162a5792ede6eaf7258229734b6593e4dc0. Build, local/production smoke tests, engagement unit tests, owner-console tests and live CAPTCHA negative tests passed. Final npm production audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. GA4 and Clarity OFF; real account and consent network acceptance still pending. No new enquiries submitted.
