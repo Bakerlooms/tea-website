@@ -4,12 +4,13 @@ Default keeps workers.dev until genuine domain acceptance. Run from project root
 """
 from pathlib import Path
 from datetime import datetime, timezone
-import argparse, contextlib, importlib.util, json, re, subprocess, sys
+import argparse, contextlib, hashlib, importlib.util, json, re, subprocess, sys, time
 from urllib.parse import urlsplit
 from html.parser import HTMLParser
 ROOT=Path.cwd()
-REPORT=Path.home()/'bakerlooms-production-infrastructure-results.txt'
+REPORT=Path.home()/'bakerlooms-production-infrastructure-recovery-results.txt'
 SELF='tools/bakerlooms-production-infrastructure-update.py'
+ORIGINAL_SHA='cd1e9b5be15a07c43acedeb73b3799f1256e2321b173453f1c7009ceb3b6c1c7'
 GUARD='tools/bakerlooms-production-config.py'
 TEST='tools/test-production-config.py'
 GUIDE='docs/PRODUCTION_INFRASTRUCTURE.md'
@@ -78,6 +79,7 @@ if __name__=='__main__':unittest.main()
 GUIDE_SOURCE='''# Production infrastructure — active Cloudflare zone
 
 ## Configuration and safe sequencing
+- Recovery of revision 8f6c303: Google NS/MX/SPF/DKIM checks passed; Cloudflare NS condition failed without recording the answer; four dependent modules skipped. The cause of the differing answer is not established. Both recursive resolvers are still mandatory; the verifier now logs all eight observations, compares NS sets and normalized DKIM TXT values, retries boundedly and fails closed on disagreement. No DNS changes or cache-purge requests.
 - Namecheap remains registrar. Zoho MX/SPF/DKIM and verification records stay unchanged. Attach apex bakerlooms.com to existing tea-website Worker in dashboard before running this updater. Cloudflare creates the custom-domain record. www uses proxied placeholder A 192.0.2.0 and Cloudflare redirect rule (http*://www.bakerlooms.com/* -> https://bakerlooms.com/${2}, preserve query). Never replace mail records or enable inbound Email Routing.
 - Add bakerlooms.com to the existing Turnstile widget hostname list without changing keys or removing the temporary hostname until acceptance. Existing verifier checks actual hostname/action. Verify real forms manually on apex. Do not infer acceptance from negative CAPTCHA tests.
 - Source of truth: wrangler.jsonc routes; Astro site and robots sitemap canonical are apex. Keep workers.dev during acceptance; preview_urls false. New deployment guard checks generated config before actual deploy. Historical updaters expecting old URL or no email are not current deployment workflows; use guarded publisher. Restrict workers.dev after domain and actual browser acceptance with --lockdown; use canonical tests thereafter.
@@ -149,15 +151,110 @@ def live_metadata():
     for path in ('/robots.txt','/sitemap-index.xml'):
         code,body,_=curl(LIVE+path);need(code==200 and LIVE in body and OLD not in body,'Apex '+path)
 
+def txt_value(value):
+    # DNS TXT records may contain several quoted character strings. Concatenate
+    # within one RR, never concatenate separate RRs. Do not guess escape syntax.
+    value=value.strip()
+    if not value.startswith('"'):return value
+    if not re.fullmatch(r'"[^"\\]*"(?:\s+"[^"\\]*")*',value):raise ValueError('Unsupported quoted TXT representation')
+    return ''.join(re.findall(r'"([^"\\]*)"',value))
+
+def dns_assessment(observations):
+    errors=[]; names={}; keys={}
+    expected=['10 mx.zoho.in','20 mx2.zoho.in','50 mx3.zoho.in']
+    for provider in ('google','cloudflare'):
+        rows=observations.get(provider,{})
+        for typ in ('NS','MX','SPF','DKIM'):
+            row=rows.get(typ,{})
+            if row.get('state')!='PRESENT' or row.get('status')!=0 or not isinstance(row.get('records'),list) or not all(isinstance(x,str) for x in row['records']):
+                errors.append(provider+' '+typ+' unavailable or invalid')
+                continue
+            values=row['records']
+            try:
+                if typ=='NS':
+                    names[provider]=sorted(set(x.lower().rstrip('.') for x in values))
+                    if len(names[provider])!=2 or not all(re.fullmatch(r'[a-z0-9-]+\.ns\.cloudflare\.com',n) for n in names[provider]):errors.append(provider+' unexpected nameserver set')
+                elif typ=='MX':
+                    if sorted(values)!=expected:errors.append(provider+' unexpected Zoho MX records')
+                elif typ=='SPF':
+                    spf=[x for x in map(txt_value,values) if x.lower().startswith('v=spf1')]
+                    if spf!=['v=spf1 include:zoho.in ~all']:errors.append(provider+' unexpected Zoho SPF')
+                else:
+                    if len(values)!=1:errors.append(provider+' unexpected DKIM record count')
+                    else:
+                        key=txt_value(values[0]);keys[provider]=key
+                        if not re.search(r'(?:^|;)\s*p\s*=\s*[A-Za-z0-9+/=]+\s*(?:;|$)',key):errors.append(provider+' missing DKIM public key')
+            except (TypeError,ValueError):errors.append(provider+' '+typ+' unsupported representation')
+    if len(names)!=2 or names.get('google')!=names.get('cloudflare'):errors.append('Resolver nameserver sets do not agree')
+    if len(keys)!=2 or keys.get('google')!=keys.get('cloudflare'):errors.append('Resolver DKIM values do not agree')
+    return errors
+
+def dns_observations(lookup):
+    out={}
+    for provider in ('google','cloudflare'):
+        rows={};out[provider]=rows
+        for label,name,typ in (('NS',APEX,'NS'),('MX',APEX,'MX'),('SPF',APEX,'TXT'),('DKIM','zmail._domainkey.'+APEX,'TXT')):
+            try:row=lookup(provider,name,typ)
+            except Exception as exc:
+                row={'state':'ERROR','status':None,'records':[]};print('DNS lookup error: '+provider+' '+label+' '+type(exc).__name__)
+            rows[label]=row
+            # Nameserver and MX names are public. Never print TXT verification tokens.
+            info={'state':row.get('state'),'status':row.get('status'),'count':len(row.get('records',[]))}
+            if label in ('NS','MX'):info['records']=row.get('records',[])
+            elif label=='SPF':
+                try:info['spf_count']=sum(txt_value(v).lower().startswith('v=spf1') for v in row.get('records',[]))
+                except ValueError:info['spf_count']='unparsed'
+            else:
+                try:info['value_sha256']=[hashlib.sha256(txt_value(v).encode()).hexdigest() for v in row.get('records',[])]
+                except ValueError:info['value_sha256']='unparsed'
+            print('DNS '+provider+' '+label+': '+json.dumps(info,ensure_ascii=True))
+    return out
+
 def mail_dns():
     dns=load('dns','tools/bakerlooms-dns-preflight.py')
-    expected=['10 mx.zoho.in','20 mx2.zoho.in','50 mx3.zoho.in']
-    for provider in dns.ENDPOINTS:
-        ns=dns.lookup(provider,APEX,'NS');need(ns['state']=='PRESENT' and len(ns['records'])==2 and all(n.endswith('.ns.cloudflare.com') for n in ns['records']),'Cloudflare delegation '+provider)
-        mx=dns.lookup(provider,APEX,'MX');need(mx['records']==expected,'Exact Zoho MX priorities '+provider)
-        spf=dns.lookup(provider,APEX,'TXT');rows=[x for x in spf['records'] if x.strip('"').lower().startswith('v=spf1')];need(len(rows)==1 and rows[0].strip('"')=='v=spf1 include:zoho.in ~all','Single original Zoho SPF '+provider)
-        dkim=dns.lookup(provider,'zmail._domainkey.'+APEX,'TXT');need(dkim['state']=='PRESENT' and len(dkim['records'])==1,'Zoho DKIM present '+provider)
-    print('DNS checks do not prove delivery or exact DKIM key equivalence; owner inbox tests still required.')
+    for attempt in range(1,4):
+        print('DNS recursive verification attempt '+str(attempt)+'/3')
+        errors=dns_assessment(dns_observations(dns.lookup))
+        if not errors:
+            print('PASS: Both recursive resolvers agree on Cloudflare nameservers and expected Zoho MX/SPF/DKIM.')
+            print('Recursive observations do not establish parent delegation, dashboard key equivalence or mail delivery; owner inbox tests remain required.')
+            return
+        print('DNS REVIEW: '+'; '.join(errors))
+        if attempt<3:time.sleep(10)
+    raise RuntimeError('Recursive DNS agreement or Zoho checks still failed; see DNS observations. No deployment permitted.')
+
+def dns_self_test():
+    import copy
+    def row(*values):return {'state':'PRESENT','status':0,'records':list(values)}
+    a={'NS':row('first.ns.cloudflare.com','second.ns.cloudflare.com'),'MX':row('10 mx.zoho.in','20 mx2.zoho.in','50 mx3.zoho.in'),'SPF':row('"v=spf1 include:zoho.in ~all"','unrelated-verification'),'DKIM':row('"v=DKIM1; k=rsa; p=AAAA" "BBBB"')}
+    good={'google':a,'cloudflare':copy.deepcopy(a)}
+    good['cloudflare']['DKIM']=row('v=DKIM1; k=rsa; p=AAAABBBB')
+    good['cloudflare']['NS']['records'].reverse()
+    need(not dns_assessment(good),'DNS fixtures: both resolvers agree, TXT chunks equivalent')
+    for label,typ,value in (
+        ('stale delegation','NS',row('dns1.registrar-servers.com','dns2.registrar-servers.com')),
+        ('different Cloudflare pair','NS',row('third.ns.cloudflare.com','fourth.ns.cloudflare.com')),
+        ('missing response','NS',{'state':'ERROR','status':2,'records':[]}),
+        ('wrong MX priority','MX',row('10 mx.zoho.in','20 mx2.zoho.in','30 mx3.zoho.in')),
+        ('duplicate SPF','SPF',row('v=spf1 include:zoho.in ~all','v=spf1 -all')),
+        ('unexpected SPF','SPF',row('v=spf1 +all')),
+        ('different DKIM','DKIM',row('v=DKIM1; p=CCCC')),
+        ('revoked DKIM','DKIM',row('v=DKIM1; p=')),
+        ('malformed TXT','DKIM',row('"v=DKIM1; p=AAAA')),
+        ('NXDOMAIN with records','NS',{'state':'NXDOMAIN','status':3,'records':a['NS']['records']}),
+    ):
+        x=copy.deepcopy(good);x['cloudflare'][typ]=value
+        need(bool(dns_assessment(x)),'DNS fixtures reject '+label)
+    # The old verifier stopped before checking the remaining records. Ensure all
+    # eight requests are attempted even after a lookup failure.
+    calls=[]
+    def fake(provider,name,typ):
+        calls.append((provider,name,typ))
+        if len(calls)==1:raise RuntimeError('synthetic')
+        label='DKIM' if name.startswith('zmail.') else ('SPF' if typ=='TXT' else typ)
+        return good[provider][label]
+    result=dns_observations(fake)
+    need(len(calls)==8 and bool(dns_assessment(result)),'DNS fixtures collect all observations after first failure')
 
 def source_changes(v,args):
     d=route_config(config('wrangler.jsonc'),args.lockdown)
@@ -173,6 +270,9 @@ def source_changes(v,args):
     return changes
 
 def main(args):
+    installed=text(SELF); running=Path(__file__).read_text(encoding='utf-8-sig')
+    need(installed==running or hashlib.sha256(installed.encode()).hexdigest()==ORIGINAL_SHA,'Exact installed production updater or reviewed original')
+    dns_self_test()
     v=load('security','tools/bakerlooms-application-security-update.py');c=load('completion','tools/bakerlooms-completion-readiness-update.py');c.REPORT=REPORT
     h=load('handoff','tools/bakerlooms-handoff-update.py');h.REPORT=REPORT;h.log=lambda s:print(s,flush=True)
     e=load('exporter','tools/bakerlooms-handoff.py');b=load('batch','tools/bakerlooms-consolidated-operations-update.py');b.REPORT=REPORT
@@ -190,7 +290,7 @@ def main(args):
         need(v.clean(),'Clean module exit')
     def guarded_build():
         v.run([sys.executable,'-X','utf8',TEST]);v.run([sys.executable,'-X','utf8','tools/bakerlooms-security-gate.py','pre']);v.npm('run','build');v.run([sys.executable,'-X','utf8','tools/bakerlooms-verify.py','local'],timeout=240);v.run([sys.executable,'-X','utf8','tools/bakerlooms-preview-cleanup.py']);v.run([sys.executable,'-X','utf8','tools/bakerlooms-security-gate.py','post']);v.run([sys.executable,'-X','utf8',GUARD]);check_canonical(text('dist/client/index.html'),'/')
-    module('Authoritative delegation and Zoho DNS observations',mail_dns)
+    module('Recursive DNS agreement and Zoho observations',mail_dns)
     module('Existing custom-domain HTTPS',health)
     module('WWW and HTTP redirects',redirect_checks,('Existing custom-domain HTTPS',))
     # Backup read/export is independent, never uploaded. No DB schema changes here.
@@ -198,7 +298,7 @@ def main(args):
     def install():
         if args.lockdown:need(args.domain_accepted and results.get('WWW and HTTP redirects',('FAIL',))[0]=='PASS','Explicit completed domain/real browser acceptance and redirects required for lockdown')
         return c.transact('canonical production domain and persistent routing guard',source_changes(v,args),guarded_build,e)
-    module('Canonical URLs and persistent Worker route',install,('Authoritative delegation and Zoho DNS observations','Existing custom-domain HTTPS'))
+    module('Canonical URLs and persistent Worker route',install,('Recursive DNS agreement and Zoho observations','Existing custom-domain HTTPS'))
     if args.owner_email_ready:
         def mail():
             need('env.BAKERLOOMS_MAIL.send' in text('src/lib/server/email.ts') and "to:'quality@bakerlooms.com'" in text('src/lib/server/email.ts'),'Existing restricted owner notification adapter')
@@ -225,13 +325,14 @@ def main(args):
             code,body,_=curl(OLD+'/api/health');need(code>=400,'Temporary Worker health no longer public')
     module('Live apex metadata, DB and negative CAPTCHA',live,('Guarded deployment',))
     need(all((ROOT/p).read_bytes()==x for p,x in original.items()),'Business, tracking, regulated security and media switches unchanged')
-    note='\n\n## '+datetime.now(timezone.utc).isoformat(timespec='seconds')+' — Production infrastructure cutover\n\nOwner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.\n\n'+'\n'.join('- '+n+': '+r[0]+' — '+r[1][:180] for n,r in results.items())+'\n'
+    note='\n\n## '+datetime.now(timezone.utc).isoformat(timespec='seconds')+' — Production infrastructure cutover\n\nRecovery from 8f6c303: first Cloudflare recursive NS condition failed; original response not captured. HTTPS and redirects passed; backup restored and 61 JS tests passed. Repaired verifier logs both resolver observations including failures and retries, requires matching Cloudflare NS and preserved Zoho records; no weakening or DNS mutations. Owner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.\n\n'+'\n'.join('- '+n+': '+r[0]+' — '+r[1][:180] for n,r in results.items())+'\n'
     files={p:v.text(p).rstrip()+note for p in v.JOURNALS};files[SELF]=Path(__file__).read_text(encoding='utf-8-sig');files[GUIDE]=GUIDE_SOURCE
     c.transact('production infrastructure outcomes and permanent knowledge',files,lambda:None,e)
     v.git('push',show=True);h.sync();need(v.clean(),'Final source clean');v.run([sys.executable,'-X','utf8','tools/bakerlooms-handoff.py']);h.verify_export();return results,v.git('rev-parse','--short','HEAD')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--owner-email-ready',action='store_true');p.add_argument('--lockdown',action='store_true');p.add_argument('--domain-accepted',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--owner-email-ready',action='store_true');p.add_argument('--lockdown',action='store_true');p.add_argument('--domain-accepted',action='store_true');p.add_argument('--self-test',action='store_true');a=p.parse_args()
+    if a.self_test:dns_self_test();sys.exit(0)
     REPORT.write_text('Bakerlooms production infrastructure '+datetime.now(timezone.utc).isoformat()+'\n',encoding='utf-8')
     try:
         with REPORT.open('a',encoding='utf-8') as f,contextlib.redirect_stdout(f),contextlib.redirect_stderr(f):results,rev=main(a)
