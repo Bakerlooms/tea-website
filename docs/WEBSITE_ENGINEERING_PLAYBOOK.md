@@ -141,3 +141,21 @@ Revision d29ceb1 reported the first failure at analytics-notice.astro; the later
 ## Separate consented visitor measurement from security evidence
 
 Use minimal bounded event schemas, random scoped identifiers, no persistent device fingerprints or raw ordinary IP; allowlist actual public routes, separate security evidence and provider analytics, keep customer records out. Store UTC, display IST, label network/geo unknown or inferred, do not treat network operator as personal identity. Deploy independent retention job with verified heartbeat; fail closed for new collection when stale; expiry is not proof of deletion from backups or legal compliance. Avoid build-system generated config redirection when deploying a separate Worker. Test scoped rollback, empty reports, missing schema/metadata, real consent and provider behaviour. Do not activate tracking by merely installing code.
+
+## 2026-12-05T17:54:50+00:00 - Application security hardening
+
+- Astro security patch: FAIL — Dependency graph paths and lock format unchanged
+- Enquiry input and encoding protections: PASS — installed and verified
+- Commercial JSON request protection: PASS — installed and verified
+- CSP preparation and API response hardening: PASS — installed and verified
+- Private console fetch isolation: PASS — installed and verified
+- Guarded publication and local scan tooling: PASS — installed and verified
+- Security operations and incident response guide: PASS — installed and verified
+- Configuration invariants: PASS — verified
+- Complete application regression suite: PASS — verified
+- Release preflight and dependency audit: SKIP — Astro security patch
+- Production build and output gate: SKIP — Release preflight and dependency audit
+- Guarded public deployment: SKIP — Astro security patch, Production build and output gate
+- Live HTTP and CAPTCHA regression: SKIP — Guarded public deployment
+
+See docs/SECURITY_HARDENING.md for controls, decisions, pending browser enforcement, domain/account/payment tasks and incident response. No claim of full penetration-test coverage. No DNS, provider flags or payments changed. Prior updater failures and exact-source checks preserved.

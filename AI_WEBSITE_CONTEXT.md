@@ -1144,3 +1144,21 @@ Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approv
 Pending: Expanded security logging OFF until policy, cron and metadata approval.
 
 No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.
+
+## 2026-12-05T17:54:50+00:00 - Application security hardening
+
+- Astro security patch: FAIL — Dependency graph paths and lock format unchanged
+- Enquiry input and encoding protections: PASS — installed and verified
+- Commercial JSON request protection: PASS — installed and verified
+- CSP preparation and API response hardening: PASS — installed and verified
+- Private console fetch isolation: PASS — installed and verified
+- Guarded publication and local scan tooling: PASS — installed and verified
+- Security operations and incident response guide: PASS — installed and verified
+- Configuration invariants: PASS — verified
+- Complete application regression suite: PASS — verified
+- Release preflight and dependency audit: SKIP — Astro security patch
+- Production build and output gate: SKIP — Release preflight and dependency audit
+- Guarded public deployment: SKIP — Astro security patch, Production build and output gate
+- Live HTTP and CAPTCHA regression: SKIP — Guarded public deployment
+
+See docs/SECURITY_HARDENING.md for controls, decisions, pending browser enforcement, domain/account/payment tasks and incident response. No claim of full penetration-test coverage. No DNS, provider flags or payments changed. Prior updater failures and exact-source checks preserved.
