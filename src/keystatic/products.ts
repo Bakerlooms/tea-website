@@ -29,11 +29,11 @@ export const productsCollection = collection({
     brand: fields.text({ label: 'Brand', defaultValue: 'Bakerlooms' }),
     order: fields.integer({ label: 'Sort order on the tea page', defaultValue: 1 }),
     hidden: fields.checkbox({ label: 'Hide this product from the website', defaultValue: false }),
-    inStock: fields.checkbox({ label: 'In stock', defaultValue: true }),
+    inStock: fields.checkbox({ label: 'In stock (untick to show Sold Out)', defaultValue: true }),
     onlineOrderingEnabled: fields.checkbox({
       label: 'Accept online orders for this product',
       defaultValue: true,
-      description: 'Turn off to show the sold out badge and marketplace links for this product only.',
+      description: 'Turn off to pause online ordering for this product; the Sold Out badge is controlled by In stock.',
     }),
     badge: fields.text({ label: 'Badge text', description: 'Optional, for example Bestseller or New.' }),
 

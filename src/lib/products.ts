@@ -165,14 +165,14 @@ export type Availability = {
 };
 
 export function availability(product: Product): Availability {
+  if (!product.inStock) {
+    return { canOrderOnline: false, soldOut: true, reason: 'out-of-stock', message: 'Sold Out' };
+  }
   if (!settings.onlineOrdersEnabled) {
-    return { canOrderOnline: false, soldOut: true, reason: 'store-off', message: settings.orderingDisabledMessage };
+    return { canOrderOnline: false, soldOut: false, reason: 'store-off', message: settings.orderingDisabledMessage };
   }
   if (!product.onlineOrderingEnabled) {
-    return { canOrderOnline: false, soldOut: true, reason: 'product-off', message: 'This pack is not available to order online right now.' };
-  }
-  if (!product.inStock) {
-    return { canOrderOnline: false, soldOut: true, reason: 'out-of-stock', message: 'This pack is out of stock.' };
+    return { canOrderOnline: false, soldOut: false, reason: 'product-off', message: 'Online ordering is temporarily unavailable for this product.' };
   }
   return { canOrderOnline: true, soldOut: false, reason: 'ok', message: '' };
 }

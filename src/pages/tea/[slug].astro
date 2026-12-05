@@ -33,9 +33,9 @@ const schema = { '@context':'https://schema.org', '@type':'Product', name:produc
         <h1 class="mt-2 text-3xl font-semibold md:text-4xl">{product.name}</h1>
         <p class="mt-2 text-sm text-stone-600">SKU: {product.sku} · {product.netQuantityLabel || formatWeight(product.weightGrams)}</p>
         <p class="mt-5 leading-relaxed">{product.shortDescription}</p>
-        <div class="mt-6 flex items-baseline gap-3"><strong class="text-2xl">{formatPrice(product.price)}</strong>{priced && product.mrp !== null && product.mrp > product.price! && <del>{formatPrice(product.mrp)}</del>}</div>
+        <div class="mt-6 flex items-baseline gap-3"><strong class="text-2xl">{formatPrice(product.price)}</strong>{product.mrp !== null && Number.isFinite(product.mrp) && <span class="text-sm text-stone-600">MRP: {formatPrice(product.mrp)} (inclusive of all taxes)</span>}</div>
         {priced && <p class="text-sm text-stone-600">{product.priceNote}</p>}
-        {stock.soldOut ? <p class="mt-5 font-medium">{settings.soldOutBadgeText}: {stock.message}</p> : (priced ? <AddToCart product={product} /> : <p class="mt-5 text-sm">Pricing is being prepared. <a class="underline" href="/contact/">Contact us</a> for enquiries.</p>)}
+        {stock.soldOut ? <p class="mt-5 font-medium">Sold Out</p> : !stock.canOrderOnline ? <p class="mt-5 text-sm">{stock.message}</p> : (priced ? <AddToCart product={product} /> : <p class="mt-5 text-sm">Pricing is being prepared. <a class="underline" href="/contact/">Contact us</a> for enquiries.</p>)}
         {showMarketplaces(product) && <MarketplaceLinks links={marketplacesFor(product)} heading={settings.marketplaceSectionHeading} note={settings.marketplaceSectionNote}/>}
         <PincodeChecker grams={product.weightGrams} />
       </div>

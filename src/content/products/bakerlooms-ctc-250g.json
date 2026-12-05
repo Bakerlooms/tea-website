@@ -1,5 +1,5 @@
 {
-  "name": "Bakerlooms CTC Chai - 250 g",
+  "name": "Bakerlooms Blended CTC Tea - 250 g",
   "sku": "BL-CTC-250",
   "brand": "Bakerlooms",
   "order": 1,
@@ -31,7 +31,7 @@
   "imageAlt": "",
   "gallery": [],
   "ingredients": "CTC black tea.",
-  "shelfLife": "",
+  "shelfLife": "12 months from the date of packaging",
   "storageInstructions": "Store in a cool, dry place away from direct sunlight and strong odours. Close the pack tightly after each use.",
   "countryOfOrigin": "India",
   "fssaiNumber": "",
@@ -47,7 +47,7 @@
     },
     {
       "label": "Tea type",
-      "value": "CTC black tea"
+      "value": "Blended CTC tea"
     },
     {
       "label": "Packaging",
