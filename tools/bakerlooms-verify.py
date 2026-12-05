@@ -118,6 +118,8 @@ def check(ok, name):
     print('PASS: '+name, flush=True)
 
 def verify(base):
+    from bakerlooms_shop_verify import verify_shop
+    verify_shop(base, request, check)
     code, body = request(base,'/api/health')
     check(code == 200 and json.loads(body).get('ok') is True and json.loads(body).get('runtime') == 'worker', 'Worker health')
     public = json.loads(body)

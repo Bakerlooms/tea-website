@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AnnouncementBar from '../../components/shop/AnnouncementBar.astro';
 import MarketplaceLinks from '../../components/shop/MarketplaceLinks.astro';
 import PincodeChecker from '../../components/shop/PincodeChecker.astro';
+import AddToCart from '../../components/shop/AddToCart.astro';
 import { getVisibleProducts, getProduct, availability, marketplacesFor, showMarketplaces, formatPrice, formatWeight, paragraphs } from '../../lib/products';
 import { settings, businessAddress } from '../../lib/settings';
 export function getStaticPaths() {
@@ -35,7 +36,7 @@ const schema = { '@context':'https://schema.org', '@type':'Product', name:produc
         <div class="mt-6 flex items-baseline gap-3"><strong class="text-2xl">{formatPrice(product.price)}</strong>{priced && product.mrp !== null && product.mrp > product.price! && <del>{formatPrice(product.mrp)}</del>}</div>
         {priced && <p class="text-sm text-stone-600">{product.priceNote}</p>}
         {!product.branded && <p class="mt-4 rounded-lg bg-amber-100 p-4 text-sm">{product.packagingNote || 'Supplied in plain, non-branded packaging.'}</p>}
-        {stock.soldOut ? <p class="mt-5 font-medium">{settings.soldOutBadgeText}: {stock.message}</p> : <p class="mt-5 text-sm">Online checkout is being prepared. <a class="underline" href="/contact/">Contact us</a> for enquiries.</p>}
+        {stock.soldOut ? <p class="mt-5 font-medium">{settings.soldOutBadgeText}: {stock.message}</p> : (priced ? <AddToCart product={product} /> : <p class="mt-5 text-sm">Pricing is being prepared. <a class="underline" href="/contact/">Contact us</a> for enquiries.</p>)}
         {showMarketplaces(product) && <MarketplaceLinks links={marketplacesFor(product)} heading={settings.marketplaceSectionHeading} note={settings.marketplaceSectionNote}/>}
         <PincodeChecker grams={product.weightGrams} />
       </div>

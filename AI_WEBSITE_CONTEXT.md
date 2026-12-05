@@ -631,3 +631,13 @@ Cart and server-priced checkout: cart state, server-side price lookup, honour th
 - Foundation recovery and Windows HTTPS verification
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 05 December 2026 - Backend and sandbox commerce implementation
+
+- Prior verified revision ef2119c passed 15 public routes; D1 stored a contact; no email provider active. Owner verified quality@bakerlooms.com as Cloudflare destination. Retain Zoho Forever Free; do not use ordinary SMTP for automation or move DNS early.
+- Added persistent versioned cart, server quote, integer-paise totals, quantity caps, stock and store switches, bulk acknowledgement, pincode/weight shipping breakdown and guest shipping/billing details. Existing prices and rates preserved.
+- Added test-only Razorpay order creation, private checkout snapshots, raw-body HMAC webhook and atomic order creation in existing orders/customer/address/item/payment_events tables. Order references generated only from verified capture. Replay/duplicate provider IDs guarded. Sandbox is disabled until explicit secrets and CMS switch are set. Live keys intentionally rejected.
+- Added private Wrangler CLI for contact/order search, status updates, pending notifications and backups, not a public admin dashboard.
+- Cloudflare free contact notification provider prepared but unbound until approved sending domain is ready. Existing messages preserved, no customer email sending or DNS changes.
+- Added automated unit, SQLite webhook/transaction and local/live HTTP smoke checks. Publication candidate; actual results recorded in backend report.
+- Read database/BACKEND_SETUP.md for setup, sandbox testing, remaining launch blockers and admin operations. No real payment, email delivery, live refund, COD, or shipping courier integration verified or enabled.

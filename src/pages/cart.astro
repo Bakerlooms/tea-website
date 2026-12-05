@@ -1,0 +1,69 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Shopping cart" description="Review your Bakerlooms tea order." noindex={true}>
+  <section class="mx-auto max-w-3xl px-5 py-12">
+    <h1 class="text-3xl font-semibold">Your cart</h1>
+    <p class="mt-3 text-sm">Prices, availability and delivery charges are confirmed by the server. <a href="/tea/" class="underline">Continue shopping</a></p>
+    <div id="cart-items" class="mt-6 space-y-3"></div>
+    <form id="quote-form" class="mt-8 space-y-4">
+      <label class="block font-medium">Delivery pincode <input id="cart-pin" required pattern="[1-9][0-9]{5}" inputmode="numeric" maxlength="6" autocomplete="postal-code" class="block mt-2 rounded-lg border p-3" /></label>
+      <button class="rounded-lg bg-emerald-950 px-5 py-3 text-white" type="submit">Check order total</button>
+    </form>
+    <div id="quote-output" class="mt-5 whitespace-pre-line text-sm" role="status"></div>
+    <form id="checkout-form" hidden class="mt-8 space-y-4 rounded-xl border p-5">
+      <h2 class="text-xl font-semibold">Sandbox checkout — no real money</h2>
+      <p class="text-sm">Test mode only. Use fictional customer information and Razorpay test payment methods.</p>
+      <label class="block">Name <input name="name" required maxlength="80" class="block w-full rounded border p-2" /></label>
+      <label class="block">Email <input name="email" required type="email" maxlength="120" class="block w-full rounded border p-2" /></label>
+      <label class="block">Indian mobile number <input name="phone" required type="tel" maxlength="20" class="block w-full rounded border p-2" /></label>
+      <label class="block">Address line 1 <input name="line1" required maxlength="150" class="block w-full rounded border p-2" /></label>
+      <label class="block">Address line 2 <input name="line2" maxlength="150" class="block w-full rounded border p-2" /></label>
+      <label class="block">City <input name="city" required maxlength="80" class="block w-full rounded border p-2" /></label>
+      <label class="block">State <input name="state" required maxlength="80" class="block w-full rounded border p-2" /></label>
+      <label class="block"><input name="billingSame" type="checkbox" checked /> Billing address is the same as delivery address</label>
+      <fieldset id="billing-fields" hidden disabled class="space-y-2"><legend>Billing address</legend>
+        <label class="block">Name <input name="billName" maxlength="80" required class="block w-full rounded border p-2" /></label>
+        <label class="block">Address line 1 <input name="billLine1" maxlength="150" required class="block w-full rounded border p-2" /></label>
+        <label class="block">Address line 2 <input name="billLine2" maxlength="150" class="block w-full rounded border p-2" /></label>
+        <label class="block">City <input name="billCity" maxlength="80" required class="block w-full rounded border p-2" /></label>
+        <label class="block">State <input name="billState" maxlength="80" required class="block w-full rounded border p-2" /></label>
+        <label class="block">Pincode <input name="billPin" pattern="[1-9][0-9]{5}" maxlength="6" required class="block w-full rounded border p-2" /></label>
+      </fieldset>
+      <label class="block text-sm"><input name="testAcknowledged" required type="checkbox" /> I understand this is a sandbox test and not a real order.</label>
+      <button type="submit" class="rounded-lg bg-emerald-950 px-5 py-3 text-white">Open Razorpay test checkout</button>
+    </form>
+    <p id="payment-result" class="mt-6 whitespace-pre-line" role="status"></p>
+    <button id="payment-recheck" type="button" hidden class="mt-3 underline">Check existing test payment status</button>
+  </section>
+</BaseLayout>
+<script>
+  const key='bakerlooms_cart_v2';
+  const list=document.querySelector<HTMLElement>('#cart-items')!;
+  const pin=document.querySelector<HTMLInputElement>('#cart-pin')!;
+  const quoteForm=document.querySelector<HTMLFormElement>('#quote-form')!;
+  const checkout=document.querySelector<HTMLFormElement>('#checkout-form')!;
+  const output=document.querySelector<HTMLElement>('#quote-output')!;
+  const payment=document.querySelector<HTMLElement>('#payment-result')!;
+  const recheck=document.querySelector<HTMLButtonElement>('#payment-recheck')!;
+  const billing=document.querySelector<HTMLFieldSetElement>('#billing-fields')!;
+  const billingSame=checkout.elements.namedItem('billingSame') as HTMLInputElement;
+  billingSame.addEventListener('change',()=>{billing.hidden=billingSame.checked;billing.disabled=billingSame.checked;});
+  let items:any[]=[];let quote:any=null;let token='';let busy=false;let revision=0;
+  try { const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))items=raw.filter(x=>x&&typeof x.slug==='string'&&Number.isInteger(x.qty)&&x.qty>0).slice(0,10); token=sessionStorage.getItem('bakerlooms_test_session')||''; } catch {}
+  const money=(p:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(p/100);
+  const payload=()=>({items:items.map(x=>({slug:x.slug,qty:x.qty,bulkPackagingAcknowledged:x.bulkPackagingAcknowledged===true})),pincode:pin.value.trim()});
+  function invalidate(){revision++;quote=null;checkout.hidden=true;output.textContent='';}
+  function save(){try{localStorage.setItem(key,JSON.stringify(items));}catch{output.textContent='Cart could not be saved on this device.';}}
+  function render(){list.replaceChildren();if(!items.length){list.textContent='Your cart is empty.';return;}items.forEach((x,i)=>{const row=document.createElement('div');row.className='flex flex-wrap items-center gap-4 rounded-xl border p-4';const name=document.createElement('span');name.className='flex-1 font-medium';name.textContent=x.name||x.slug;const qty=document.createElement('input');qty.type='number';qty.min=String(x.minQty||1);qty.max=String(x.maxQty||100);qty.value=String(x.qty);qty.className='w-20 rounded border p-2';qty.setAttribute('aria-label','Quantity for '+(x.name||x.slug));qty.onchange=()=>{const n=Number(qty.value);if(Number.isInteger(n)&&n>=Number(qty.min)&&n<=Number(qty.max)){x.qty=n;invalidate();save();}else qty.value=String(x.qty);};const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.className='underline text-sm';remove.onclick=()=>{items.splice(i,1);invalidate();save();render();};row.append(name,qty,remove);if(x.bulk){const note=document.createElement('span');note.className='w-full text-sm';note.textContent=x.bulkPackagingAcknowledged?'Plain packaging acknowledged.':'Please re-add the bulk pack and acknowledge packaging.';row.append(note);}list.append(row);});}
+  async function post(path:string,data:any){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const result=await r.json();if(!r.ok||!result.ok)throw new Error(result.message||result.code||'Request failed.');return result;}
+  pin.addEventListener('input',invalidate);
+  quoteForm.addEventListener('submit',async e=>{e.preventDefault();invalidate();const rev=revision;try{const data=await post('/api/shop/quote',payload());if(rev!==revision)return;quote=data.quote;output.textContent=quote.items.map((x:any)=>`${x.name} × ${x.qty}: ${money(x.totalPaise)}`).join('\n')+'\nItems: '+money(quote.subtotalPaise)+(quote.serviceable?'\nDelivery: '+money(quote.shippingPaise)+'\nTotal: '+money(quote.totalPaise)+(quote.estimate?'\n'+quote.estimate:''):'\n'+quote.message)+(data.paymentMode==='test'?'\nTEST MODE — no real money.':'\nOnline payments are not yet available.');checkout.hidden=!(quote.serviceable&&data.paymentMode==='test'&&!token);}catch(err){if(rev===revision)output.textContent=err instanceof Error?err.message:'Unable to quote.';}});
+  async function poll(){if(!token)return;recheck.hidden=false;for(let i=0;i<15;i++){try{const s=await post('/api/shop/status',{token});if(s.state==='paid'){payment.textContent='Sandbox order verified: '+s.orderNumber;sessionStorage.removeItem('bakerlooms_test_session');token='';recheck.hidden=true;items=[];save();render();invalidate();return;}if(s.state==='failed'){payment.textContent='Test checkout failed. No verified order.';return;}payment.textContent='Awaiting verified payment notification. Do not pay again.';}catch{payment.textContent='Payment status could not be confirmed. Do not pay again.';}await new Promise(r=>setTimeout(r,2500));}}
+  let polling=false;function checkPayment(){if(!polling){polling=true;void poll().finally(()=>polling=false);}}
+  recheck.onclick=checkPayment;
+  function loadRazorpay(){return new Promise<void>((resolve,reject)=>{if((window as any).Razorpay)return resolve();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=()=>resolve();s.onerror=()=>reject(new Error('Razorpay could not load.'));document.head.append(s);});}
+  checkout.addEventListener('submit',async e=>{e.preventDefault();if(busy||!quote||token)return;busy=true;const btn=checkout.querySelector<HTMLButtonElement>('button[type=submit]')!;btn.disabled=true;try{const f=new FormData(checkout);const val=(k:string)=>String(f.get(k)||'');const customer={name:val('name'),email:val('email'),phone:val('phone'),shipping:{name:val('name'),line1:val('line1'),line2:val('line2'),city:val('city'),state:val('state'),pincode:pin.value.trim()},billingSame:billingSame.checked,billing:{name:val('billName'),line1:val('billLine1'),line2:val('billLine2'),city:val('billCity'),state:val('billState'),pincode:val('billPin')}};await loadRazorpay();if(!quote)throw new Error('Recheck your quote.');const d=await post('/api/shop/checkout',{...payload(),expectedTotalPaise:quote.totalPaise,testAcknowledged:f.has('testAcknowledged'),customer});token=d.token;try{sessionStorage.setItem('bakerlooms_test_session',token);}catch{};checkout.hidden=true;recheck.hidden=false;const pay=new (window as any).Razorpay({key:d.keyId,amount:d.amountPaise,currency:'INR',order_id:d.orderId,name:'Bakerlooms — sandbox test',description:'Test payment only',handler:()=>checkPayment(),modal:{ondismiss:()=>{payment.textContent='Test checkout closed. Check status before attempting any further payment.';checkPayment();}}});pay.open();}catch(err){payment.textContent=err instanceof Error?err.message:'Checkout could not be opened.';}finally{busy=false;btn.disabled=false;}});
+  render();if(token)checkPayment();
+</script>

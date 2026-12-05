@@ -31,3 +31,7 @@ pnpm-debug.log*
 *.pem
 *.key
 .backups/
+
+# Python helper cache
+__pycache__/
+*.pyc

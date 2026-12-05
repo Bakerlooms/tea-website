@@ -1,6 +1,6 @@
 import { WorkerMailer } from 'worker-mailer';
 
-export type EmailProvider = 'none' | 'zoho-smtp' | 'zeptomail';
+export type EmailProvider = 'none' | 'zoho-smtp' | 'zeptomail' | 'cloudflare';
 
 export type ContactEmail = {
   id: number | null; name: string; email: string; phone: string;
@@ -33,12 +33,8 @@ export function smtpPort(env: any): number {
 }
 
 export function detectProvider(env: any): EmailProvider {
-  const forced = str(env && env.EMAIL_PROVIDER).toLowerCase();
-  if (forced === 'none') return 'none';
-  if (forced === 'zeptomail' && env && env.ZEPTOMAIL_TOKEN) return 'zeptomail';
-  if ((forced === 'zoho-smtp' || forced === 'smtp') && env && env.SMTP_PASSWORD) return 'zoho-smtp';
-  if (env && env.SMTP_PASSWORD) return 'zoho-smtp';
-  if (env && env.ZEPTOMAIL_TOKEN) return 'zeptomail';
+  // Owner requires a free-only workflow. Never auto-select SMTP or paid APIs.
+  if (env?.EMAIL_PROVIDER === 'cloudflare' && env?.BAKERLOOMS_MAIL && env?.CONTACT_FROM) return 'cloudflare';
   return 'none';
 }
 
@@ -148,6 +144,12 @@ async function sendViaZeptomail(env: any, msg: ContactEmail): Promise<SendResult
 
 export async function sendContactEmail(env: any, msg: ContactEmail): Promise<SendResult> {
   const provider = detectProvider(env);
+  if (provider === 'cloudflare') {
+    try {
+      await env.BAKERLOOMS_MAIL.send({from:contactFrom(env),to:'quality@bakerlooms.com',replyTo:msg.email,subject:subjectLine(msg),text:plainBody(msg)});
+      return {provider:'cloudflare',sent:true,error:''};
+    } catch { return {provider:'cloudflare',sent:false,error:'cloudflare-email-send-failed'}; }
+  }
   if (provider === 'zoho-smtp') return sendViaZohoSmtp(env, msg);
   if (provider === 'zeptomail') return sendViaZeptomail(env, msg);
   return { provider: 'none', sent: false, error: 'no-email-provider-configured' };
