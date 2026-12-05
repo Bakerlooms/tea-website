@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, json, os, socket, subprocess, time, urllib.request, urllib.error, uuid
 
 ROOT = Path(__file__).resolve().parent.parent
-LIVE = 'https://tea-website.bakerlooms.workers.dev'
+LIVE = 'https://bakerlooms.com'
 
 
 # Bakerlooms Windows curl transport

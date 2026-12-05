@@ -31,6 +31,7 @@ Write-Host "`n===== LOCAL WORKER VERIFICATION =====" -ForegroundColor Cyan
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-verify.py','local')
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-preview-cleanup.py')
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-security-gate.py','post')
+Run-Checked 'python' @('-X','utf8','tools/bakerlooms-production-config.py')
 if ($status.Count -gt 0) {
     Write-Host "`n===== GIT BACKUP =====" -ForegroundColor Cyan
     Run-Checked 'git' @('add','-A')

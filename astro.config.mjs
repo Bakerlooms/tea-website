@@ -10,7 +10,7 @@ const localEditor = process.env.npm_lifecycle_event === 'dev';
 
 export default defineConfig({
   ...(localEditor ? {} : { adapter: cloudflare() }),
-  site: 'https://tea-website.bakerlooms.workers.dev',
+  site: 'https://bakerlooms.com',
   integrations: [
     react(),
     markdoc(),
