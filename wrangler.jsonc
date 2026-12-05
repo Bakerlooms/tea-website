@@ -21,5 +21,15 @@
     }
   ],
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "vars": {
+    "EMAIL_PROVIDER": "cloudflare",
+    "CONTACT_FROM": "notifications@send.bakerlooms.com"
+  },
+  "send_email": [
+    {
+      "name": "BAKERLOOMS_MAIL",
+      "destination_address": "quality@bakerlooms.com"
+    }
+  ]
 }
