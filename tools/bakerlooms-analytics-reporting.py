@@ -33,6 +33,17 @@ def open_client(path):
 # Each report is fixed; never accept arbitrary API fields or URLs from browser input.
 REPORTS=(
  ('Audience overview',(),('activeUsers','sessions','screenPageViews','averageSessionDuration','userEngagementDuration'),None),
+
+ ('Daily audience (IST)',('date',),('activeUsers','newUsers','sessions','screenPageViews'),None),
+ ('New and returning',('newVsReturning',),('activeUsers','sessions'),None),
+ ('Engagement and bounce',(),('engagedSessions','engagementRate','bounceRate','screenPageViewsPerSession'),None),
+ ('Landing pages',('landingPage',),('sessions','engagedSessions'),None),
+ ('Operating system and version',('operatingSystem','operatingSystemVersion'),('sessions',),None),
+ ('Browser and version',('browser',),('sessions',),None),
+ ('Device model (where available)',('mobileDeviceModel',),('sessions',),None),
+ ('Language',('language',),('sessions',),None),
+ ('Country and region',('country','region'),('sessions','activeUsers'),None),
+ ('Hour of day (property IST)',('hour',),('sessions',),None),
  ('Devices',('deviceCategory',),('activeUsers','sessions'),None),
  ('Browsers',('browser',),('sessions',),None),
  ('Operating systems',('operatingSystem',),('sessions',),None),
@@ -84,7 +95,7 @@ LINKS='<p><a href="https://analytics.google.com/">Google Analytics</a> · <a hre
 
 def page(prefix,days=None):
     config=json.loads((ROOT/'src/content/analytics/config.json').read_text(encoding='utf-8-sig'))
-    intro='<p>GA4 collection: '+('enabled' if config.get('enabled') and config.get('ga4MeasurementId') else 'disabled')+'; Clarity collection: '+('enabled' if config.get('enabled') and config.get('clarityEnabled') and config.get('clarityProjectId') else 'disabled')+'.</p>'+LINKS+'<p>Reports use consent-limited provider data; duration is estimated, click intent is not a verified enquiry or payment. Individual session replay remains in Clarity. Set GA4 property timezone to India (IST).</p>'
+    intro='<p>GA4 collection: '+('enabled' if config.get('enabled') and config.get('ga4Enabled') and config.get('ga4MeasurementId') else 'disabled')+'; Clarity collection: '+('enabled' if config.get('enabled') and config.get('clarityEnabled') and config.get('clarityProjectId') else 'disabled')+'.</p>'+LINKS+'<p>Reports use consent-limited provider data; duration is estimated, click intent is not a verified enquiry or payment. Individual session replay remains in Clarity. Set GA4 property timezone to India (IST).</p>'
     try:profile=load_profile()
     except Exception:return intro+'<p>Reporting profile invalid or unavailable. See docs/ANALYTICS_SETUP.md.</p>'
     if not profile:return intro+'<p>Read-only reporting not configured. See docs/ANALYTICS_SETUP.md. No traffic values are fabricated.</p>'
