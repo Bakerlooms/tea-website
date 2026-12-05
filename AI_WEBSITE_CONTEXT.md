@@ -1179,3 +1179,19 @@ Production npm audit: {"critical": 0,
 - Live HTTP and CAPTCHA regression: SKIP — Guarded public deployment
 
 No DNS, payment, tracking or stock changes. Report-only CSP browser acceptance and full security review remain outstanding.
+
+## 2026-12-05T18:23:49+00:00 - Security publication closeout
+
+40923ba: Astro 7.4.14 installed and committed, 61 JS tests and executed Python tests passed, production and full npm audits zero. Build and local HTTP passed. Output gate correctly blocked dist/server/.dev.vars; no evidence of public exposure in report. Cloudflare Vite plugin generates local preview vars beside compiled Worker. Fix: retain preview vars through local smoke tests; remove only two known ignored/untracked generated paths (dist/server/.dev.vars and dist/server/.prerender/.dev.vars), refuse links and nonregular files; preserve original .dev.vars and retain full unmodified scanner. All other private artifacts still fail the gate. Publisher now runs local verification before cleanup and post-build scan. Supersedes older security recovery release sequence; do not replay those historical scripts. No DNS, tracking, stock, price or payment changes. Browser CSP enforcement, comprehensive security review, regulated logging, domain/account security and Cashfree remain pending.
+
+- Permanent preview cleanup and publication sequence: PASS — installed and verified
+- Existing patched dependency and configuration: PASS — verified
+- Complete application regression suite: PASS — verified
+- Release preflight and dependency audit: PASS — Scanned 113 text files; high-confidence signatures only, not a full secret audit
+Local dependency inventory and source review hints saved; manual triage required.
+Production npm au
+- Production build and output gate: PASS — verified
+- Guarded public deployment: PASS — ===== BUILD =====
+Scanned 113 text files; high-confidence signatures only, not a full secret audit
+Local dependency inventory and source review hints saved; manual triage required.
+- Live HTTP and CAPTCHA regression: PASS — verified
