@@ -59,3 +59,7 @@ Previous exact dependency transition passed according to owner; current audit {"
 ## 2026-12-05T18:11:23 - Network attribution and security evidence
 
 IP addresses, cities and ASNs are not reliable identities or proof of malicious intent. Existing hashes are not reversible. Request metadata may be absent in framework/static paths; validate at the real edge. Separate security collection from marketing and do not activate without retention and quota controls. No live event capture verified.
+
+## 2026-12-05T18:15:55 - Handoff false-positive SQL classification
+
+Symptom: private-file review stopped export after successful commit 9ea9edd. Root cause: path-only SQL filter rejected an intentionally inactive DDL-only schema under database/security/. Repair: narrow exact path exception with reviewed content digest, validated at tree and ZIP boundaries, plus isolated regression test. Never whitelist entire backup directories or move dormant migrations into active migration paths just to pass an exporter. Commit success and export success are separate acceptance gates. Do not rerun a completed update after downstream export failure.

@@ -85,3 +85,7 @@ Use read-only, least-privilege provider credentials outside source control; fixe
 ## Security telemetry design
 
 Separate bounded security evidence from consented aggregate analytics. Use trusted edge metadata, fixed route/status categories, pseudonymous HMAC correlation, no request bodies/query strings/credentials, narrow raw IP access only if necessary, legal retention review, independent purge and quota controls. Never infer identity or maliciousness solely from IP geography or ASN. Preserve UTC storage/IST presentation. Test real runtime metadata and routing coverage; do not imply historical reconstruction or complete visitor coverage.
+
+## Preflight archive safety before committing new file classes
+
+When introducing a proposed schema or unusual extension, validate the staged Git tree using the same export policy before commit/push. Permit exact reviewed schema-only paths with content integrity checks; re-review changed contents. Do not bypass private-file gates or move inactive migrations into an active migration directory. Maintain the prior latest pointer until all new archive checks complete. Test success and rejection in an isolated repository with synthetic fixtures, and separately verify GitHub and handoff synchronization. Path checks are not a secret scanner.
