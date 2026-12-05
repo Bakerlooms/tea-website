@@ -122,3 +122,20 @@ WinError 10053 while reading a 404 to a rejected POST; later unchanged tests pas
 - Live private reports: PASS — private live views rendered, no rows printed
 
 Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.
+
+## 2026-12-05T16:03:56+00:00 - Completion batch outcomes
+
+- Prior intelligence baseline: PASS — prior updater present; previous provider/collection acceptance not inferred
+- Commerce storage and transaction tests: PASS — installed and verified
+- Verified additive D1 commerce migration: PASS — additive tables verified locally and remotely; no customer, payment or stock record created
+- Private order operations and detail views: PASS — installed and verified
+- Live private commerce reports: PASS — real D1 read-only view verified
+- Retired checkout client removal: PASS — installed and verified
+- Cinematic homepage preparation: PASS — installed and verified
+- Full regressions and dependency audit: PASS — verified
+- Public build and SEO verification: PASS — verified
+- Public website publication: PASS — public build, local and live smoke passed
+- Live smoke and CAPTCHA verification: PASS — verified
+- Read-only GA4 reporting authorization: PASS — PASS — read-only GA4 Data API access confirmed
+- DNS readiness observations: PENDING — PENDING — full zone comparison, Zoho mailbox acceptance and owner cutover approval required
+- Consolidated commercial readiness: PASS — readiness reviewed; missing fields remain owner inputs

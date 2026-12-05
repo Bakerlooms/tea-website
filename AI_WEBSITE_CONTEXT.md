@@ -1034,3 +1034,25 @@ Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approv
 Pending: Expanded security logging OFF until policy, cron and metadata approval; Await first retention cron heartbeat.
 
 No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.
+
+## 2026-12-05T16:03:56+00:00 - Consolidated completion readiness
+
+Owner will supply final cinematic film later; prepare runtime and retain fallback. Cashfree remains final phase; existing order/customer/address tables retained, new migration and internal storage described in docs/COMPLETION_READINESS.md. No live gateway calls, refunds, stock writes, DNS changes, tracking switch changes or credentials. Media not invented. Actual outcomes:
+- Prior intelligence baseline: PASS — prior updater present; previous provider/collection acceptance not inferred
+- Commerce storage and transaction tests: PASS — installed and verified
+- Verified additive D1 commerce migration: PASS — additive tables verified locally and remotely; no customer, payment or stock record created
+- Private order operations and detail views: PASS — installed and verified
+- Live private commerce reports: PASS — real D1 read-only view verified
+- Retired checkout client removal: PASS — installed and verified
+- Cinematic homepage preparation: PASS — installed and verified
+- Full regressions and dependency audit: PASS — verified
+- Public build and SEO verification: PASS — verified
+- Public website publication: PASS — public build, local and live smoke passed
+- Live smoke and CAPTCHA verification: PASS — verified
+- Read-only GA4 reporting authorization: PASS — PASS — read-only GA4 Data API access confirmed
+- DNS readiness observations: PENDING — PENDING — full zone comparison, Zoho mailbox acceptance and owner cutover approval required
+- Consolidated commercial readiness: PASS — readiness reviewed; missing fields remain owner inputs
+
+Pending: Approved final cinematic MP4; rerun same updater with --media; Actual business identity, package declarations, approved pricing and shipping, legal policies and stock count; GA4/Clarity live collection verification and security retention/activation as applicable; DNS cutover, custom domain HTTPS and verified free email delivery; Cashfree sandbox/live gateway authentication, stock reservation/deduction, refunds, fulfilment and launch acceptance.
+
+If the prior visitor-intelligence run was not confirmed, do not infer activation. Read the latest journal and local report before retrying. All logs stay private.
