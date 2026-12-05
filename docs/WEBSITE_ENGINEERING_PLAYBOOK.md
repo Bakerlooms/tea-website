@@ -73,3 +73,7 @@ Store UTC instants; render the business's explicit timezone in UI and exports. C
 ## Dependency repair and analytics launch gates
 
 Generate lockfile repair candidates outside the working tree; inspect dependency graph, registry integrity and runtime compatibility before installation. Preserve rollback lockfile and run real framework build, Worker checks and security regressions. Use default-off analytics, explicit consent, bounded event labels, no PII, provider configuration and real network verification before activation. Detailed diagnostic reports stay private; print concise terminal result and upload only for failures.
+
+## Coordinated SDK upgrades and privacy-preserving engagement
+
+A toolchain can legitimately depend on a prerelease internally; compare the actual installed and proposed channel/version and vendor release, not just a generic semver predicate. Permit a narrowly reviewed graph, keep manifest and compatibility date fixed, require audit and real Worker regression gates. Do not equate a zero npm audit with zero security risk. Instrument analytics behind explicit default-off settings; bounded category labels, foreground-only sampled time, distinguish inferred reads and click intent from confirmed conversions, and verify network consent/revocation before activation. Never claim full session coverage from consent-limited analytics.

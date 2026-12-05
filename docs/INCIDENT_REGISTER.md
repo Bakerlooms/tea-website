@@ -47,3 +47,7 @@ Owner confirms both messages visible in private console; exact prior synthetic c
 ## 2026-12-05T17:32:07 - Dependency review
 
 Candidate rejected: major, prerelease or downgrade node_modules/miniflare. Original dependencies retained. Before {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}; after {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}. Keep unresolved findings explicit.
+
+## 2026-12-05T17:43:39 - Overly restrictive dependency gate
+
+Observed: npm audit candidate zero findings, rejected solely because the existing Miniflare beta was upgraded within its current channel. Review exact transitions, official release and integrity metadata rather than blanket beta rejection; install and test before deploying. Compatible candidate installed; local build and regressions passed. Audit before {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}; after {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Remaining findings must not be marked resolved.

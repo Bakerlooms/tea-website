@@ -907,3 +907,16 @@ This section supersedes conflicting older descriptions, but older entries remain
 ### 2026-12-05T17:33:30 - Publication outcome
 
 - Application revision 9efd7472d2086213e5df3fef056161ef7513de65; guarded publisher and production CAPTCHA negative checks passed. No new genuine submissions. Analytics disabled; provider setup pending. Audit remaining: 5.
+
+## 2026-12-05T17:43:39 - Coordinated Cloudflare SDK remediation and analytics engagement
+
+- Prior candidate audit (report 2026-12-05, journal ef52082) reduced five findings to zero, but a generic no-prerelease gate rejected the installed-beta to newer-beta Miniflare transition. Exact dependency path/version review now permits only the observed coordinated SDK change, including ws deduplication, not an arbitrary beta upgrade. Official release: https://github.com/cloudflare/workers-sdk/releases/tag/wrangler@4.171.0
+- Audit before {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}; after {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Compatible candidate installed; local build and regressions passed. Full graph and advisories retained privately in the diagnostic report. No forced upgrades. Rollback on local install or regression failure.
+- Installed consent-gated event helpers and browser loader, with both GA4 and Clarity disabled by default. No provider account, tracking data, or production conversion verified. Bounded category-only link events, public page views, sampled foreground page/section milliseconds, scroll depth, approximate article-read event, strict allowlisted QR/social campaign landing parameters; excludes sensitive pages and arbitrary query/fragment values. Clarity excludes all query/fragment pages. No custom session identifier or PII in custom events. Native provider reporting, actual account setup, confirmed database-backed conversions and integrated dashboard remain pending.
+- Source files, tests and setup register updated. Owner-facing timestamps remain IST; database UTC. Cashfree deferred; no payment, DNS, email or secret changes. Actual publication result follows. Detailed report stays local; success requires no upload.
+
+### 2026-12-05 17:43 - Publication candidate
+
+- Coordinated SDK security review and default-off engagement instrumentation
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

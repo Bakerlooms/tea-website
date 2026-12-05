@@ -1,5 +1,5 @@
 // Pure helpers: no network, no browser identifiers, no raw query or referrer storage.
-export const CONSENT_KEY = 'bakerlooms_analytics_consent_v1';
+export const CONSENT_KEY = 'bakerlooms_analytics_consent_v2';
 export function validMeasurementId(value) { return typeof value === 'string' && /^G-[A-Z0-9]{5,20}$/.test(value); }
 export function readConsent(storage) { try { const v=storage.getItem(CONSENT_KEY); return v==='allow'||v==='deny'?v:'unset'; } catch { return 'unset'; } }
 export function writeConsent(storage, value) { if(value!=='allow'&&value!=='deny')return false; try { storage.setItem(CONSENT_KEY,value);return true; }catch{return false;} }

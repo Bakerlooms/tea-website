@@ -1,4 +1,6 @@
 {
   "enabled": false,
-  "ga4MeasurementId": ""
+  "ga4MeasurementId": "",
+  "clarityEnabled": false,
+  "clarityProjectId": ""
 }
