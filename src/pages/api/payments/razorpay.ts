@@ -1,5 +1,5 @@
-import type { APIContext } from 'astro';
-import { resolveEnv } from '../../../lib/server/env';
-import { webhook, json, apiError } from '../../../lib/server/commerce';
+// Superseded Razorpay endpoint. Cashfree integration is deferred until launch.
 export const prerender = false;
-export async function POST(context: APIContext) { try { return json(await webhook(resolveEnv(context),context.request)); } catch(e) { return apiError(e); } }
+export function POST() {
+  return new Response(JSON.stringify({ok:false,code:'payments-disabled',message:'Online payments are not enabled.'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+}

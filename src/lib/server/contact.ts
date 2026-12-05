@@ -1,7 +1,7 @@
 import { validateContact, type RawContact } from './validate';
-import { getDb, ensureContactTable, insertContact, markEmailed } from './db';
-import { checkRateLimit } from './ratelimit';
+import { getDb, insertContact, markEmailed } from './db';
 import { verifyTurnstile } from './turnstile';
+import { TURNSTILE_SITE_KEY } from '../turnstile-public';
 import { sendContactEmail } from './email';
 import { clientIp, hashIp } from './hash';
 
@@ -30,19 +30,14 @@ export async function handleContact(request: Request, env: any, raw: RawContact,
   }
 
   const ip = clientIp(request);
-  const salt = env && env.IP_SALT ? String(env.IP_SALT) : 'bakerlooms-default-salt';
-  const ipHash = await hashIp(ip, salt);
+  const salt = typeof env?.IP_SALT === 'string' ? env.IP_SALT : '';
+  if (!salt) return reply(503,false,'security-config','Please email us directly while our message service is being configured.');
+  const ipHash = await hashIp(ip || 'unknown', salt);
 
   const db = getDb(env);
-  if (db) { try { await ensureContactTable(db); } catch { /* must never block a customer */ } }
 
-  const limit = await checkRateLimit(db, ipHash, RATE_LIMIT, RATE_WINDOW_MINUTES);
-  if (!limit.allowed) {
-    return reply(429, false, 'rate-limited',
-      'You have sent several messages already. Please wait about ten minutes, or email us directly.');
-  }
-
-  const turnstile = await verifyTurnstile(env, String(raw.turnstileToken || ''), ip);
+  if (TURNSTILE_SITE_KEY && !env?.TURNSTILE_SECRET_KEY) return reply(503,false,'security-config','Our enquiry verification is temporarily unavailable. Please email us directly.');
+  const turnstile = await verifyTurnstile(env, typeof raw.turnstileToken === 'string' ? raw.turnstileToken : '', ip, new URL(request.url).hostname, source === 'bulk-order' ? 'bulk-order' : 'contact');
   if (turnstile.configured && !turnstile.ok) {
     return reply(403, false, 'challenge-failed',
       'We could not confirm you are a person. Please reload the page and try again.');
@@ -60,7 +55,8 @@ export async function handleContact(request: Request, env: any, raw: RawContact,
       subject: result.value.subject, message: result.value.message, ipHash,
       userAgent: (request.headers.get('user-agent') || '').slice(0, 200),
       spamScore: result.spamScore, trap: '', turnstile: turnstile.detail, source,
-    });
+    }, RATE_LIMIT, RATE_WINDOW_MINUTES);
+    if (id === null) return reply(429,false,'rate-limited','Please wait about ten minutes, or email us directly.');
   } catch {
     return reply(500, false, 'store-failed',
       'Something went wrong saving your message. Please email us at quality@bakerlooms.com.');

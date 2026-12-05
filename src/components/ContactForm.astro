@@ -1,5 +1,5 @@
 ---
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
 ---
 
 <form
@@ -64,7 +64,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
   </div>
   <input type="hidden" name="ts" value="0" data-form-started="true" />
 
-  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact"></div>}
 
   <div class="flex flex-wrap items-center gap-4">
     <button type="submit"
@@ -136,6 +136,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       } finally {
         button.disabled = false;
         button.textContent = original;
+        (window as any).turnstile?.reset();
       }
     });
   });

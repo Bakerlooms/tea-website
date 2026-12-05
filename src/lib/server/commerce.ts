@@ -24,8 +24,8 @@ export function apiError(error: unknown) {
   // Do not log customer addresses, tokens, credentials or raw provider errors.
   console.error('Bakerlooms commerce request failed'); return json({ok:false,code:'server-error',message:'Unable to complete this request. Please try later.'},500);
 }
-export function sandboxReady(env: any) {
-  return settings.paymentsEnabled && env.RAZORPAY_TEST_ENABLED === 'true' && /^rzp_test_[A-Za-z0-9]+$/.test(String(env.RAZORPAY_KEY_ID || '')) && typeof env.RAZORPAY_KEY_SECRET === 'string' && env.RAZORPAY_KEY_SECRET.length > 0 && typeof env.RAZORPAY_WEBHOOK_SECRET === 'string' && env.RAZORPAY_WEBHOOK_SECRET.length >= 16 && typeof env.IP_SALT === 'string' && env.IP_SALT.length > 0;
+export function sandboxReady(_env: any) {
+  return false; // Cashfree only, deferred until the final phase.
 }
 export function makeQuote(raw: any) {
   const q = quoteItems(raw.items,getAllProducts(),settings.onlineOrdersEnabled);

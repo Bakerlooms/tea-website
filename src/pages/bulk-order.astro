@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
 import BaseLayout from '../layouts/BaseLayout.astro';
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+import { TURNSTILE_SITE_KEY as siteKey } from '../lib/turnstile-public';
 ---
 <BaseLayout title="Bulk Order" description="Enquire about bulk Bakerlooms CTC tea for your business.">
 <section class="mx-auto max-w-3xl px-5 py-14">
@@ -20,7 +20,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
     <label class="grid gap-1 sm:col-span-2">Message (optional)<textarea class="rounded-lg border p-3" name="message" rows="5" maxlength="2000"></textarea></label>
     <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label></div>
     <input name="ts" type="hidden" value="0" />
-    {siteKey && <div class="cf-turnstile sm:col-span-2" data-sitekey={siteKey}></div>}
+    {siteKey && <div class="cf-turnstile sm:col-span-2" data-sitekey={siteKey} data-action="bulk-order"></div>}
     <p class="sm:col-span-2 text-sm">Your details are used to respond to your enquiry. <a class="underline" href="/policies/privacy/">Privacy policy</a>.</p>
     <button class="rounded-lg bg-emerald-950 p-3 text-white sm:col-span-2" type="submit">Submit bulk enquiry</button>
     <p class="sm:col-span-2" role="status" aria-live="polite" id="bulk-status"></p>

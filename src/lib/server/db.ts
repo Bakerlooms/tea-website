@@ -50,17 +50,21 @@ export async function countRecentFromIp(db: any, ipHash: string, minutes: number
   return Number(row && row.n ? row.n : 0);
 }
 
-export async function insertContact(db: any, row: ContactRow): Promise<number | null> {
+export async function insertContact(db: any, row: ContactRow, limit: number, minutes: number): Promise<number | null> {
   const result: any = await db
     .prepare(
       `INSERT INTO contact_messages
         (name, email, phone, subject, message, ip_hash, user_agent, spam_score, trap, turnstile, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE (SELECT COUNT(*) FROM contact_messages WHERE ip_hash = ? AND created_at >= datetime('now', ?)) < ?`
     )
     .bind(row.name, row.email, row.phone, row.subject, row.message,
-          row.ipHash, row.userAgent, row.spamScore, row.trap, row.turnstile, row.source)
+          row.ipHash, row.userAgent, row.spamScore, row.trap, row.turnstile, row.source, row.ipHash, '-' + minutes + ' minutes', limit)
     .run();
-  const id = result && result.meta ? result.meta.last_row_id : null;
+  if (result?.meta?.changes === 0) return null;
+  if (result?.meta?.changes !== 1) throw new Error('contact-write-unconfirmed');
+  const id = result.meta.last_row_id;
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('contact-id-unconfirmed');
   return typeof id === 'number' ? id : null;
 }
 

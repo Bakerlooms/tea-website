@@ -739,3 +739,18 @@ This section supersedes conflicting older descriptions, but older entries remain
   cinematic animation and all earlier unresolved work remain pending.
 - Preserve the comprehensive documentation and AI handoff workflow
   established at revision 8aa58c9.
+
+### 2026-12-05T15:21:47 - Security batch and Cashfree decision
+
+- Owner selected Cashfree Payments only and deferred integration until the final phase. Do not execute historical Razorpay setup. Existing public checkout and Razorpay webhook endpoints return HTTP 503; quote reports payments disabled even if old flags exist. Historical payment functions/tests retained until replacement; no data migration or real payment.
+- Turnstile action and hostname bound to request; malformed, rejected, duplicate/expired and unavailable verification fail closed when secret is configured. Timeout 8 seconds; no raw provider errors exposed. Frontend uses tracked public site key, per-form action and widget reset. Secret never committed; production activation follows successful deployment of matching widget markup. Configured public key without secret returns 503 for otherwise valid enquiries (brief coordinated maintenance gap, not a silent bypass). Widget hostnames: tea-website.bakerlooms.workers.dev, bakerlooms.com, www.bakerlooms.com; managed mode, pre-clearance off. Do not reuse test keys for production.
+- Contact and bulk forms share one atomic five-per-IP-hash/ten-minute INSERT SELECT rate limit in existing D1 contact_messages table. Missing IP salt fails closed; only CF-Connecting-IP trusted; no per-request DDL or in-memory fallback. Existing schema/indexes required; no migration in this batch. Honeypot remains separate; no claim of unlimited abuse resistance.
+- public/_headers protects static assets; src/middleware.ts protects dynamic API responses. CSP currently enforces framing, object, base and form restrictions; full script/connect CSP, HSTS after custom-domain readiness, analytics compatibility and browser audit remain pending. API responses no-store.
+- New tools/test-security.mjs covers mocked Turnstile responses; original commerce tests retained. SQL checked in isolated SQLite. Audit is read-only; no automatic upgrades.
+- Existing production application e339fa6 and journal 8aa58c9 verified before this batch. No duplicate successful bulk closeout test; no DNS, Zoho, real prices, shipping or payment changes. Namecheap migration with MX/SPF/DKIM/DMARC preservation, free Cloudflare email sending, advanced admin, analytics/consent, SEO, article enhancements, video, policies, inventory, refunds and Cashfree acceptance remain pending. Outcomes below are not assumed.
+
+### 2026-12-05 15:21 - Publication candidate
+
+- Security hardening, atomic enquiry rate limit, Cashfree decision and Turnstile preparation
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.
