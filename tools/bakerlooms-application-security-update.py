@@ -36,22 +36,56 @@ def npm(*a,**kw):return run(['cmd.exe','/d','/c','npm.cmd',*a],timeout=kw.pop('t
 def ver(s):
     m=re.fullmatch(r'(\d+)\.(\d+)\.(\d+)',str(s));return tuple(map(int,m.groups())) if m else None
 
+# Scope from official astro@7.4.14 release notes (2026-12-01).
+REVIEWED_PATCHES={'astro':'7.4.14','@astrojs/runtime':'0.1.3','@astrojs/vite-plugin-astro':'0.1.4','@astrojs/internal-helpers':'0.13.3'}
+LOCK_FLAGS={'dev','optional','devOptional','peer'}
+def package_name(p):
+    name=p.rsplit('node_modules/',1)[-1]
+    if not re.fullmatch(r'(?:@[a-z0-9._-]+/)?[a-z0-9._-]+',name) or not p.endswith('node_modules/'+name):raise RuntimeError('Unexpected package path: '+p)
+    return name
+
+def artifact(row):return {k:v for k,v in row.items() if k not in LOCK_FLAGS}
+
+def registry_artifact(name,row):
+    # Exact published artifact and HTTPS registry URL; no package lifecycle execution.
+    v=row.get('version');data=json.loads(npm('view',name+'@'+v,'version','dist','--json','--registry=https://registry.npmjs.org/',show=False))
+    dist=data.get('dist',{})
+    check(data.get('version')==v and row.get('resolved')==dist.get('tarball') and row.get('integrity')==dist.get('integrity'),'Registry artifact matches: '+name+'@'+v)
+
 def review_lock(old,new,om,nm):
     a,b=old.get('packages',{}),new.get('packages',{})
-    check(old.get('lockfileVersion')==new.get('lockfileVersion') and a and set(a)==set(b),'Dependency graph paths and lock format unchanged')
+    check(old.get('lockfileVersion')==new.get('lockfileVersion')==3 and a and b,'Lockfile format preserved')
+    check({k:v for k,v in old.items() if k!='packages'}=={k:v for k,v in new.items() if k!='packages'},'Non-package lock metadata unchanged')
     expected=json.loads(json.dumps(om));expected['dependencies']['astro']='7.4.14'
     check(nm==expected,'Only direct Astro manifest pin changed')
     root=json.loads(json.dumps(a['']));root['dependencies']['astro']='7.4.14'
     check(b['']==root,'Only reviewed root lock entry changed')
-    check(b['node_modules/astro'].get('version')=='7.4.14','Patched Astro resolved')
-    for p in sorted(a):
-        if not p or a[p]==b[p]:continue
-        x,y=ver(a[p].get('version')),ver(b[p].get('version'))
-        check(x and y and x[:2]==y[:2] and y>x,'Reviewed patch-only dependency change: '+p)
-        check(str(b[p].get('resolved','')).startswith('https://registry.npmjs.org/') and b[p].get('integrity') and not b[p].get('link') and bool(b[p].get('hasInstallScript'))==bool(a[p].get('hasInstallScript')),'Registry, integrity and lifecycle metadata acceptable: '+p)
-    for p,v in b.items():
-        if p=='node_modules/astro' or p.endswith('/node_modules/astro'):
-            check(ver(v.get('version')) is not None and ver(v['version'])>=(7,4,14),'Astro lock floor: '+p)
+    check(b.get('node_modules/astro',{}).get('version')=='7.4.14','Patched Astro resolved')
+    changed=[p for p in sorted(set(a)|set(b)) if p and a.get(p)!=b.get(p)]
+    for p in changed:print('LOCK DIFF: '+p+' | '+str(a.get(p,{}).get('version','absent'))+' -> '+str(b.get(p,{}).get('version','absent')))
+    check(len(changed)<=80,'Bounded dependency graph changes')
+    prior={};after={}
+    for p,row in a.items():
+        if p:prior.setdefault(package_name(p),[]).append(row)
+    for p,row in b.items():
+        if p:after.setdefault(package_name(p),[]).append(row)
+    verified=set()
+    for p in changed:
+        if p not in b:continue
+        row=b[p];name=package_name(p);older=prior.get(name,[])
+        if any(artifact(x)==artifact(row) for x in older):continue
+        target=REVIEWED_PATCHES.get(name);y=ver(row.get('version'))
+        check(target is not None and row.get('version')==target and y is not None and any(ver(x.get('version')) and ver(x['version'])[:2]==y[:2] and ver(x['version'])<y for x in older),'Only named upstream patch versions permitted: '+p)
+        check(str(row.get('resolved','')).startswith('https://registry.npmjs.org/') and bool(re.fullmatch(r'sha512-[A-Za-z0-9+/]+={0,2}',str(row.get('integrity','')))) and not row.get('link') and not row.get('hasInstallScript'),'Registry, integrity and no new lifecycle script: '+p)
+        if name not in verified:registry_artifact(name,row);verified.add(name)
+    for name,rows in prior.items():
+        for row in rows:
+            if any(artifact(row)==artifact(x) for x in after.get(name,[])):continue
+            target=REVIEWED_PATCHES.get(name);x=ver(row.get('version'));y=ver(target)
+            check(target and x and y and x[:2]==y[:2] and x<y and any(z.get('version')==target for z in after.get(name,[])),'Removed artifact only superseded by reviewed patch: '+name)
+    for name,rows in after.items():
+        if name in ('astro','@astrojs/internal-helpers'):
+            floor=ver(REVIEWED_PATCHES[name]);check(all(ver(r.get('version')) is not None and ver(r['version'])>=floor for r in rows),'All '+name+' lock entries meet security floor')
 
 def dependency(c,e):
     man='package.json';lock='package-lock.json';om=json.loads(text(man));old=json.loads(text(lock));v=ver(old.get('packages',{}).get('node_modules/astro',{}).get('version'))
