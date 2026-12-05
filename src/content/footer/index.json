@@ -2,16 +2,39 @@
   "tagline": "",
   "showBusinessDetails": true,
   "showFssai": true,
-  "showGstin": false,
+  "showGstin": true,
   "showContact": true,
   "showSocial": true,
   "columns": [
-    { "title": "Shop", "links": [ { "label": "Our tea", "url": "/tea", "newTab": false } ] },
-    { "title": "Company", "links": [ { "label": "About", "url": "/about", "newTab": false }, { "label": "Contact", "url": "/contact", "newTab": false } ] }
+    {
+      "title": "Shop",
+      "links": [
+        {
+          "label": "Our tea",
+          "url": "/tea",
+          "newTab": false
+        }
+      ]
+    },
+    {
+      "title": "Company",
+      "links": [
+        {
+          "label": "About",
+          "url": "/about",
+          "newTab": false
+        },
+        {
+          "label": "Contact",
+          "url": "/contact",
+          "newTab": false
+        }
+      ]
+    }
   ],
   "legalHeading": "Policies",
   "autoListLegalPages": true,
   "paymentNote": "",
-  "copyrightText": "\u00a9 {year} Bakerlooms. All rights reserved.",
+  "copyrightText": "© {year} Bakerlooms. All rights reserved.",
   "bottomNote": ""
 }

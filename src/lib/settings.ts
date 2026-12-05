@@ -77,6 +77,10 @@ export const settings = {
   whatsapp: str(raw.whatsapp),
   email: str(raw.email, 'quality@bakerlooms.com'),
   supportHours: str(raw.supportHours),
+  grievanceOfficerName: str(raw.grievanceOfficerName),
+  grievanceOfficerDesignation: str(raw.grievanceOfficerDesignation),
+  grievanceOfficerEmail: str(raw.grievanceOfficerEmail),
+  grievanceOfficerPhone: str(raw.grievanceOfficerPhone),
 
   shippingSummary: str(raw.shippingSummary),
   freeShippingThreshold: num(raw.freeShippingThreshold),

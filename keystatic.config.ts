@@ -51,7 +51,7 @@ export default config({
     footer: footerSingleton,
     settings: settingsSingleton,
     siteSettings: singleton({
-      label: "Site settings",
+      label: "Legacy site settings (description and social links; identity in Store settings)",
       path: "src/content/site-settings",
       schema: {
         brandName: fields.text({

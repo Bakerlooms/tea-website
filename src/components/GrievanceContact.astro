@@ -1,0 +1,12 @@
+---
+import { settings } from '../lib/settings';
+const hasOfficer=Boolean(settings.grievanceOfficerName || settings.grievanceOfficerDesignation || settings.grievanceOfficerEmail || settings.grievanceOfficerPhone);
+---
+<div class="mt-5 space-y-1 text-sm leading-relaxed">
+  <h2 class="font-semibold">Consumer grievances</h2>
+  {hasOfficer && <p>{[settings.grievanceOfficerName,settings.grievanceOfficerDesignation].filter(Boolean).join(' — ')}</p>}
+  <p><a class="underline" href={`mailto:${settings.grievanceOfficerEmail || settings.email}`}>{settings.grievanceOfficerEmail || settings.email}</a></p>
+  {settings.grievanceOfficerPhone && <p><a class="underline" href={`tel:${settings.grievanceOfficerPhone.replace(/[^+0-9]/g,'')}`}>{settings.grievanceOfficerPhone}</a></p>}
+  <p>Consumer complaints are acknowledged within 48 hours and addressed within one month, or earlier where required.</p>
+  <p>National Consumer Helpline: <a class="underline" href="https://consumerhelpline.gov.in/">1915</a>.</p>
+</div>

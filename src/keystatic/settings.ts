@@ -8,13 +8,13 @@ export const settingsSingleton = singleton({
     onlineOrdersEnabled: fields.checkbox({
       label: 'Accept online orders',
       defaultValue: true,
-      description: 'Turn off to put the whole shop into sold out mode and show marketplace links instead.',
+      description: 'Turn off to pause online ordering. Use each product’s In stock checkbox for the Sold Out badge.',
     }),
     orderingDisabledMessage: fields.text({
       label: 'Message shown when online orders are off',
       multiline: true,
     }),
-    soldOutBadgeText: fields.text({ label: 'Sold out badge text', defaultValue: 'Sold out' }),
+    soldOutBadgeText: fields.text({ label: 'Sold out badge text', defaultValue: 'Sold Out' }),
     alwaysShowMarketplaces: fields.checkbox({
       label: 'Show marketplace links even when online orders are on',
       defaultValue: false,
@@ -61,6 +61,10 @@ export const settingsSingleton = singleton({
     whatsapp: fields.text({ label: 'WhatsApp number', description: 'Digits with country code, for example 919000000000.' }),
     email: fields.text({ label: 'Contact email', defaultValue: 'quality@bakerlooms.com' }),
     supportHours: fields.text({ label: 'Support hours' }),
+    grievanceOfficerName: fields.text({ label: 'Grievance officer full name' }),
+    grievanceOfficerDesignation: fields.text({ label: 'Grievance officer designation' }),
+    grievanceOfficerEmail: fields.text({ label: 'Grievance officer email' }),
+    grievanceOfficerPhone: fields.text({ label: 'Grievance officer contact number' }),
 
     shippingSummary: fields.text({ label: 'Shipping summary', multiline: true }),
     freeShippingThreshold: fields.integer({ label: 'Free shipping above (rupees)', validation: { isRequired: false } }),
