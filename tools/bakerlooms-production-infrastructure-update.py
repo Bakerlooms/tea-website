@@ -8,9 +8,9 @@ import argparse, contextlib, hashlib, importlib.util, json, re, subprocess, sys,
 from urllib.parse import urlsplit
 from html.parser import HTMLParser
 ROOT=Path.cwd()
-REPORT=Path.home()/'bakerlooms-production-infrastructure-recovery-results.txt'
+REPORT=Path.home()/'bakerlooms-production-infrastructure-closeout-results.txt'
 SELF='tools/bakerlooms-production-infrastructure-update.py'
-ORIGINAL_SHA='cd1e9b5be15a07c43acedeb73b3799f1256e2321b173453f1c7009ceb3b6c1c7'
+ORIGINAL_SHA='f63fc9bf319d788cb37568dc3fe5f900ab7b8e90270c61934eb8c7de579e2e16'
 GUARD='tools/bakerlooms-production-config.py'
 TEST='tools/test-production-config.py'
 GUIDE='docs/PRODUCTION_INFRASTRUCTURE.md'
@@ -37,6 +37,8 @@ def validate(root, generated):
     for key in ('workers_dev','preview_urls'):
         require(type(root.get(key)) is bool and generated.get(key) is root[key],'Generated '+key+' differs from reviewed root')
     require(not root.get('main') and not root.get('assets'),'Root config must leave entry and assets to adapter')
+    require(generated.get('main') in ('entry.mjs','./entry.mjs'),'Generated Worker entry unexpected')
+    require(isinstance(generated.get('assets'),dict) and generated['assets'].get('directory') in ('../client','../client/','..\\\\client'),'Generated client asset directory unexpected')
     db=root.get('d1_databases',[]); built=generated.get('d1_databases',[])
     require(any(x.get('binding')=='DB' and x.get('database_id') and any(y.get('binding')=='DB' and y.get('database_id')==x['database_id'] for y in built) for x in db),'Production DB binding changed or missing')
     rv=root.get('vars',{});gv=generated.get('vars',{})
@@ -59,26 +61,31 @@ from pathlib import Path
 s=importlib.util.spec_from_file_location('guard',Path(__file__).parent/'bakerlooms-production-config.py');g=importlib.util.module_from_spec(s);s.loader.exec_module(g)
 class Test(unittest.TestCase):
     def config(self):return {'name':'tea-website','routes':[{'pattern':'bakerlooms.com','custom_domain':True}],'workers_dev':True,'preview_urls':False,'d1_databases':[{'binding':'DB','database_id':'fixture-id'}]}
+    def built(self,a):return dict(copy.deepcopy(a),main='entry.mjs',assets={'directory':'../client'})
     def test_valid(self):
-        a=self.config();self.assertTrue(g.validate(a,copy.deepcopy(a)))
+        a=self.config();self.assertTrue(g.validate(a,self.built(a)))
     def test_route_and_alternate(self):
         for field,val in [('routes',[]),('workers_dev',False),('preview_urls',True)]:
-            a=self.config();b=copy.deepcopy(a);b[field]=val
+            a=self.config();b=self.built(a);b[field]=val
             with self.assertRaises(ValueError):g.validate(a,b)
     def test_database(self):
-        a=self.config();b=copy.deepcopy(a);b['d1_databases'][0]['database_id']='other'
+        a=self.config();b=self.built(a);b['d1_databases'][0]['database_id']='other'
         with self.assertRaises(ValueError):g.validate(a,b)
     def test_mail(self):
-        a=self.config();a['vars']={'EMAIL_PROVIDER':'cloudflare','CONTACT_FROM':'notifications@send.bakerlooms.com'};a['send_email']=[dict(g.MAIL)];b=copy.deepcopy(a);self.assertTrue(g.validate(a,b));b['send_email'][0].pop('destination_address')
+        a=self.config();a['vars']={'EMAIL_PROVIDER':'cloudflare','CONTACT_FROM':'notifications@send.bakerlooms.com'};a['send_email']=[dict(g.MAIL)];b=self.built(a);self.assertTrue(g.validate(a,b));b['send_email'][0].pop('destination_address')
+        with self.assertRaises(ValueError):g.validate(a,b)
+    def test_assets(self):
+        a=self.config();b=self.built(a);b['assets']['directory']='../'
         with self.assertRaises(ValueError):g.validate(a,b)
     def test_unexpected_binding(self):
-        a=self.config();b=copy.deepcopy(a);b['send_email']=[{'name':'unrestricted'}]
+        a=self.config();b=self.built(a);b['send_email']=[{'name':'unrestricted'}]
         with self.assertRaises(ValueError):g.validate(a,b)
 if __name__=='__main__':unittest.main()
 '''
 GUIDE_SOURCE='''# Production infrastructure — active Cloudflare zone
 
 ## Configuration and safe sequencing
+- Legacy root assets object {"directory":"./dist"} may be removed only if it exactly matches the reviewed historical configuration. The Astro adapter generates the final Worker entry and client asset directory; the release guard verifies both. Unexpected root routes, assets settings or environment overrides stop the affected module; no broad override.
 - Recovery of revision 8f6c303: Google NS/MX/SPF/DKIM checks passed; Cloudflare NS condition failed without recording the answer; four dependent modules skipped. The cause of the differing answer is not established. Both recursive resolvers are still mandatory; the verifier now logs all eight observations, compares NS sets and normalized DKIM TXT values, retries boundedly and fails closed on disagreement. No DNS changes or cache-purge requests.
 - Namecheap remains registrar. Zoho MX/SPF/DKIM and verification records stay unchanged. Attach apex bakerlooms.com to existing tea-website Worker in dashboard before running this updater. Cloudflare creates the custom-domain record. www uses proxied placeholder A 192.0.2.0 and Cloudflare redirect rule (http*://www.bakerlooms.com/* -> https://bakerlooms.com/${2}, preserve query). Never replace mail records or enable inbound Email Routing.
 - Add bakerlooms.com to the existing Turnstile widget hostname list without changing keys or removing the temporary hostname until acceptance. Existing verifier checks actual hostname/action. Verify real forms manually on apex. Do not infer acceptance from negative CAPTCHA tests.
@@ -105,13 +112,59 @@ def replace_one(s,old,new):
     raise RuntimeError('Unexpected source anchor; inspect locally')
 
 def route_config(d,lockdown=False):
+    if not isinstance(d,dict):raise ValueError('Root Wrangler configuration must be an object')
     d=json.loads(json.dumps(d))
-    if d.get('name')!='tea-website' or d.get('main') or d.get('assets') or d.get('routes') not in (None,[],[ROUTE]):raise ValueError('Unexpected Worker configuration or existing routes; manual review')
+    # Report shape only, not bindings, IDs, arbitrary routes or variable values.
+    print('Root configuration shape: '+json.dumps({
+        'expected_worker':d.get('name')=='tea-website',
+        'main_present':bool(d.get('main')),
+        'assets_present':d.get('assets') is not None,
+        'known_legacy_assets':d.get('assets')=={'directory':'./dist'},
+        'route_count':len(d['routes']) if isinstance(d.get('routes'),list) else None,
+        'exact_apex_route':d.get('routes')==[ROUTE],
+        'environment_overrides_present':bool(d.get('env')),
+        'single_route_present':bool(d.get('route'))
+    },sort_keys=True))
+    if d.get('name')!='tea-website':raise ValueError('Unexpected Worker name')
+    if d.get('main'):raise ValueError('Unexpected root main entry; adapter ownership not established')
+    if d.get('env') or d.get('route'):raise ValueError('Unexpected named environment or singular route; manual review')
+    if d.get('assets')=={'directory':'./dist'}:
+        # Exact legacy configuration documented in the pre-hardening project snapshot.
+        # Astro/Vite owns generated assets. Never remove an explicit asset binding,
+        # routing rule, or any other settings from an unfamiliar assets object.
+        del d['assets']
+        print('PASS: Removed only reviewed legacy root assets directory; adapter generates assets')
+    elif d.get('assets') is not None:
+        raise ValueError('Unexpected root assets configuration; manual review')
+    if d.get('routes') not in (None,[],[ROUTE]):
+        raise ValueError('Unexpected existing routes; manual review')
+    if any(k in d and type(d[k]) is not bool for k in ('workers_dev','preview_urls')):
+        raise ValueError('Unexpected alternate URL setting type')
+    db=d.get('d1_databases')
+    if not isinstance(db,list) or len([x for x in db if isinstance(x,dict) and x.get('binding')=='DB' and x.get('database_name')=='bakerlooms-db' and x.get('database_id')])!=1:
+        raise ValueError('Expected unique Bakerlooms DB binding missing')
     d['routes']=[dict(ROUTE)]
-    # Never reopen a previously locked-down origin on a subsequent run.
     d['workers_dev']=False if lockdown or d.get('workers_dev') is False else True
     d['preview_urls']=False
     return d
+
+def route_self_test():
+    import copy
+    base={'name':'tea-website','compatibility_date':'2026-11-01','compatibility_flags':['nodejs_compat'],
+          'd1_databases':[{'binding':'DB','database_name':'bakerlooms-db','database_id':'fixture-id'}],
+          'vars':{'EMAIL_PROVIDER':'none'},'observability':{'enabled':True}}
+    legacy=dict(base,assets={'directory':'./dist'})
+    expected=dict(base,routes=[ROUTE],workers_dev=True,preview_urls=False)
+    need(route_config(legacy)==expected,'Legacy assets fixture normalizes, all unrelated settings preserved')
+    need(route_config(base)==expected,'Adapter-owned fixture accepted')
+    need(route_config(expected)==expected,'Route update idempotent')
+    locked=route_config(expected,True)
+    need(locked['workers_dev'] is False and route_config(locked)==locked,'Lockdown cannot be reopened')
+    for field,val in [('assets',{'directory':'./dist','binding':'ASSETS'}),('assets',{'directory':'./other'}),('main','other.js'),('routes',[{'pattern':'other.example','custom_domain':True}]),('route','other.example/*'),('env',{'prod':{}}),('name','other'),('d1_databases',[]),('workers_dev','false')]:
+        candidate=copy.deepcopy(base);candidate[field]=val
+        try:route_config(candidate)
+        except ValueError:print('PASS: Route fixture rejects unexpected '+field)
+        else:raise AssertionError('Route fixture unexpectedly accepted '+field)
 
 def mail_config(d):
     d=json.loads(json.dumps(d));vs=d.setdefault('vars',{})
@@ -272,7 +325,7 @@ def source_changes(v,args):
 def main(args):
     installed=text(SELF); running=Path(__file__).read_text(encoding='utf-8-sig')
     need(installed==running or hashlib.sha256(installed.encode()).hexdigest()==ORIGINAL_SHA,'Exact installed production updater or reviewed original')
-    dns_self_test()
+    dns_self_test();route_self_test()
     v=load('security','tools/bakerlooms-application-security-update.py');c=load('completion','tools/bakerlooms-completion-readiness-update.py');c.REPORT=REPORT
     h=load('handoff','tools/bakerlooms-handoff-update.py');h.REPORT=REPORT;h.log=lambda s:print(s,flush=True)
     e=load('exporter','tools/bakerlooms-handoff.py');b=load('batch','tools/bakerlooms-consolidated-operations-update.py');b.REPORT=REPORT
@@ -325,14 +378,14 @@ def main(args):
             code,body,_=curl(OLD+'/api/health');need(code>=400,'Temporary Worker health no longer public')
     module('Live apex metadata, DB and negative CAPTCHA',live,('Guarded deployment',))
     need(all((ROOT/p).read_bytes()==x for p,x in original.items()),'Business, tracking, regulated security and media switches unchanged')
-    note='\n\n## '+datetime.now(timezone.utc).isoformat(timespec='seconds')+' — Production infrastructure cutover\n\nRecovery from 8f6c303: first Cloudflare recursive NS condition failed; original response not captured. HTTPS and redirects passed; backup restored and 61 JS tests passed. Repaired verifier logs both resolver observations including failures and retries, requires matching Cloudflare NS and preserved Zoho records; no weakening or DNS mutations. Owner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.\n\n'+'\n'.join('- '+n+': '+r[0]+' — '+r[1][:180] for n,r in results.items())+'\n'
+    note='\n\n## '+datetime.now(timezone.utc).isoformat(timespec='seconds')+' — Production infrastructure cutover\n\nRecovery from 4db5385: recursive DNS agreement, HTTPS, redirects and backup passed. Root config compatibility guard rejected existing configuration before edits; historic snapshots show legacy assets directory ./dist. Accept only that exact legacy assets shape and remove it so Astro/Vite owns generated assets; reject unknown settings, validate generated client asset path and entry before deploying, preserve D1 and unrelated config. Actual source shape and outcome recorded below. Prior recovery from 8f6c303: first Cloudflare recursive NS condition failed; original response not captured. HTTPS and redirects passed; backup restored and 61 JS tests passed. Repaired verifier logs both resolver observations including failures and retries, requires matching Cloudflare NS and preserved Zoho records; no weakening or DNS mutations. Owner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.\n\n'+'\n'.join('- '+n+': '+r[0]+' — '+r[1][:180] for n,r in results.items())+'\n'
     files={p:v.text(p).rstrip()+note for p in v.JOURNALS};files[SELF]=Path(__file__).read_text(encoding='utf-8-sig');files[GUIDE]=GUIDE_SOURCE
     c.transact('production infrastructure outcomes and permanent knowledge',files,lambda:None,e)
     v.git('push',show=True);h.sync();need(v.clean(),'Final source clean');v.run([sys.executable,'-X','utf8','tools/bakerlooms-handoff.py']);h.verify_export();return results,v.git('rev-parse','--short','HEAD')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--owner-email-ready',action='store_true');p.add_argument('--lockdown',action='store_true');p.add_argument('--domain-accepted',action='store_true');p.add_argument('--self-test',action='store_true');a=p.parse_args()
-    if a.self_test:dns_self_test();sys.exit(0)
+    if a.self_test:dns_self_test();route_self_test();sys.exit(0)
     REPORT.write_text('Bakerlooms production infrastructure '+datetime.now(timezone.utc).isoformat()+'\n',encoding='utf-8')
     try:
         with REPORT.open('a',encoding='utf-8') as f,contextlib.redirect_stdout(f),contextlib.redirect_stderr(f):results,rev=main(a)

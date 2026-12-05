@@ -279,3 +279,17 @@ Recovery from 8f6c303: first Cloudflare recursive NS condition failed; original 
 - Full application regressions: PASS — verified
 - Guarded deployment: SKIP — Canonical URLs and persistent Worker route
 - Live apex metadata, DB and negative CAPTCHA: SKIP — Guarded deployment
+
+## 2026-12-05T19:43:21+00:00 — Production infrastructure cutover
+
+Recovery from 4db5385: recursive DNS agreement, HTTPS, redirects and backup passed. Root config compatibility guard rejected existing configuration before edits; historic snapshots show legacy assets directory ./dist. Accept only that exact legacy assets shape and remove it so Astro/Vite owns generated assets; reject unknown settings, validate generated client asset path and entry before deploying, preserve D1 and unrelated config. Actual source shape and outcome recorded below. Prior recovery from 8f6c303: first Cloudflare recursive NS condition failed; original response not captured. HTTPS and redirects passed; backup restored and 61 JS tests passed. Repaired verifier logs both resolver observations including failures and retries, requires matching Cloudflare NS and preserved Zoho records; no weakening or DNS mutations. Owner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.
+
+- Recursive DNS agreement and Zoho observations: PASS — verified
+- Existing custom-domain HTTPS: PASS — verified
+- WWW and HTTP redirects: PASS — verified
+- Private backup and isolated restore: PASS — SUCCESS — private backup bakerlooms-db-20261206-011101-593669.sql restored in isolated SQLite; SHA-256 e159e5ecaf02765f26b0d3f56e4f1d5c55a8aa719a467952e662f40ffd43db69
+- Canonical URLs and persistent Worker route: PASS — installed and verified
+- Restricted owner email binding: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Guarded deployment: PASS — verified
+- Live apex metadata, DB and negative CAPTCHA: PASS — verified
