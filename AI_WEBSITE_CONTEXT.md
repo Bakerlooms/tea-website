@@ -1,6 +1,6 @@
 # Bakerlooms Website: AI Project Context
 
-Last updated: 4 December 2026
+Last updated: 5 December 2026
 
 ## Purpose of this file
 
@@ -210,6 +210,20 @@ Cart and server-priced checkout: cart state, server-side price lookup, honour th
 
 
 
+
+
+### 2026-12-05 - Zoho email, environment resolver fix, database index repair
+
+- `src/lib/server/env.ts` now uses a top-level `import { env } from 'cloudflare:workers'`. The previous dynamic import failed silently, which could leave `DB` unbound and make every contact submission answer "our message system is being set up".
+- `src/lib/server/email.ts` rewritten for Zoho. Providers: `zoho-smtp` (default, through worker-mailer over TCP sockets) and `zeptomail` (HTTP API) for later. Cloudflare Email Routing and Resend were removed.
+- Sender is now quality@bakerlooms.com, because Zoho refuses to relay mail whose From address is not the authenticated mailbox or an alias. The customer's address goes in Reply-To.
+- SMTP settings are variables: `SMTP_HOST` (smtp.zoho.in for free organisations, smtppro.zoho.in for paid domain mailboxes), `SMTP_PORT` 465, `SMTP_USER`, `SMTP_PASSWORD` (application-specific password, stored as a Cloudflare secret).
+- `database/schema/001_orders.sql`: removed the obsolete `contact_requests` table. Its indexes were named `idx_contact_email` and `idx_contact_created`, the same names 002 wanted, so those two indexes were never created on `contact_messages`.
+- Added `database/schema/003_fix_contact_indexes.sql` to drop the stale table and rebuild the indexes on the live database.
+- `GET /api/health` now returns full diagnostics when called with the `DIAG_KEY` secret (header `x-diag-key` or `?key=`), including binding status, email provider, stored message count and how many are not yet emailed. Without the key it returns only `{ok:true}`.
+- Added `public/.assetsignore` and `observability.enabled` in the Wrangler config.
+- `output: 'server'` and a root `main` field were deliberately NOT added. Per-route `prerender = false` is the documented approach, and pointing `main` at a file that only exists after the build is what crashed the earlier attempt.
+- New tools: `tools/Set-Bakerlooms-Email-Secrets.ps1` (stores the Zoho password) and `tools/Test-Bakerlooms-Contact.ps1` (read-only live check).
 
 ### 2026-12-04 - Contact form API (Cloudflare adapter + Vite plugin, D1 storage)
 
@@ -532,6 +546,26 @@ Cart and server-priced checkout: cart state, server-side price lookup, honour th
 - src/pages/contact.astro
 - src/pages/contact/
 - src/pages/policies/[slug].astro
+- wrangler.jsonc
+- Validation: npm run build passed before publication.
+- Source backup: committed and pushed to the private GitHub repository.
+- Deployment target: Cloudflare Worker tea-website.
+### 5 December 2026: Published website update
+
+- Summary: Zoho email, static env resolver, contact index repair, protected health endpoint
+- Files included in this update:
+- .dev.vars.example
+- AI_WEBSITE_CONTEXT.md
+- database/schema/003_fix_contact_indexes.sql
+- package.json
+- package-lock.json
+- public/.assetsignore
+- src/lib/server/email.ts
+- src/lib/server/env.ts
+- src/pages/api/contact.ts
+- src/pages/api/health.ts
+- tools/Set-Bakerlooms-Email-Secrets.ps1
+- tools/Test-Bakerlooms-Contact.ps1
 - wrangler.jsonc
 - Validation: npm run build passed before publication.
 - Source backup: committed and pushed to the private GitHub repository.

@@ -1,4 +1,6 @@
-export type EmailProvider = 'none' | 'cloudflare' | 'resend';
+import { WorkerMailer } from 'worker-mailer';
+
+export type EmailProvider = 'none' | 'zoho-smtp' | 'zeptomail';
 
 export type ContactEmail = {
   id: number | null; name: string; email: string; phone: string;
@@ -7,22 +9,45 @@ export type ContactEmail = {
 
 export type SendResult = { provider: EmailProvider; sent: boolean; error: string };
 
-export function detectProvider(env: any): EmailProvider {
-  const forced = env && env.EMAIL_PROVIDER ? String(env.EMAIL_PROVIDER).toLowerCase() : '';
-  if (forced === 'none') return 'none';
-  if (forced === 'cloudflare' && env && env.SEND_EMAIL) return 'cloudflare';
-  if (forced === 'resend' && env && env.RESEND_API_KEY) return 'resend';
-  if (env && env.SEND_EMAIL) return 'cloudflare';
-  if (env && env.RESEND_API_KEY) return 'resend';
-  return 'none';
+function str(v: any, fallback = ''): string {
+  return typeof v === 'string' && v.length ? v : fallback;
 }
 
 export function contactTo(env: any): string {
-  return (env && env.CONTACT_TO) ? String(env.CONTACT_TO) : 'quality@bakerlooms.com';
+  return str(env && env.CONTACT_TO, 'quality@bakerlooms.com');
 }
 
+// Zoho refuses to relay mail whose From address is not the authenticated
+// mailbox or one of its aliases, so this defaults to the real inbox.
 export function contactFrom(env: any): string {
-  return (env && env.CONTACT_FROM) ? String(env.CONTACT_FROM) : 'website@bakerlooms.com';
+  return str(env && env.CONTACT_FROM, 'quality@bakerlooms.com');
+}
+
+export function smtpHost(env: any): string {
+  return str(env && env.SMTP_HOST, 'smtp.zoho.in');
+}
+
+export function smtpPort(env: any): number {
+  const n = Number(env && env.SMTP_PORT ? env.SMTP_PORT : 465);
+  return Number.isFinite(n) && n > 0 ? n : 465;
+}
+
+export function detectProvider(env: any): EmailProvider {
+  const forced = str(env && env.EMAIL_PROVIDER).toLowerCase();
+  if (forced === 'none') return 'none';
+  if (forced === 'zeptomail' && env && env.ZEPTOMAIL_TOKEN) return 'zeptomail';
+  if ((forced === 'zoho-smtp' || forced === 'smtp') && env && env.SMTP_PASSWORD) return 'zoho-smtp';
+  if (env && env.SMTP_PASSWORD) return 'zoho-smtp';
+  if (env && env.ZEPTOMAIL_TOKEN) return 'zeptomail';
+  return 'none';
+}
+
+function headerSafe(v: string): string {
+  return String(v || '').replace(/[\r\n]+/g, ' ').trim();
+}
+
+function subjectLine(msg: ContactEmail): string {
+  return headerSafe('Website enquiry: ' + (msg.subject || msg.name));
 }
 
 function plainBody(msg: ContactEmail): string {
@@ -44,64 +69,86 @@ function plainBody(msg: ContactEmail): string {
   ].join('\n');
 }
 
-function headerSafe(v: string): string { return v.replace(/[\r\n]+/g, ' ').trim(); }
-
-function rawMime(from: string, to: string, msg: ContactEmail): string {
-  const subject = 'Website enquiry: ' + (msg.subject || msg.name);
-  const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  return [
-    'From: Bakerlooms Website <' + from + '>',
-    'To: <' + to + '>',
-    'Reply-To: ' + headerSafe(msg.name) + ' <' + headerSafe(msg.email) + '>',
-    'Subject: ' + headerSafe(subject),
-    'Message-ID: <' + id + '@bakerlooms.com>',
-    'Date: ' + new Date().toUTCString(),
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=utf-8',
-    'Content-Transfer-Encoding: 8bit',
-    '',
-    plainBody(msg),
-  ].join('\r\n');
-}
-
-async function sendViaCloudflare(env: any, msg: ContactEmail): Promise<SendResult> {
+async function sendViaZohoSmtp(env: any, msg: ContactEmail): Promise<SendResult> {
   try {
-    const mod: any = await import('cloudflare:email');
-    const from = contactFrom(env); const to = contactTo(env);
-    const email = new mod.EmailMessage(from, to, rawMime(from, to, msg));
-    await env.SEND_EMAIL.send(email);
-    return { provider: 'cloudflare', sent: true, error: '' };
+    const port = smtpPort(env);
+    const implicitTls = port === 465;
+    const from = contactFrom(env);
+
+    await WorkerMailer.send(
+      {
+        host: smtpHost(env),
+        port,
+        secure: implicitTls,
+        startTls: !implicitTls,
+        credentials: {
+          username: str(env && env.SMTP_USER, from),
+          password: String((env && env.SMTP_PASSWORD) || ''),
+        },
+        authType: ['plain', 'login'],
+        socketTimeoutMs: 15000,
+        responseTimeoutMs: 15000,
+        name: 'bakerlooms.com',
+      },
+      {
+        from: { name: 'Bakerlooms Website', email: from },
+        to: [{ email: contactTo(env) }],
+        reply: { name: headerSafe(msg.name), email: headerSafe(msg.email) },
+        subject: subjectLine(msg),
+        text: plainBody(msg),
+      }
+    );
+
+    return { provider: 'zoho-smtp', sent: true, error: '' };
   } catch (e: any) {
-    return { provider: 'cloudflare', sent: false, error: String(e && e.message ? e.message : e) };
+    return {
+      provider: 'zoho-smtp',
+      sent: false,
+      error: String(e && e.message ? e.message : e).slice(0, 300),
+    };
   }
 }
 
-async function sendViaResend(env: any, msg: ContactEmail): Promise<SendResult> {
+async function sendViaZeptomail(env: any, msg: ContactEmail): Promise<SendResult> {
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const url = str(env && env.ZEPTOMAIL_URL, 'https://cpaas.zoho.com/v1.1/email');
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+      headers: {
+        authorization: 'Zoho-enczapikey ' + String(env.ZEPTOMAIL_TOKEN),
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
       body: JSON.stringify({
-        from: 'Bakerlooms Website <' + contactFrom(env) + '>',
-        to: [contactTo(env)],
-        reply_to: msg.email,
-        subject: 'Website enquiry: ' + (msg.subject || msg.name),
-        text: plainBody(msg),
+        from: { address: contactFrom(env), name: 'Bakerlooms Website' },
+        to: [{ email_address: { address: contactTo(env) } }],
+        reply_to: [{ address: msg.email, name: msg.name }],
+        subject: subjectLine(msg),
+        textbody: plainBody(msg),
       }),
     });
+
     if (!response.ok) {
       const detail = await response.text();
-      return { provider: 'resend', sent: false, error: ('http ' + response.status + ' ' + detail).slice(0, 300) };
+      return {
+        provider: 'zeptomail',
+        sent: false,
+        error: ('http ' + response.status + ' ' + detail).slice(0, 300),
+      };
     }
-    return { provider: 'resend', sent: true, error: '' };
+    return { provider: 'zeptomail', sent: true, error: '' };
   } catch (e: any) {
-    return { provider: 'resend', sent: false, error: String(e && e.message ? e.message : e) };
+    return {
+      provider: 'zeptomail',
+      sent: false,
+      error: String(e && e.message ? e.message : e).slice(0, 300),
+    };
   }
 }
 
 export async function sendContactEmail(env: any, msg: ContactEmail): Promise<SendResult> {
-  const p = detectProvider(env);
-  if (p === 'cloudflare') return sendViaCloudflare(env, msg);
-  if (p === 'resend') return sendViaResend(env, msg);
+  const provider = detectProvider(env);
+  if (provider === 'zoho-smtp') return sendViaZohoSmtp(env, msg);
+  if (provider === 'zeptomail') return sendViaZeptomail(env, msg);
   return { provider: 'none', sent: false, error: 'no-email-provider-configured' };
 }

@@ -1,18 +1,47 @@
 import type { APIContext } from 'astro';
-import { detectProvider } from '../../lib/server/email';
+import { detectProvider, contactTo, contactFrom, smtpHost, smtpPort } from '../../lib/server/email';
 import { resolveEnv } from '../../lib/server/env';
 
 export const prerender = false;
 
 export async function GET(context: APIContext): Promise<Response> {
-  const env = await resolveEnv(context);
+  const env = resolveEnv(context);
+
+  const supplied =
+    context.request.headers.get('x-diag-key') || context.url.searchParams.get('key') || '';
+  const expected = env && env.DIAG_KEY ? String(env.DIAG_KEY) : '';
+  const authorised = Boolean(expected) && supplied === expected;
+
   const body: Record<string, unknown> = { ok: true, runtime: 'worker' };
-  if (import.meta.env.DEV) {
+
+  if (authorised || import.meta.env.DEV) {
     body.database = env.DB ? 'bound' : 'missing';
     body.emailProvider = detectProvider(env);
+    body.smtpHost = smtpHost(env);
+    body.smtpPort = smtpPort(env);
+    body.smtpUser = env.SMTP_USER ? 'set' : 'defaults-to-from-address';
+    body.smtpPassword = env.SMTP_PASSWORD ? 'set' : 'missing';
+    body.zeptomailToken = env.ZEPTOMAIL_TOKEN ? 'set' : 'missing';
+    body.contactTo = contactTo(env);
+    body.contactFrom = contactFrom(env);
     body.turnstile = env.TURNSTILE_SECRET_KEY ? 'configured' : 'not-configured';
-    body.contactTo = env.CONTACT_TO || 'quality@bakerlooms.com';
+    body.ipSalt = env.IP_SALT ? 'set' : 'using-default';
+
+    if (env.DB) {
+      try {
+        const row: any = await env.DB.prepare(
+          `SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN emailed = 0 THEN 1 ELSE 0 END) AS unsent
+             FROM contact_messages`
+        ).first();
+        body.messagesStored = Number(row && row.total ? row.total : 0);
+        body.messagesNotEmailed = Number(row && row.unsent ? row.unsent : 0);
+      } catch (e: any) {
+        body.databaseError = String(e && e.message ? e.message : e).slice(0, 200);
+      }
+    }
   }
+
   return new Response(JSON.stringify(body), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });

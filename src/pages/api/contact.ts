@@ -62,7 +62,7 @@ export async function POST(context: APIContext): Promise<Response> {
     return json({ ok: false, code: 'bad-request', message: 'We could not read that submission.' }, 400);
   }
 
-  const env = await resolveEnv(context);
+  const env = resolveEnv(context);
   const outcome = await handleContact(request, env, raw);
 
   if (wantsJson(request)) {
