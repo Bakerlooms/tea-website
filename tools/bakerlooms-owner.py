@@ -97,8 +97,18 @@ def security_page():
     body+='<h3>Security event monitoring — setup pending</h3><p>Prepared fields: rejected API route, HTTP status, approximate city, region, country, ASN, network operator and Cloudflare Ray ID. Full IP retention is a separate restricted option. No new security event collection is active.</p><p><a href="https://dash.cloudflare.com/">Cloudflare dashboard</a> · See docs/SECURITY_INTELLIGENCE.md for activation prerequisites.</p>'
     return body
 
+def operations_page():
+    # CMS source can differ from the deployed site until published; never infer units in stock from a boolean.
+    rows=[]
+    for p in sorted((ROOT/'src/content/products').glob('*.json')):
+        d=json.loads(p.read_text(encoding='utf-8-sig'))
+        if p.stem=='bakerlooms-ctc-5kg-bulk' or d.get('sku')=='BL-CTC-5KG':continue
+        rows.append({'sku':d.get('sku'),'product':d.get('name'),'visibility':'Hidden' if d.get('hidden') is True else 'Listed','stock_flag':'In stock' if d.get('inStock') is True else 'Unavailable','online_ordering':'On' if d.get('onlineOrderingEnabled') is True else 'Off','configured_price':d.get('price') if d.get('price') is not None else 'Not set','max_per_order':d.get('maxQty')})
+    counts=query("SELECT status, COUNT(*) AS orders FROM orders WHERE payment_provider='cashfree' AND payment_signature_ok=1 AND paid_at IS NOT NULL GROUP BY status ORDER BY status")
+    return '<p class="notice">Inventory flags below are from local Keystatic content, not a live unit-count inventory. Publish reviewed CMS changes separately. Cashfree is deferred and these order counts are not a payment reconciliation or a fulfilment authorization.</p><h3>Retail catalogue readiness</h3>'+table(rows)+'<p><a href="http://127.0.0.1:4321/keystatic">Open Keystatic to edit catalogue availability</a></p><h3>Cashfree-signed order records by status</h3>'+table(counts)+'<p>Historical test orders are excluded from this view. No dispatch, stock deduction, order mutation or refund controls are enabled. Bulk enquiries do not reserve inventory.</p>'
+
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence'}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
@@ -157,6 +167,7 @@ class Handler(BaseHTTPRequestHandler):
         path=self.path[len(PREFIX):]
         def work():
             if path=='':self.send(shell('Overview',overview()))
+            elif path=='operations':self.send(shell('Operations readiness',operations_page()))
             elif path=='security':self.send(shell('Security intelligence',security_page()))
             elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
             elif path in VIEWS:self.send(shell(VIEWS[path],listing(path,{})))

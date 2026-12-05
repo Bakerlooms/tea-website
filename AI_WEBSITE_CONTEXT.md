@@ -939,3 +939,15 @@ This section supersedes conflicting older descriptions, but older entries remain
 
 - Security intelligence commit 9ea9edd pushed cleanly; 11 JavaScript, 5 owner console, 5 reporting tests and isolated schema/IST/HTML checks passed; npm production audit returned zero findings. Only handoff export failed because the new inactive SQL schema was outside database/schema/. Existing LATEST pointer was left at the previous complete export. No application rollback or redeploy required.
 - Exporter now accepts only the exact reviewed proposed schema path with SHA-256-pinned LF-normalized content. Both committed tree and archived bytes are checked; modified schema or arbitrary SQL remain rejected. Staged tree is preflighted before commit. Synthetic Git tests verify successful export, checksum, rejection of changed schema, unrelated SQL and secret path, and preservation of latest pointer on rejection. Production security and analytics collection remain OFF. No DB writes, secrets or deployment changes. Detailed success-only/failure-only reporting retained.
+
+## 2026-12-05T18:22:29 - Article publishing and commercial readiness
+
+- Owner confirmed handoff recovery SUCCESS. Added category, tags, optional local cover/alt, grouped article index, related published entries, safe BlogPosting JSON-LD and article sharing metadata; current canonical host retained until DNS migration. Temporary synthetic published/draft fixtures tested locally and removed before publication. Existing Markdoc body, links, draft rules and SEO overrides retained. No fabricated content published.
+- Private Operations readiness shows local catalogue flags and Cashfree-signed order counts only. No actual stock counts, reservations, stock deduction, dispatch/refunds or payment integration. Cashfree last, as required. No DB writes.
+- Analytics and expanded security logging remain OFF pending owner/provider privacy review, retention and genuine browser/edge verification. No additional visitor collection. IST unchanged. Local regression checks passed; npm production audit {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}. Actual publication outcome follows. Failure-only report workflow retained.
+
+### 2026-12-05 18:22 - Publication candidate
+
+- Advanced article publishing and private operations readiness
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

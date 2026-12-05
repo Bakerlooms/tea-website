@@ -2,9 +2,15 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-const articles=(await getCollection('articles',a=>a.data.published===true)).sort((a,b)=>(b.data.date?.getTime()||0)-(a.data.date?.getTime()||0));
+import {category, topics, coverPath} from '../../lib/article-publishing.mjs';
+const articles=(await getCollection('articles',a=>a.data.published===true)).sort((a,b)=>(b.data.date?.getTime()||0)-(a.data.date?.getTime()||0)||a.id.localeCompare(b.id));
+const groups=new Map<string,typeof articles>();
+for(const article of articles){const label=category(article.data.category)||'General';const key=label.toLowerCase();if(!groups.has(key))groups.set(key,[]);groups.get(key)!.push(article);}
 ---
 <BaseLayout title="Articles" description="Explore the Bakerlooms tea journal.">
-<section class="mx-auto max-w-4xl px-5 py-14"><h1 class="text-4xl font-semibold">Articles</h1>
-{articles.length===0 ? <p class="mt-6">Articles are being prepared.</p> : <div class="mt-8 grid gap-6 sm:grid-cols-2">{articles.map(a=><article class="rounded-2xl border p-6"><h2 class="text-2xl font-semibold"><a href={`/articles/${a.id}/`}>{a.data.title}</a></h2><p class="mt-2">{a.data.subtitle || a.data.summary}</p><a class="mt-4 inline-block underline" href={`/articles/${a.id}/`}>Read article</a></article>)}</div>}
+<section class="mx-auto max-w-5xl px-5 py-14"><h1 class="text-4xl font-semibold">Articles</h1>
+{articles.length===0 ? <p class="mt-6">Articles are being prepared.</p> : <>
+{groups.size>1&&<nav aria-label="Article topics" class="mt-6 flex flex-wrap gap-3">{[...groups.values()].map((entries,i)=><a class="underline" href={`#topic-${i+1}`}>{category(entries[0].data.category)||'General'}</a>)}</nav>}
+{[...groups.values()].map((entries,i)=><section class="mt-10" id={`topic-${i+1}`}><h2 class="text-2xl font-semibold">{category(entries[0].data.category)||'General'}</h2><div class="mt-4 grid gap-6 sm:grid-cols-2">{entries.map(a=>{const cover=coverPath(a.data.coverImage,a.data.coverAlt);return <article class="overflow-hidden rounded-2xl border p-6">{cover&&<img src={cover} alt={a.data.coverAlt||''} loading="lazy" decoding="async" class="mb-4 aspect-video w-full rounded-xl object-cover"/>}<h3 class="text-2xl font-semibold"><a href={`/articles/${a.id}/`}>{a.data.title}</a></h3><p class="mt-2">{a.data.subtitle || a.data.summary}</p>{a.data.date&&<p class="mt-2 text-sm">{a.data.date.toISOString().slice(0,10)}</p>}{topics(a.data.tags).length>0&&<p class="mt-2 text-sm">{topics(a.data.tags).join(' · ')}</p>}<a class="mt-4 inline-block underline" href={`/articles/${a.id}/`}>Read article</a></article>})}</div></section>)}
+</>}
 </section></BaseLayout>

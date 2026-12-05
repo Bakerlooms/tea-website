@@ -63,3 +63,7 @@ IP addresses, cities and ASNs are not reliable identities or proof of malicious 
 ## 2026-12-05T18:15:55 - Handoff false-positive SQL classification
 
 Symptom: private-file review stopped export after successful commit 9ea9edd. Root cause: path-only SQL filter rejected an intentionally inactive DDL-only schema under database/security/. Repair: narrow exact path exception with reviewed content digest, validated at tree and ZIP boundaries, plus isolated regression test. Never whitelist entire backup directories or move dormant migrations into active migration paths just to pass an exporter. Commit success and export success are separate acceptance gates. Do not rerun a completed update after downstream export failure.
+
+## 2026-12-05T18:22:29 - Editorial release safeguards
+
+Local synthetic published/draft fixtures checked generated routes, sitemap exclusion, internal/external links, related content and metadata; removed in finally block and rebuilt before staging. Source-only operational flags are not unit inventory. Do not publish test content or infer fulfilment authorization from a status aggregate.

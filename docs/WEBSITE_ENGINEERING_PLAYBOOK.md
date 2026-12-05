@@ -89,3 +89,7 @@ Separate bounded security evidence from consented aggregate analytics. Use trust
 ## Preflight archive safety before committing new file classes
 
 When introducing a proposed schema or unusual extension, validate the staged Git tree using the same export policy before commit/push. Permit exact reviewed schema-only paths with content integrity checks; re-review changed contents. Do not bypass private-file gates or move inactive migrations into an active migration directory. Maintain the prior latest pointer until all new archive checks complete. Test success and rejection in an isolated repository with synthetic fixtures, and separately verify GitHub and handoff synchronization. Path checks are not a secret scanner.
+
+## Editorial SEO and commerce boundaries
+
+Extend CMS schema with backward-compatible optional fields; test generated HTML and draft exclusion with synthetic fixtures, remove them and rebuild before deployment. Use safe JSON serialization in script elements; never interpolate raw HTML or invent dates/authors/ratings. Keep canonical URLs consistent with the real domain. Separate local catalogue flags from deployed configuration, unit inventory, verified payment and fulfilment state; test each business transition separately.
