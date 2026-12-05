@@ -903,3 +903,7 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Dependency review and default-disabled analytics foundation
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T17:33:30 - Publication outcome
+
+- Application revision 9efd7472d2086213e5df3fef056161ef7513de65; guarded publisher and production CAPTCHA negative checks passed. No new genuine submissions. Analytics disabled; provider setup pending. Audit remaining: 5.
