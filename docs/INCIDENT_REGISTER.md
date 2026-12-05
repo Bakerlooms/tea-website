@@ -307,3 +307,25 @@ Recovery from 4db5385: recursive DNS agreement, HTTPS, redirects and backup pass
 - Full application regressions: PASS — verified
 - Guarded deployment: PASS — verified
 - Live apex metadata, DB and negative CAPTCHA: PASS — verified
+
+## 2026-12-05T20:33:37+00:00 — Production acceptance and infrastructure security
+
+Owner confirmed all eight production acceptance checks and all nine infrastructure security checks on 2026-12-06 IST after successful revision 8232c89. Human acceptance: real browser HTTPS, contact and bulk forms with CAPTCHA, owner inbox notifications for both, external Zoho send/reply; firewall/rate limit/TLS, DNSSEC active, DMARC configured or existing identified, account MFA/security, forms and mail retested, checkout disabled. Dashboard settings and inbox contents are owner attestations, not independently read by automation. This supersedes prior pending manual acceptance in the production guide. Preserve separate intelligence retention Worker.
+
+Public verification uses two independent recursive validating resolvers and requires authenticated DS/MX answers with identical DS sets; DMARC requires one authenticated policy and identical parsed tags. No DNS changes. If DNSSEC cannot be confirmed, keep the existing alternate-domain setting; continue independent checks. DMARC monitoring is not enforcement. Domain lockdown delegates to the exact reviewed production closeout (SHA-256 4bce02c907e11c63a5bd6a1f9b403d9affc965b0e6477e408ceb6b7d52c23086), with --lockdown --domain-accepted --owner-email-ready. The existing generated-config guard and full security/build tests are retained. No payment, regulated logging, analytics or media flags changed. Header presence is not CSP browser compatibility.
+
+Results:
+- DNSSEC authenticated DS and MX agreement: PASS — validated independent resolver observations
+- DMARC authenticated policy agreement: PASS — validated independent resolver observations
+- Recursive DNS agreement and Zoho observations: PASS — verified
+- Existing custom-domain HTTPS: PASS — verified
+- WWW and HTTP redirects: PASS — verified
+- Private backup and isolated restore: PASS — SUCCESS — private backup bakerlooms-db-20261206-020111-181204.sql restored in isolated SQLite; SHA-256 0506f03d476b4bee36d07c4b38a9d3e5642ab3d24438aff90d4710fbced5828b
+- Canonical URLs and persistent Worker route: PASS — installed and verified
+- Restricted owner email binding: PASS — already installed and verified
+- Full application regressions: PASS — verified
+- Guarded deployment: PASS — verified
+- Live apex metadata, DB and negative CAPTCHA: PASS — verified
+- Live CSP header presence: PASS — header presence only; browser enforcement compatibility remains unverified
+
+Remaining: verify actual browser behaviour after lockdown; full CSP enforcement only after browser/provider testing; regulated log applicability/retention and storage review; portable encrypted backup and scheduled recovery testing; notification retry/reconciliation and customer delivery; video; Cashfree and final launch. Existing private SQL backups are not certified encrypted. Do not use historical deployment updaters that assume workers.dev or different source configuration.
