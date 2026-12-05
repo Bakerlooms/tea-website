@@ -251,3 +251,17 @@ Production npm au
 Scanned 113 text files; high-confidence signatures only, not a full secret audit
 Local dependency inventory and source review hints saved; manual triage required.
 - Live HTTP and CAPTCHA regression: PASS — verified
+
+## 2026-12-05T19:27:37+00:00 — Production infrastructure cutover
+
+Owner confirmed active zone. Manual custom-domain attachment and Turnstile hostname prerequisite; source route, canonical site, robots and live verifier updated only after HTTPS health and Zoho observations pass. No DNS mutations from script. Generated configuration checked during guarded publication; keep alternate host during acceptance unless explicit --lockdown --domain-accepted. Email binding optional only with --owner-email-ready; no arbitrary recipients or historical retries. Actual browser/Zoho receipt, firewall, DNSSEC, DMARC, CSP enforcement, encrypted backup scheduling, regulated logging and Cashfree remain separate verified gates.
+
+- Authoritative delegation and Zoho DNS observations: FAIL — RuntimeError: Cloudflare delegation cloudflare
+- Existing custom-domain HTTPS: PASS — verified
+- WWW and HTTP redirects: PASS — verified
+- Private backup and isolated restore: PASS — SUCCESS — private backup bakerlooms-db-20261206-005719-054302.sql restored in isolated SQLite; SHA-256 db4a763bce7cabd825033df66f631b41cf6ae4fb756bbf2e4e5233848542e5ac
+- Canonical URLs and persistent Worker route: SKIP — Authoritative delegation and Zoho DNS observations
+- Restricted owner email binding: SKIP — Canonical URLs and persistent Worker route
+- Full application regressions: PASS — verified
+- Guarded deployment: SKIP — Canonical URLs and persistent Worker route
+- Live apex metadata, DB and negative CAPTCHA: SKIP — Guarded deployment
