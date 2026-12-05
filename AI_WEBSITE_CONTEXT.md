@@ -951,3 +951,7 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Advanced article publishing and private operations readiness
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### Actual publication outcome
+
+- Application commit 4664afa58e0d46492b864b793d0e1ffdca96b646; guarded build, local/live smoke tests, production CAPTCHA negative checks and synthetic route absence passed. No public article fixture, new security collection, payment or database write. Final audit before deployment {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}.
