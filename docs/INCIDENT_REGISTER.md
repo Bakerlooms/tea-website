@@ -139,3 +139,17 @@ Independent failures remain isolated; no unsupported inference of malicious inte
 - Read-only GA4 reporting authorization: PASS — PASS — read-only GA4 Data API access confirmed
 - DNS readiness observations: PENDING — PENDING — full zone comparison, Zoho mailbox acceptance and owner cutover approval required
 - Consolidated commercial readiness: PASS — readiness reviewed; missing fields remain owner inputs
+
+## 2026-12-05T16:20:35+00:00 - Consolidated intelligence module outcomes
+
+- Visitor collection and security runtime: PASS — already installed, verified
+- Private visitor and GA4 reporting: PASS — already installed, verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled expiry heartbeat already verified
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: FAIL — RuntimeError
+- Activation settings: SKIP — prerequisite or shared state
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.

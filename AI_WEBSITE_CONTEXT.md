@@ -1056,3 +1056,21 @@ Owner will supply final cinematic film later; prepare runtime and retain fallbac
 Pending: Approved final cinematic MP4; rerun same updater with --media; Actual business identity, package declarations, approved pricing and shipping, legal policies and stock count; GA4/Clarity live collection verification and security retention/activation as applicable; DNS cutover, custom domain HTTPS and verified free email delivery; Cashfree sandbox/live gateway authentication, stock reservation/deduction, refunds, fulfilment and launch acceptance.
 
 If the prior visitor-intelligence run was not confirmed, do not infer activation. Read the latest journal and local report before retrying. All logs stay private.
+
+## 2026-12-05T16:20:35+00:00 - Consolidated visitor and security intelligence
+
+Owner confirmed previous recovery b4e1ab1 and GA4 read-only access. Owner approved expanded master tracking scope and consolidated independent updates. See docs/VISITOR_INTELLIGENCE.md for exact feature register, runtime scope, limits, provider responsibilities, activation/disable flags and retention requirements. No private report rows, secrets, or raw IPs in documentation.
+
+- Visitor collection and security runtime: PASS — already installed, verified
+- Private visitor and GA4 reporting: PASS — already installed, verified
+- D1 intelligence schema: PASS — local and remote tables installed; no production synthetic records
+- Retention Worker: PASS — scheduled expiry heartbeat already verified
+- GA4 read-only access: PASS — PASS — read-only GA4 Data API access confirmed
+- Public deployment: FAIL — RuntimeError
+- Activation settings: SKIP — prerequisite or shared state
+- Full regressions and audit: PASS — verified
+- Live private reports: PASS — private live views rendered, no rows printed
+
+Pending: Expanded security logging OFF until policy, cron and metadata approval.
+
+No DNS, email, payment, stock or customer-message changes. Actual live provider network consent/masking, confirmed conversions, full legal policies, media hooks, detailed search authorization and launch acceptance remain separate. Report file is private; share only after checking for sensitive content.
