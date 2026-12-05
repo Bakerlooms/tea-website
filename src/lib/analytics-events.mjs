@@ -76,3 +76,14 @@ export function attachEngagement({win=window, doc=document, page, emit, allowed}
   return ()=>{win.clearInterval(timer);doc.removeEventListener('visibilitychange',transition);win.removeEventListener('blur',transition);win.removeEventListener('focus',transition);win.removeEventListener('pagehide',flush);doc.removeEventListener('click',click,true);pending=0;sectionMs.clear();};
 }
 export function safeSource(ref, host, search) { return sourceCategory(ref,host,search); }
+
+// A provider may collect automatic metadata in addition to our custom parameters.
+// Permit empty referrers, origin-only external referrers, and approved internal public pages.
+export function tagSafeReferrer(ref,origin){
+  if(!ref)return true;
+  try{
+    const u=new URL(ref);
+    if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)return false;
+    return u.origin===origin ? Boolean(publicPage(u.pathname)) : u.pathname==='/';
+  }catch{return false;}
+}

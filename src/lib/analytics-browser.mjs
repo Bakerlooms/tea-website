@@ -1,5 +1,5 @@
 import {validMeasurementId,readConsent,writeConsent,CONSENT_KEY} from './analytics-core.mjs';
-import {publicPage,validClarityId,attachEngagement,safeSource} from './analytics-events.mjs';
+import {publicPage,validClarityId,attachEngagement,safeSource,tagSafeReferrer} from './analytics-events.mjs';
 export function mountAnalytics(root){
   if(!root||root.dataset.mounted)return;
   root.dataset.mounted='yes';
@@ -9,9 +9,9 @@ export function mountAnalytics(root){
   const page=publicPage(location.pathname,location.search,location.hash);
   let choice='unset', started=false, clarityStarted=false, stop=()=>{};
   try{choice=readConsent(localStorage);}catch{}
-  function allowed(){return choice==='allow';}
+  function allowed(){try{return choice==='allow'&&readConsent(localStorage)==='allow';}catch{return false;}}
   function start(){
-    if(started||!allowed()||!page||(!ga&&!clarity))return;
+    if(started||!allowed()||!page||(!ga&&!clarity)||!tagSafeReferrer(document.referrer,location.origin))return;
     started=true;
     const w=window;
     if(ga){
@@ -49,8 +49,18 @@ export function mountAnalytics(root){
   });
   document.getElementById('bl-analytics-deny')?.addEventListener('click',()=>{
     let saved=false;try{saved=writeConsent(localStorage,'deny');}catch{}
+    // If writing deny fails, attempt to remove the old allow value.
+    if(!saved){try{localStorage.removeItem(CONSENT_KEY);saved=localStorage.getItem(CONSENT_KEY)===null;}catch{}}
     if(panel)panel.hidden=saved;deny(saved);
     if(!saved){if(panel)panel.hidden=false;window.alert('Your privacy choice could not be saved. Analytics events have been stopped on this page; check browser storage before continuing.');}
   });
-  window.addEventListener('storage',e=>{if(e.key===CONSENT_KEY||e.key===null){let v='unset';try{v=readConsent(localStorage);}catch{}if(v!=='allow'&&allowed())deny(true);}});
+  function syncConsent(){
+    let v='unset';try{v=readConsent(localStorage);}catch{}
+    if(v!=='allow'&&choice==='allow')deny(true);
+  }
+  window.addEventListener('storage',e=>{if(e.key===CONSENT_KEY||e.key===null)syncConsent();});
+  // A restored BFCache page may have missed a storage event while frozen.
+  window.addEventListener('pageshow',syncConsent);
+  window.addEventListener('focus',syncConsent);
+  document.addEventListener('visibilitychange',syncConsent);
 }

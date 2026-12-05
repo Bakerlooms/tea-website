@@ -29,3 +29,5 @@ Official references: https://support.google.com/analytics/answer/9304153 ; https
 ## Additional reporting dimensions
 
 The private GA4 report helper now requests aggregate operatingSystem, screenResolution and country/region/city reports. Collection remains OFF; authorization and provider acceptance pending. Security network identifiers are separate and must not enter GA4 or Clarity.
+
+See docs/ANALYTICS_ACTIVATION.md for consent hardening, exact custom definitions and pre-activation acceptance gates. Collection remains OFF.

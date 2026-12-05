@@ -97,3 +97,7 @@ Extend CMS schema with backward-compatible optional fields; test generated HTML 
 ## DNS delegation and transactional email gates
 
 Before a registrar nameserver change, inventory the complete active zone, check mail provider MX priorities, one SPF record, all DKIM selectors, DMARC, verification and non-mail records; compare target zone and DNS-only proxy state. Recursive queries are sampled evidence, not an authoritative export. Resolve DNSSEC delegation in correct order; test independent inbox send/receive before and after, verify HTTPS/canonical paths and preserve rollback. Use a separate sending subdomain when preserving another provider inbound. Restrict outbound recipient, distinguish accepted/queued from delivered and confirm actual inbox; persist enquiries before notifying, never lose records on notification failure. Recheck live plan limits and provider docs at deployment.
+
+## Analytics loader acceptance and cached pages
+
+Recheck persisted consent on cross-tab changes and page restore, focus and visibility. If storage denies writes, attempt to clear prior permission; stop custom events and request provider denial, warn if persistence unavailable. Account for automatic vendor-collected metadata as well as custom parameters. Restrict unsafe referrers; privacy tradeoffs can reduce measured traffic. Verify real network traffic, provider settings, privacy disclosure and actual reporting separately from synthetic control-flow tests.

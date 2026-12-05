@@ -71,3 +71,7 @@ Local synthetic published/draft fixtures checked generated routes, sitemap exclu
 ## 2026-12-05T18:30:01 - DNS and email preventive controls
 
 No new outage observed in this batch. Recursive DNS observations cannot enumerate the zone, identify unknown DKIM selectors, establish proxy status, or prove cutover readiness. Preserve full current DNS inventory and compare exact target records; do not confuse provider acceptance with inbox delivery. Old DS at registrar can break delegation. Keep Zoho inbound and dedicated Cloudflare sending subdomain separate. No paid mail or arbitrary customer sends on free plan.
+
+## 2026-12-05T18:36:52 - Consent and DNS preventive review
+
+Potential stale permission on BFCache restore and automatic provider metadata from unsafe referrer were identified in source review, not observed production leaks (tracking OFF). Hardened guards and synthetic checks. Saved DNS comparison review: ["bakerlooms.com TXT: REVIEW (Google PRESENT, Cloudflare PRESENT)", "zmail._domainkey.bakerlooms.com TXT: REVIEW (Google PRESENT, Cloudflare PRESENT)"]. Do not infer authoritative truth from two recursive resolver responses; no cutover approved.
