@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import analytics from '../../content/analytics/config.json';
+import security from '../../content/security/intelligence.json';
+const active=analytics.enabled===true;
+---
+<BaseLayout title="Analytics and security notice" description="Optional analytics and website security processing" noindex={true}>
+ <section class="mx-auto max-w-3xl px-5 py-12 space-y-5">
+ <h1 class="text-3xl font-semibold">Analytics and security notice</h1>
+ <p>This notice explains website measurement and security processing. It supplements the main privacy policy and does not describe every aspect of customer or order processing.</p>
+ <h2 class="text-xl font-semibold">Optional analytics</h2>
+ <p>Analytics is {active?'available when you choose Allow analytics':'currently switched off'}. You may reject or withdraw optional analytics using Privacy choices. Shopping and enquiries do not require analytics consent.</p>
+ {active&&analytics.ga4Enabled&&<p>Google Analytics measures audience, traffic source, device and page engagement using its analytics technology. Google may process technical network data. Bakerlooms does not send custom raw IP, contact information, payment data or persistent device fingerprints.</p>}
+ {active&&analytics.clarityEnabled&&<p>Microsoft Clarity measures interactions and produces masked recordings and heatmaps on eligible public pages. Sensitive forms and payment routes are excluded by our integration. Your consent choice controls loading of Clarity.</p>}
+ {active&&analytics.firstPartyEnabled&&<p>Bakerlooms additionally records random tab-session references, public page and engagement events, approximate network geography, ASN/network operator, coarse device and connection properties and performance samples. The public IP address is not stored in these ordinary visitor records. Records expire after 30 days; scheduled cleanup and access controls are applied. Browser or network information may be incomplete or inaccurate.</p>}
+ <h2 class="text-xl font-semibold">Security</h2>
+ <p>Our forms and APIs use anti-abuse controls independently of optional analytics. {security.enabled?'Selected rejected API requests may be recorded for investigation, including pseudonymous network references, approximate city/region/country, network operator and technical request references.':'Expanded security-event recording is currently switched off.'}</p>
+ {security.enabled&&<p>Security records have a configured expiry of {security.retentionDays} days. {security.retainRawIp?'Full IP addresses are restricted to selected rejected requests and redacted from this event store after 30 days or earlier expiry.':'Full IP addresses are not retained in the expanded security-event store.'} Network indicators are not proof of someone’s identity or wrongdoing.</p>}
+ <p>Contact <a class="underline" href="mailto:quality@bakerlooms.com">quality@bakerlooms.com</a> for privacy questions or requests. See our <a class="underline" href="/policies/privacy/">privacy policy</a>.</p>
+ </section>
+</BaseLayout>

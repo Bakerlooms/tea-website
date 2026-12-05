@@ -1,19 +1,23 @@
 ---
 import config from '../content/analytics/config.json';
+import security from '../content/security/intelligence.json';
 import { validMeasurementId } from '../lib/analytics-core.mjs';
 import { validClarityId } from '../lib/analytics-events.mjs';
 const clarity = config.clarityEnabled === true && validClarityId(config.clarityProjectId) ? config.clarityProjectId : '';
-const active = config.enabled === true && (validMeasurementId(config.ga4MeasurementId) || Boolean(clarity));
+const ga = config.ga4Enabled === true && validMeasurementId(config.ga4MeasurementId) ? config.ga4MeasurementId : '';
+const firstParty = config.firstPartyEnabled === true;
+const active = config.enabled === true && (Boolean(ga) || Boolean(clarity) || firstParty);
 ---
-{active && <div id="bl-analytics" data-measurement={config.ga4MeasurementId} data-clarity={clarity}>
+{active && <div id="bl-analytics" data-measurement={ga} data-clarity={clarity} data-first-party={firstParty?'yes':'no'}>
   <button id="bl-analytics-settings" type="button" class="fixed bottom-3 right-3 z-40 rounded border bg-white px-3 py-2 text-xs text-emerald-950 shadow">Privacy choices</button>
   <section id="bl-analytics-choice" hidden aria-labelledby="bl-analytics-title" class="fixed bottom-12 right-3 z-50 max-w-[calc(100%-1.5rem)] w-96 rounded-lg border bg-white p-4 text-sm text-emerald-950 shadow-xl">
     <h2 id="bl-analytics-title" class="font-semibold">Optional website analytics</h2>
-    <p class="my-2">Allow optional analytics (Google Analytics and, when enabled, Microsoft Clarity heatmaps and session recordings) to help us understand which pages visitors use. Rejecting analytics does not affect shopping or enquiries. You can change your choice here at any time.</p>
-    <p><a href="/policies/privacy/" class="underline">Privacy policy</a></p>
+    <p class="my-2">Allow optional analytics to understand public page visits, engagement, coarse device, network and performance information, and (when enabled) masked Clarity recordings. The analytics notice describes which services are active. Rejecting analytics does not affect shopping or enquiries. You can change your choice here at any time.</p>
+    <p><a href="/policies/analytics-notice/" class="underline">Analytics and security notice</a></p>
     <div class="mt-3 flex flex-wrap gap-2"><button type="button" id="bl-analytics-allow" class="rounded bg-emerald-950 px-3 py-2 text-white">Allow analytics</button><button type="button" id="bl-analytics-deny" class="rounded border px-3 py-2">Reject analytics</button></div>
   </section>
 </div>}
+{security.enabled === true && <div class="px-5 py-2 text-center text-xs"><a class="underline" href="/policies/analytics-notice/">Website security and privacy notice</a></div>}
 <script>
 import { mountAnalytics } from '../lib/analytics-browser.mjs';
 mountAnalytics(document.getElementById('bl-analytics'));

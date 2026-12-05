@@ -1,5 +1,5 @@
 // Pure helpers: no network, no browser identifiers, no raw query or referrer storage.
-export const CONSENT_KEY = 'bakerlooms_analytics_consent_v2';
+export const CONSENT_KEY = 'bakerlooms_analytics_consent_v3';
 export function validMeasurementId(value) { return typeof value === 'string' && /^G-[A-Z0-9]{5,20}$/.test(value); }
 export function readConsent(storage) { try { const v=storage.getItem(CONSENT_KEY); return v==='allow'||v==='deny'?v:'unset'; } catch { return 'unset'; } }
 export function writeConsent(storage, value) { if(value!=='allow'&&value!=='deny')return false; try { storage.setItem(CONSENT_KEY,value);return true; }catch{return false;} }
@@ -20,7 +20,7 @@ export function sourceCategory(referrer, ownHost, search='') {
   const match=(d)=>host===d||host.endsWith('.'+d);
   if(host===ownHost||match('bakerlooms.com')||match('tea-website.bakerlooms.workers.dev'))return 'internal';
   if(/^((www|search)\.)?google\.(com|co\.in|co\.uk|de|fr|ca|com\.au)$/.test(host))return 'google';
-  if(match('bing.com'))return 'bing'; if(match('yahoo.com'))return 'yahoo';
+  if(match('bing.com'))return 'bing'; if(match('yahoo.com'))return 'yahoo'; if(match('duckduckgo.com'))return 'duckduckgo';
   if(match('chatgpt.com')||match('chat.openai.com'))return 'chatgpt';
   if(match('perplexity.ai')||match('claude.ai')||match('gemini.google.com')||match('copilot.microsoft.com'))return 'other_ai';
   if(['facebook.com','instagram.com','linkedin.com','youtube.com','x.com','twitter.com','t.co','reddit.com','pinterest.com'].some(match))return 'social_referral';

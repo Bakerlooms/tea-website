@@ -1,4 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
+import security from './content/security/intelligence.json';
+import {logRejectedRequest} from './lib/server/security-intelligence-runtime.mjs';
 const securityHeaders: Record<string,string> = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -9,6 +11,7 @@ const securityHeaders: Record<string,string> = {
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   if (!context.url.pathname.startsWith('/api/')) return response;
+  if(security.enabled===true && !import.meta.env.DEV) { const {resolveEnv}=await import('./lib/server/env'); await logRejectedRequest(context,response,security,resolveEnv(context)); }
   const headers = new Headers(response.headers);
   for (const [key,value] of Object.entries(securityHeaders)) headers.set(key,value);
   headers.set('Cache-Control','no-store');

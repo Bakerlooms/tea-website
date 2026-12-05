@@ -2,5 +2,7 @@
   "enabled": false,
   "ga4MeasurementId": "G-RZCHWXQH0K",
   "clarityEnabled": false,
-  "clarityProjectId": "zob7dxnya6"
+  "clarityProjectId": "zob7dxnya6",
+  "ga4Enabled": false,
+  "firstPartyEnabled": false
 }

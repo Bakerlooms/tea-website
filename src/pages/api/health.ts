@@ -19,6 +19,10 @@ export async function GET(context: APIContext): Promise<Response> {
     body.siteverifyProbe = await probeSiteverifyTransport();
   }
 
+  if (authorised && context.request.headers.get('x-intelligence-probe') === '1') {
+    const cf=(context.request as any).cf;
+    body.intelligenceProbe={cfAvailable:Boolean(cf),edgeIpPresent:Boolean(context.request.headers.get('cf-connecting-ip')),cityPresent:Boolean(cf?.city),networkPresent:Boolean(cf?.asOrganization),asnPresent:Number.isInteger(cf?.asn)};
+  }
   if (authorised || import.meta.env.DEV) {
     body.database = env.DB ? 'bound' : 'missing';
     body.emailProvider = detectProvider(env);
