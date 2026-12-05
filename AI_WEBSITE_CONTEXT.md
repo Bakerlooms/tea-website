@@ -705,3 +705,10 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Retail-only commerce, bulk enquiries, articles and verified project handoff
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05 14:59 - Publication recovery result
+
+- Application/source HEAD at this stage: `e339fa6cc77db3079bbde0b179cfb5180fdde082`.
+- Publisher exit success: True. Live closeout success: True.
+- Guarded publisher build, local and live Worker smoke tests passed; live closeout passed, including exactly one labelled stored bulk enquiry and six private dashboard queries. Test retained for audit. No real payment, email or DNS changes.
+- Evidence: `bakerlooms-publication-recovery.txt`, `bakerlooms-closeout-live.txt` if created. The next documentation-only commit does not represent a new Worker deployment.
