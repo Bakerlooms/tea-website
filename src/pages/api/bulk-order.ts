@@ -1,3 +1,4 @@
+import { flatJson, flatForm, formMediaType, enquiryEnvelope } from '../../lib/server/enquiry-input.mjs';
 import type { APIContext } from 'astro';
 import { resolveEnv } from '../../lib/server/env';
 import { handleContact } from '../../lib/server/contact';
@@ -5,6 +6,7 @@ export const prerender = false;
 const reply=(status:number,message:string,ok=false)=>new Response(JSON.stringify({ok,message}),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export async function POST(context: APIContext){
  const r=context.request;
+ const envelope=enquiryEnvelope(r);if(envelope)return reply(envelope,'Request blocked.');
  const origin=r.headers.get('origin');
  if(origin && origin!==context.url.origin)return reply(403,'Request blocked.');
  if(!r.body)return reply(400,'No form data.');
@@ -12,7 +14,7 @@ export async function POST(context: APIContext){
  try{while(true){const {done,value}=await stream.read();if(done)break;size+=value.byteLength;if(size>20480){await stream.cancel();return reply(413,'Enquiry too long.');}chunks.push(value);}}catch{return reply(400,'Could not read enquiry.');}
  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
  let raw:any;
- try{const type=r.headers.get('content-type')||'';const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(type.includes('application/json'))raw=JSON.parse(text);else if(type.includes('application/x-www-form-urlencoded'))raw=Object.fromEntries(new URLSearchParams(text));else return reply(415,'Unsupported form format.');}catch{return reply(400,'Invalid enquiry.');}
+ try{const type=r.headers.get('content-type')||'';const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(formMediaType(type)==='application/json')raw=flatJson(text,'bulk');else if(formMediaType(type)==='application/x-www-form-urlencoded')raw=flatForm(new URLSearchParams(text),'bulk');else return reply(415,'Unsupported form format.');}catch{return reply(400,'Invalid enquiry.');}
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return reply(400,'Invalid enquiry.');
  const field=(n:string,max:number)=>typeof raw[n]==='string'&&raw[n].length<=max?raw[n].trim():'';
  const name=field('name',80),company=field('company',120),email=field('email',120),phone=field('phone',30),whatsapp=raw.samePhone==='yes'?phone:field('whatsapp',30),qty=field('quantity',20),message=field('message',2000);

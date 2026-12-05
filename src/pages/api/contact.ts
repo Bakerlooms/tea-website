@@ -1,3 +1,4 @@
+import { flatJson, flatForm, formMediaType, enquiryEnvelope } from '../../lib/server/enquiry-input.mjs';
 import type { APIContext } from 'astro';
 import { handleContact, MAX_BODY_BYTES } from '../../lib/server/contact';
 import { resolveEnv } from '../../lib/server/env';
@@ -22,21 +23,25 @@ async function readBounded(request: Request): Promise<Uint8Array | null> {
 }
 export async function POST(context: APIContext): Promise<Response> {
   const {request,url} = context;
+  const envelope=enquiryEnvelope(request);
+  if(envelope)return error(envelope,'invalid-envelope','Request blocked.');
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return error(403,'bad-origin','Request blocked.');
   if (Number(request.headers.get('content-length') || '0') > MAX_BODY_BYTES) return error(413,'too-large','Your message is too long.');
   const type = request.headers.get('content-type') || '';
-  const isJson = type.includes('application/json');
+  const media = formMediaType(type);
+  const isJson = media === 'application/json';
   const wantsJson = isJson || (request.headers.get('accept') || '').includes('application/json') || request.headers.get('x-requested-with') === 'fetch';
   let raw: any;
   try {
     const bytes = await readBounded(request);
     if (bytes === null) return error(413,'too-large','Your message is too long.');
     if (isJson) {
-      raw = JSON.parse(new TextDecoder().decode(bytes) || '{}');
+      raw = flatJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes) || '{}','contact');
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return error(400,'bad-request','We could not read that submission.');
-    } else if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
+    } else if (media === 'application/x-www-form-urlencoded' || media === 'multipart/form-data') {
       const form = await new Response(bytes as BodyInit,{headers:{'content-type':type}}).formData();
+      flatForm(form.entries(),'contact');
       raw = {name:form.get('name'),email:form.get('email'),phone:form.get('phone'),subject:form.get('subject'),message:form.get('message'),website:form.get('website'),ts:form.get('ts'),turnstileToken:form.get('cf-turnstile-response')};
     } else return error(415,'unsupported-type','Unsupported form encoding.');
   } catch { return error(400,'bad-request','We could not read that submission.'); }
