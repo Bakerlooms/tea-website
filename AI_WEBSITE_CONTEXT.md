@@ -804,3 +804,11 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Repair shared CAPTCHA token handling and safe diagnostics
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T15:50:04 - CAPTCHA repair actual outcome
+
+- Application revision b05edb16ff46490afec14c5ec1a169fc7eb42ba2; guarded build, local and live HTTP smoke checks passed.
+- Matching widget secret re-entered by owner; value not recorded. Negative checks passed.
+- FAIL: /contact/ genuine acceptance not verified; stored=0 valid=0; owner reference=TS-06 verification service unavailable.
+- Genuine browser acceptance: INCOMPLETE/FAILED. No verification bypass applied.
+- Evidence: bakerlooms-captcha-repair.txt. No customer information, raw tokens, secrets, DNS or payments changed. Synthetic records retained where actually stored. Dependency review remains pending.
