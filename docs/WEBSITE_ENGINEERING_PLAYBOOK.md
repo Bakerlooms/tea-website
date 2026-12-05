@@ -93,3 +93,7 @@ When introducing a proposed schema or unusual extension, validate the staged Git
 ## Editorial SEO and commerce boundaries
 
 Extend CMS schema with backward-compatible optional fields; test generated HTML and draft exclusion with synthetic fixtures, remove them and rebuild before deployment. Use safe JSON serialization in script elements; never interpolate raw HTML or invent dates/authors/ratings. Keep canonical URLs consistent with the real domain. Separate local catalogue flags from deployed configuration, unit inventory, verified payment and fulfilment state; test each business transition separately.
+
+## DNS delegation and transactional email gates
+
+Before a registrar nameserver change, inventory the complete active zone, check mail provider MX priorities, one SPF record, all DKIM selectors, DMARC, verification and non-mail records; compare target zone and DNS-only proxy state. Recursive queries are sampled evidence, not an authoritative export. Resolve DNSSEC delegation in correct order; test independent inbox send/receive before and after, verify HTTPS/canonical paths and preserve rollback. Use a separate sending subdomain when preserving another provider inbound. Restrict outbound recipient, distinguish accepted/queued from delivered and confirm actual inbox; persist enquiries before notifying, never lose records on notification failure. Recheck live plan limits and provider docs at deployment.

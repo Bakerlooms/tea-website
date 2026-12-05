@@ -67,3 +67,7 @@ Symptom: private-file review stopped export after successful commit 9ea9edd. Roo
 ## 2026-12-05T18:22:29 - Editorial release safeguards
 
 Local synthetic published/draft fixtures checked generated routes, sitemap exclusion, internal/external links, related content and metadata; removed in finally block and rebuilt before staging. Source-only operational flags are not unit inventory. Do not publish test content or infer fulfilment authorization from a status aggregate.
+
+## 2026-12-05T18:30:01 - DNS and email preventive controls
+
+No new outage observed in this batch. Recursive DNS observations cannot enumerate the zone, identify unknown DKIM selectors, establish proxy status, or prove cutover readiness. Preserve full current DNS inventory and compare exact target records; do not confuse provider acceptance with inbox delivery. Old DS at registrar can break delegation. Keep Zoho inbound and dedicated Cloudflare sending subdomain separate. No paid mail or arbitrary customer sends on free plan.
