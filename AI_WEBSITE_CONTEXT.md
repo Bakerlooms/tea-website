@@ -861,3 +861,8 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Latest Worker report confirmed original redirect compatibility defect in runtime: manual-form and manual-json reached provider (HTTP 400 invalid-input-secret with dummy values); redirect:error threw exact compatibility TypeError. Actual endpoints now return TS-02 for forged inputs and TS-01 for missing tokens. 16/16 tests and build/local/live checks passed; browser acceptance still pending. Application ee12f25, Worker d98fb95a-9467-43c9-9def-c8f6d3c1e952, prior journal 3e48be4. Evidence bakerlooms-worker-fetch-recovery.txt.
 - Provider rejection of the configured credential is now independently distinguishable from transport. Do not bypass CAPTCHA; preflight matching widget secret directly through fixed HTTPS Siteverify before uploading. If direct preflight fails, do not overwrite the binding. If direct preflight passes but live endpoint still rejects, investigate Worker scope/binding.
 - Cashfree only at final phase; no DNS, dependency, email, payment or website source changes in this knowledge update. All pending work remains. Generic guidance is not a guarantee of compatibility or error-free builds. Review for private data before sharing.
+
+### 2026-12-05T16:46:47 - Credential closeout result
+
+- Direct credential preflight recognized, Worker upload returned success, but deployed endpoints still returned TS-01, TS-02, TS-01, TS-03. Investigate binding/configuration; no genuine tests attempted.
+- Evidence: bakerlooms-handoff-update.txt. No bypass, payment activation, dependency upgrades or DNS changes.

@@ -21,3 +21,9 @@ As of 2026-12-05, summarized from available project reports and the cumulative j
 - Latest application ee12f25, documentation 3e48be4d21ddf2e95968575530d3168acda4f8fa; Cloudflare d98fb95a-9467-43c9-9def-c8f6d3c1e952. 16/16 automated tests, build, local/live HTTP checks passed; genuine CAPTCHA acceptance still pending. Evidence bakerlooms-worker-fetch-recovery.txt, 2026-12-05 16:32.
 - Cashfree only, integration deferred until final phase. Old Razorpay endpoints hard-disabled. Dependencies, advanced Business Console, inventory, fulfilment, analytics, content/SEO, DNS, Zoho preservation, email, cinematic media, commercial settings and launch remain pending.
 - Actual live outcome can change after this checkpoint. Read full latest journal for subsequent incidents and results. Do not use historical status as current verification.
+
+## 2026-12-05T16:46:47 — credential closeout outcome
+
+Direct credential preflight recognized, Worker upload returned success, but deployed endpoints still returned TS-01, TS-02, TS-01, TS-03. Investigate binding/configuration; no genuine tests attempted.
+
+See cumulative journal and report for actual verification. No CAPTCHA bypass.
