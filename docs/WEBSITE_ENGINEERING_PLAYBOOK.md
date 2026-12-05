@@ -159,3 +159,20 @@ Use minimal bounded event schemas, random scoped identifiers, no persistent devi
 - Live HTTP and CAPTCHA regression: SKIP — Guarded public deployment
 
 See docs/SECURITY_HARDENING.md for controls, decisions, pending browser enforcement, domain/account/payment tasks and incident response. No claim of full penetration-test coverage. No DNS, provider flags or payments changed. Prior updater failures and exact-source checks preserved.
+
+## 2026-12-05T18:16:35+00:00 - Application security release recovery
+
+Revision a6a37a1: dependency candidate rejected by identical lock-path set guard; 61 JS tests and executed Python tests passed; four release modules skipped. Exact original graph delta was not recorded. Official Astro 7.4.14 release lists runtime 0.1.3, vite-plugin-astro 0.1.4 and internal-helpers 0.13.3. Revised guard logs candidate path/version differences and accepts only reviewed package patches and relocations of identical artifacts; exact manifest/root lock, registry integrity, lifecycle, npm ci, audits, build and regression checks remain mandatory. Unknown changes stop deployment.
+
+- Permanent dependency review correction: PASS — installed and verified
+- Astro security patch: PASS — installed and verified
+- Existing security controls and configuration: PASS — verified
+- Complete application regression suite: PASS — verified
+- Release preflight and dependency audit: PASS — Scanned 113 text files; high-confidence signatures only, not a full secret audit
+Local dependency inventory and source review hints saved; manual triage required.
+Production npm audit: {"critical": 0,
+- Production build and output gate: FAIL — python.exe exit 1
+- Guarded public deployment: SKIP — Production build and output gate
+- Live HTTP and CAPTCHA regression: SKIP — Guarded public deployment
+
+No DNS, payment, tracking or stock changes. Report-only CSP browser acceptance and full security review remain outstanding.
