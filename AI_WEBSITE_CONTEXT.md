@@ -890,3 +890,16 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Run from repo: python -X utf8 tools/bakerlooms-owner.py; close old console first. Close with Ctrl+C. Run offline tests: python -X utf8 tools/test-owner-console.py. Do not expose loopback server publicly.
 - No application deployment, migration, dependency update, secret update, payment, DNS or email changes. Latest public application source ee12f25; active secret-only deployment previously verified 9965ba6c-5073-45d6-94af-e6b4f97288e6. Dependency audit (4 high, 1 low) still pending; next review compatible Cloudflare package set in isolation. Remaining: inventory/fulfilment, analytics consent and reporting, article/SEO, DNS/Zoho/free owner email, cinematic media, pricing/shipping/legal, Cashfree last and launch.
 - Evidence: bakerlooms-captcha-final-check.txt, owner confirmation in conversation, bakerlooms-business-console-results.txt. Keep prior history and regenerate latest handoff after commit.
+
+## 2026-12-05T17:32:07 - Dependency and analytics foundation batch
+
+- Owner reports the updated console opened. New workflow: concise terminal result only; detailed private file for failures, no routine upload; continue cumulative GitHub/local records and verified handoff.
+- Dependency audit before {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}; after {"info": 0, "low": 1, "moderate": 0, "high": 4, "critical": 0, "total": 5}. Candidate rejected: major, prerelease or downgrade node_modules/miniflare. Original dependencies retained. No forced major upgrades. Candidate review in isolated lockfile directory, same-major existing paths, registry integrity, no new install-script flags; actual installed tests required. Full advisory and graph details in local report. Any remaining advisories remain pending, not silently marked resolved.
+- Added default-disabled GA4 configuration, consent UI and pure event-source/route helpers, with synthetic tests and provider setup register in docs/ANALYTICS_SETUP.md. No actual tracking active. Clarity, QR campaign tracking, duration/section/event measurement, confirmed conversions, provider APIs and Business Console analytics remain pending.
+- Existing UTC database/IST administration, Turnstile, Cashfree deferred, Namecheap/DNS and email unchanged. Regression build and tests passed before publication attempt; live result recorded separately.
+
+### 2026-12-05 17:32 - Publication candidate
+
+- Dependency review and default-disabled analytics foundation
+- Build, local preview and live checks required by guarded publisher.
+- The publication outcome is recorded in the console, not assumed here.

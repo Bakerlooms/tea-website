@@ -1,0 +1,46 @@
+---
+import config from '../content/analytics/config.json';
+import { validMeasurementId } from '../lib/analytics-core.mjs';
+const active = config.enabled === true && validMeasurementId(config.ga4MeasurementId);
+---
+{active && <div id="bl-analytics" data-measurement={config.ga4MeasurementId}>
+  <button id="bl-analytics-settings" type="button" class="fixed bottom-3 right-3 z-40 rounded border bg-white px-3 py-2 text-xs text-emerald-950 shadow">Privacy choices</button>
+  <section id="bl-analytics-choice" hidden aria-labelledby="bl-analytics-title" class="fixed bottom-12 right-3 z-50 max-w-[calc(100%-1.5rem)] w-96 rounded-lg border bg-white p-4 text-sm text-emerald-950 shadow-xl">
+    <h2 id="bl-analytics-title" class="font-semibold">Optional website analytics</h2>
+    <p class="my-2">Allow optional analytics to help us understand which pages visitors use. Rejecting analytics does not affect shopping or enquiries. You can change your choice here at any time.</p>
+    <p><a href="/policies/privacy/" class="underline">Privacy policy</a></p>
+    <div class="mt-3 flex flex-wrap gap-2"><button type="button" id="bl-analytics-allow" class="rounded bg-emerald-950 px-3 py-2 text-white">Allow analytics</button><button type="button" id="bl-analytics-deny" class="rounded border px-3 py-2">Reject analytics</button></div>
+  </section>
+</div>}
+<script>
+import { validMeasurementId, readConsent, writeConsent, pageKey, sourceCategory } from '../lib/analytics-core.mjs';
+const root=document.getElementById('bl-analytics');
+if(root){
+  const id=root.dataset.measurement||'';
+  const panel=document.getElementById('bl-analytics-choice');
+  let started=false;
+  const safePage=pageKey(location.pathname);
+  function start(){
+    if(started||!validMeasurementId(id)||!safePage||location.search||location.hash)return;
+    // Never load analytics on enquiry, cart or confirmation pages. No form or payment data.
+    if(['/contact/','/bulk-order/','/cart/','/contact/sent/'].includes(safePage))return;
+    started=true;
+    const w=window as any;
+    w.dataLayer=w.dataLayer||[];
+    w.gtag=function(){w.dataLayer.push(arguments);};
+    w.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    w.gtag('consent','update',{analytics_storage:'granted'});
+    w.gtag('js',new Date());
+    const page=location.origin+safePage;
+    w.gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:page,page_referrer:''});
+    w.gtag('event','page_view',{page_location:page,page_referrer:'',bl_source:sourceCategory(document.referrer,location.hostname)});
+    const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);script.referrerPolicy='no-referrer';document.head.append(script);
+  }
+  let choice='unset';try{choice=readConsent(localStorage);}catch{}
+  if(panel)panel.hidden=choice!=='unset';
+  if(choice==='allow')start();
+  document.getElementById('bl-analytics-settings')?.addEventListener('click',()=>{if(panel)panel.hidden=!panel.hidden;});
+  document.getElementById('bl-analytics-allow')?.addEventListener('click',()=>{try{writeConsent(localStorage,'allow');}catch{}if(panel)panel.hidden=true;start();});
+  document.getElementById('bl-analytics-deny')?.addEventListener('click',()=>{let saved=false;try{saved=writeConsent(localStorage,'deny');}catch{}if(panel)panel.hidden=true;if(started){const w=window as any;w['ga-disable-'+id]=true;w.gtag?.('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});if(saved)location.reload();}});
+}
+</script>
