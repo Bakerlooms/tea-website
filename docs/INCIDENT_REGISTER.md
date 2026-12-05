@@ -153,3 +153,17 @@ Independent failures remain isolated; no unsupported inference of malicious inte
 - Live private reports: PASS — private live views rendered, no rows printed
 
 Independent failures remain isolated; no unsupported inference of malicious intent or actual browser/provider collection. Review private diagnostics if a module failed.
+
+## 2026-12-05T16:47:14+00:00 - Business policy batch
+
+- Canonical business identity and editable grievance details: PASS — installed and verified
+- Retail declarations and private stock presentation: PASS — installed and verified
+- Four editable legal policies and cross-links: PASS — installed and verified
+- Safety invariants: PASS — verified
+- Full regressions and dependency audit: PASS — verified
+- Public build and render verification: PASS — verified
+- Public website publication: PASS — public deployment and smoke tests completed
+- Live smoke and CAPTCHA verification: PASS — verified
+- Live business and policy content: PASS — verified
+
+Prevent unlawful blanket exclusions: preserve mandatory remedies, allow reasonable alternative evidence and distinguish policy preference from statutory deadline. Missing named grievance officer/phone and legal review remain launch blockers.
