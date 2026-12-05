@@ -153,8 +153,21 @@ def readiness_page():
     return '<p>Local configuration checks only, not production or legal approval. Missing fields are not guessed. Complete external acceptance gates before launch.</p>'+table(m.checks(ROOT),True)+'<p>See docs/CONSOLIDATED_OPERATIONS.md for the single remaining setup checklist.</p>'
 
 
+def stock_helper():
+    import importlib.util
+    s=importlib.util.spec_from_file_location('stock_reconciliation',ROOT/'tools/bakerlooms-stock-reconciliation.py')
+    m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+
+def reconciliation_page():
+    r=stock_helper().summary(query)
+    body='<p>Physical stock only; not available-to-promise stock. No payment-driven deductions or reservation checks.</p>'
+    body+=table([r],True)+'<p>'+('Movement chain has a discontinuity; investigate privately.' if r['discontinuities'] else 'Recorded movement chain is consistent; a physical count is still required to verify actual stock.')+'</p>'
+    body+=f'<form method="post" action="{PREFIX}reconciliation/export">'+hidden('confirm','yes')+'<button>Download stock history CSV (max 1,000 movements)</button></form><p>Keep exported operational records outside Git. Dates in IST.</p>'
+    return body
+
+
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness','inventory':'Inventory ledger','readiness':'Launch readiness'}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness','inventory':'Inventory ledger','reconciliation':'Stock reconciliation','readiness':'Launch readiness'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
@@ -218,6 +231,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='security':self.send(shell('Security intelligence',security_page()))
             elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
             elif path=='readiness':self.send(shell('Launch readiness',readiness_page()))
+            elif path=='reconciliation':self.send(shell('Stock reconciliation',reconciliation_page()))
             elif path in VIEWS:self.send(shell(VIEWS[path],listing(path,{})))
             elif re.fullmatch(r'detail/[1-9]\d{0,15}',path):self.send(shell('Enquiry detail',detail(int(path.split('/')[1]))))
             elif re.fullmatch(r'order/BL-[2-9A-HJ-NP-Z]{10}',path):self.send(shell('Order detail',order_detail(path.split('/')[1])))
@@ -259,6 +273,9 @@ class Handler(BaseHTTPRequestHandler):
             if path=='analytics':
                 if set(p)!={'days'} or p['days'] not in ('7','30','90'):raise ValueError('Invalid analytics range')
                 self.send(shell('Analytics reports',analytics_page(int(p['days']))));return
+            if path=='reconciliation/export':
+                if p!={'confirm':'yes'}:raise ValueError()
+                self.send(stock_helper().export(query,timestamp),download=True);return
             if path=='inventory/change':
                 notice=inventory_save(p);self.send(shell('Inventory ledger',inventory_page(notice)));return
             if path=='status':
