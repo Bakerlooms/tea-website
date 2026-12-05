@@ -223,9 +223,31 @@ class Handler(BaseHTTPRequestHandler):
             elif re.fullmatch(r'order/BL-[2-9A-HJ-NP-Z]{10}',path):self.send(shell('Order detail',order_detail(path.split('/')[1])))
             else:self.send('Not found',404)
         self.safe(work)
+    def reject_post(self):
+        # Do not parse or act on rejected requests. Consume only a small, fully
+        # framed body before closing; unread bytes can cause a TCP reset on Windows.
+        self.close_connection=True
+        lengths=self.headers.get_all('Content-Length') or []
+        if len(lengths)==1 and not self.headers.get('Transfer-Encoding') and re.fullmatch(r'[0-9]{1,4}',lengths[0]):
+            size=int(lengths[0])
+            if 0<size<=4096:
+                previous=self.connection.gettimeout()
+                try:
+                    self.connection.settimeout(1.0)
+                    self.rfile.read(size)
+                except (OSError,ValueError):
+                    pass
+                finally:
+                    self.connection.settimeout(previous)
+        try:
+            self.send('Not found',404)
+        except OSError:
+            # The peer may already have closed; never invoke a state-changing handler.
+            pass
+
     def do_POST(self):
         origin=f'http://127.0.0.1:{self.server.server_port}'
-        if not self.allowed() or self.headers.get('Origin')!=origin:return self.send('Not found',404)
+        if not self.allowed() or self.headers.get('Origin')!=origin:return self.reject_post()
         path=self.path[len(PREFIX):]
         def work():
             if self.headers.get('Content-Type','').split(';')[0]!='application/x-www-form-urlencoded':raise ValueError()
