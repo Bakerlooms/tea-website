@@ -25,11 +25,12 @@ Write-Host "`n===== BUILD =====" -ForegroundColor Cyan
 Run-Checked 'git' @('diff','--check')
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-security-gate.py','pre')
 Run-Checked 'npm.cmd' @('run','build')
-Run-Checked 'python' @('-X','utf8','tools/bakerlooms-security-gate.py','post')
 if (-not (Test-Path 'dist/server/wrangler.json')) { throw 'Generated Worker configuration missing.' }
 if (-not (Test-Path 'dist/client/index.html')) { throw 'Generated homepage missing.' }
 Write-Host "`n===== LOCAL WORKER VERIFICATION =====" -ForegroundColor Cyan
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-verify.py','local')
+Run-Checked 'python' @('-X','utf8','tools/bakerlooms-preview-cleanup.py')
+Run-Checked 'python' @('-X','utf8','tools/bakerlooms-security-gate.py','post')
 if ($status.Count -gt 0) {
     Write-Host "`n===== GIT BACKUP =====" -ForegroundColor Cyan
     Run-Checked 'git' @('add','-A')
