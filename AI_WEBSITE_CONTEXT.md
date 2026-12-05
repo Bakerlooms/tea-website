@@ -846,3 +846,11 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Repair Worker fetch redirect compatibility and protect Siteverify diagnostics
 - Build, local preview and live checks required by guarded publisher.
 - The publication outcome is recorded in the console, not assumed here.
+
+### 2026-12-05T16:33:16 - Worker fetch recovery actual outcome
+
+- Application revision ee12f25fd7294366e3d37b8fd1dabb77416bfc11; build/local/live smoke checks passed.
+- Protected dummy transport probe: [{"mode": "manual-form", "status": 400, "codes": ["invalid-input-secret"]}, {"mode": "previous-error-mode", "error": "TypeError", "message": "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag."}, {"mode": "manual-json", "status": 400, "codes": ["invalid-input-secret"]}].
+- Live contact missing/forged and bulk missing/forged references respectively: TS-01, TS-02, TS-01, TS-02.
+- Genuine acceptance: NOT VERIFIED. No bypass or credential change. Original failure before redirect:error introduction remains unproven unless evidence establishes it.
+- Evidence: bakerlooms-worker-fetch-recovery.txt. No payment, DNS, email or dependency changes.
