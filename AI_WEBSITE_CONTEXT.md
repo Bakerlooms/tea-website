@@ -712,3 +712,30 @@ This section supersedes conflicting older descriptions, but older entries remain
 - Publisher exit success: True. Live closeout success: True.
 - Guarded publisher build, local and live Worker smoke tests passed; live closeout passed, including exactly one labelled stored bulk enquiry and six private dashboard queries. Test retained for audit. No real payment, email or DNS changes.
 - Evidence: `bakerlooms-publication-recovery.txt`, `bakerlooms-closeout-live.txt` if created. The next documentation-only commit does not represent a new Worker deployment.
+
+
+### 2026-12-05T15:11:43 - Payment processor decision and development priority
+
+- Owner explicitly selected Cashfree Payments instead of Razorpay.
+- Payment gateway integration is deferred until the final development phase.
+- Previous Razorpay setup instructions and activation plans are superseded.
+- Do not execute bakerlooms-razorpay-setup.py.
+- Existing Razorpay-specific code is historical test-only infrastructure,
+  not the approved production payment implementation.
+- Before launch, replace provider-specific checkout, webhook,
+  reconciliation, refund and payment-status logic with Cashfree.
+- Preserve provider-independent pricing, shipping, database records,
+  order references, transaction safety and duplicate protection.
+- Use official Cashfree APIs or compatible SDKs where practical.
+- Verify Cashfree webhook signatures against the raw request body
+  and timestamp according to current official documentation.
+- Complete sandbox and production acceptance tests before enabling payments.
+- No payment credentials configured or payment activation performed
+  by this documentation update.
+- Next development priority: security and operational infrastructure.
+- Turnstile widget setup requested; activation and testing remain pending.
+- Namecheap DNS migration, Zoho preservation, free email notifications,
+  comprehensive analytics, Business Console, article improvements,
+  cinematic animation and all earlier unresolved work remain pending.
+- Preserve the comprehensive documentation and AI handoff workflow
+  established at revision 8aa58c9.

@@ -1,3 +1,13 @@
+# CURRENT PAYMENT PROCESSOR DECISION
+
+Cashfree Payments is the approved payment processor.
+Integration is deferred until the final development phase.
+
+Razorpay-specific instructions below are retained solely for
+historical reference. Do not activate the old integration.
+
+---
+
 # Bakerlooms backend operational guide
 
 ## Safety state
