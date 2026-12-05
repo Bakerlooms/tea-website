@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import CinematicJourney from "../components/CinematicJourney.astro";
 import ScrollStory from "../components/ScrollStory.astro";
 import { Picture } from "astro:assets";
 import { reader, getSiteSettings } from "../lib/site";
@@ -31,7 +32,8 @@ const closingText = home?.closingText || "";
 ---
 
 <BaseLayout description={tagline}>
-  <section
+  <CinematicJourney />
+  <section id="bakerlooms-static-hero" tabindex="-1"
     class="flex min-h-[88svh] flex-col items-center justify-center gap-6 px-5 pb-10 pt-6 text-center"
   >
     <div id="pouch" class="w-full">

@@ -1,0 +1,26 @@
+---
+import config from '../content/cinematic/config.json';
+const enabled=config.enabled===true && config.video==='/media/bakerlooms-cinematic.mp4';
+---
+{enabled && <section id="bl-cinematic" data-video={config.video} hidden aria-label="Bakerlooms cinematic tea journey">
+  <div data-film-stage class="film-stage">
+    <video muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+    <p data-film-status class="film-status" role="status">Loading the tea journey…</p>
+    <p data-film-hint hidden class="film-hint">Scroll to explore the tea journey</p>
+    <button data-film-skip type="button" class="film-skip">Skip animation</button>
+  </div>
+</section>}
+<script>
+  import {mountCinematic} from '../lib/cinematic.mjs';
+  mountCinematic(document.querySelector('#bl-cinematic'));
+</script>
+<style>
+  #bl-cinematic {height:380svh;position:relative;background:#10271d;color:#fff}
+  #bl-cinematic[hidden], [hidden]{display:none!important}
+  .film-stage{position:sticky;top:0;height:100svh;width:100%;overflow:hidden;background:#10271d}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .film-status,.film-hint{position:absolute;bottom:5rem;left:1rem;right:1rem;text-align:center;text-shadow:0 1px 4px #000;background:#10271dc9;padding:.6rem;border-radius:.4rem;margin:auto;width:fit-content;max-width:90%}
+  .film-skip{position:absolute;bottom:1.25rem;right:1.25rem;background:#fff;color:#10271d;border:2px solid #10271d;border-radius:1.5rem;padding:.6rem 1rem;font-weight:600}
+  .film-skip:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  @media(prefers-reduced-motion:reduce){#bl-cinematic{display:none!important}}
+</style>

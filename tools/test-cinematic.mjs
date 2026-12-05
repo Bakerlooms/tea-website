@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scrollProgress,filmTime,mountCinematic} from '../src/lib/cinematic.mjs';
+test('intro and scroll timeline clamps positions and finishes without seeking past media',()=>{assert.equal(scrollProgress(100,500),0);assert.equal(scrollProgress(-250,500),0.5);assert.equal(scrollProgress(-1000,500),1);assert.equal(scrollProgress(-10,0),0);assert.equal(filmTime(10,0),1.25);assert.equal(filmTime(10,1),9.96);assert.equal(filmTime(NaN,1),0);assert.ok(filmTime(10,.7)>filmTime(10,.2));});
+test('disabled or absent cinematic safely does nothing',()=>{assert.doesNotThrow(()=>mountCinematic(null));assert.doesNotThrow(()=>mountCinematic({dataset:{mounted:'yes'}}));});
