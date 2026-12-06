@@ -1400,3 +1400,20 @@ Reviewed owner-confirmed baseline adcac91. CMS opt-in informational translations
 - Scheduled functional reporting and console: PASS — installed and verified
 - Functional discovery operating guide: PASS — installed and verified
 - Full application regressions: PASS — verified
+
+## 2026-12-06T13:15:49+00:00 — Functional discovery (acceptance)
+
+Reviewed owner-confirmed baseline adcac91. CMS opt-in informational translations (stale-source fail closed); reciprocal HTML language links, sitemap and IndexNow; private merchant draft only (no price/availability); bounded loopback Chromium mobile smoke audit, no third-party requests or new browser dependency; deduplicated local incident history and optional fixed-recipient scoped Cloudflare Email Sending REST transport with DPAPI, OFF until explicit activation. Actual translation content, commercial publication, email activation, public Markdown negotiation, brand media and Lighthouse/axe remain gated. No production D1, payment, DNS, WAF or tracking changes. Outcomes:
+- Reviewed baseline and existing task: PASS — verified
+- Reviewed localized publication and CMS: PASS — installed and verified
+- Private merchant drafts browser runner and incident history: PASS — installed and verified
+- Optional owner email transport: PASS — installed and verified
+- Scheduled functional reporting and console: PASS — installed and verified
+- Functional discovery operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Source GitHub and handoff: PASS — verified
+- Guarded publication and IndexNow: PASS — Guarded publisher and live verification passed
+- Live discovery acceptance: PASS — SUCCESS — 20 live discovery checks recorded.
+- Initial private merchant draft: PASS — SUCCESS — 1 records processed.
+- Initial local incident history: PASS — SUCCESS — 0 records processed.
+- Initial browser smoke acceptance: FAIL — RuntimeError: python.exe exited 1
