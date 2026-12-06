@@ -303,3 +303,11 @@ Owner reported Google/Bing and Cloudflare discovery configuration verified. Base
 - Business Console discovery intelligence: SKIP — Dependency failed
 - Discovery intelligence operating guide: SKIP — Dependency failed
 - Full application regressions: PASS — verified
+
+## 2026-12-06T07:05:41+00:00 — Private Search & AI Discovery Intelligence recovery
+
+Incident: six Windows WinError 32 temporary SQLite cleanup errors in the first attempt. Python sqlite3 connection context manages transactions, not connection lifetime. Corrected explicit closure in finally, including schema failure; test-only direct connections now use closing. Added commit, rollback, read-only closure, schema failure closure and deletion assertions. Original installer and partial incident history retained. Owner reported Google/Bing and Cloudflare discovery configuration verified. Baseline 1e16f0362a8d7339503b8e0357a2581578daf014. Local-only aggregate evidence store, read-only Google API commands, normalized report import, benchmark and advisory audit; no provider access verified by installation. Reuses consented referral categories. No public deployment, new D1 migration, collection, payment or security configuration changes. See docs/DISCOVERY_INTELLIGENCE.md if installed. Outcomes:
+- Private discovery evidence store and report commands: PASS — installed and verified
+- Business Console discovery intelligence: PASS — installed and verified
+- Discovery intelligence operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
