@@ -12,6 +12,17 @@ D=load(); HOME=D.HOME; KEY=HOME/'bing-key.dpapi'; STATE=HOME/'scheduled-status.j
 SITE='https://bakerlooms.com/'; METHODS={'GetUserSites','GetRankAndTrafficStats','GetCrawlStats','GetQueryStats','GetPageStats'}
 CRAWL={'CrawledPages','InIndex','BlockedByRobotsTxt','CrawlErrors','Code2xx','Code4xx','Code5xx','Code301','Code302','InLinks','ContainsMalware','AllOtherCodes'}
 class SafeError(RuntimeError):pass
+# Microsoft ApiErrorCode enum; never log provider Message, response body, URL or headers.
+FAULTS={0:'None',1:'InternalError',2:'UnknownError',3:'InvalidApiKey',4:'ThrottleUser',5:'ThrottleHost',6:'UserBlocked',7:'InvalidUrl',8:'InvalidParameter',9:'TooManySites',10:'UserNotFound',11:'NotFound',12:'AlreadyExists',13:'NotAllowed',14:'NotAuthorized',15:'UnexpectedState',16:'Deprecated'}
+def fault_code(error):
+    try:
+        raw=error.read(16385)
+        if len(raw)>16384:return None
+        obj=json.loads(raw)
+        code=obj.get('ErrorCode') if isinstance(obj,dict) else None
+        return code if type(code) is int and 0<=code<=999 else None
+    except Exception:return None
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*a,**kw):return None
 
@@ -19,7 +30,7 @@ def bing_request(method,key,site=SITE,opener=None,sleep=time.sleep):
     if method not in METHODS or site.rstrip('/')!=SITE.rstrip('/'):raise SafeError('Disallowed API request')
     args={'apikey':key}
     if method!='GetUserSites':args['siteUrl']=site
-    req=Request('https://ssl.bing.com/webmaster/api.svc/json/'+method+'?'+urlencode(args),headers={'Accept':'application/json','User-Agent':'Bakerlooms-Private-Reporting/1.0'})
+    req=Request('https://ssl.bing.com/webmaster/api.svc/json/'+method+'?'+urlencode(args),headers={'Accept':'application/json','Content-Type':'application/json; charset=utf-8','User-Agent':'Bakerlooms-Private-Reporting/1.0'})
     op=opener or build_opener(NoRedirect())
     for n in range(3):
         try:
@@ -30,8 +41,12 @@ def bing_request(method,key,site=SITE,opener=None,sleep=time.sleep):
             if not isinstance(data,list) or len(data)>30000 or not all(isinstance(x,dict) for x in data):raise SafeError('Unexpected Bing response shape')
             return data
         except HTTPError as e:
-            code=e.code;e.close()
-            if code not in (429,500,502,503,504) or n==2:raise SafeError('Bing HTTP '+str(code)) from None
+            code=e.code
+            try:fault=fault_code(e)
+            finally:e.close()
+            if code not in (429,500,502,503,504) or n==2:
+                detail=('; API code '+str(fault)+' ('+FAULTS.get(fault,'Unmapped')+')') if fault is not None else '; no recognized API code'
+                raise SafeError('Bing '+method+' HTTP '+str(code)+detail) from None
         except (URLError,TimeoutError,OSError):
             if n==2:raise SafeError('Bing transport unavailable') from None
         sleep(2**n)
@@ -52,6 +67,8 @@ def provider_date(value):
         if h>14 or minute>59:raise SafeError('Invalid Bing offset')
         tz=timezone(timedelta(minutes=(h*60+minute)*(1 if sign=='+' else -1)))
         d=datetime.fromtimestamp(int(ms)/1000,timezone.utc).astimezone(tz).date().isoformat()
+    elif re.fullmatch(r'/Date\(-?\d{1,15}\)/',value):
+        d=datetime.fromtimestamp(int(value[6:-2])/1000,timezone.utc).date().isoformat()
     elif re.fullmatch(r'\d{4}-\d{2}-\d{2}',value):d=value
     else:raise SafeError('Unsupported Bing date format')
     return D.day(d)
@@ -152,8 +169,15 @@ def _run_reports(force=False):
         with D.google_client(google_credential()) as client:return D.inspect_google(client) if inspect else D.pull_google(client,30)
     check('Google Search Analytics',google)
     check('Google URL Inspection',lambda:google(True),True)
+    auth={}
     def bing(method,fn):
-        key=get_key();site=verified_site(key);return fn(bing_request(method,key,site))
+        if not auth:
+            try:
+                if not KEY.is_file():raise SafeError('Bing key not activated')
+                key=get_key();auth.update(key=key,site=verified_site(key))
+            except Exception as ex:auth['error']=safe_reason(ex)
+        if 'error' in auth:raise SafeError(auth['error'])
+        return fn(bing_request(method,auth['key'],auth['site']))
     check('Bing traffic',lambda:bing('GetRankAndTrafficStats',lambda data:daily(data,'bing_search',{'Clicks':'clicks','Impressions':'impressions'})))
     check('Bing crawl and index',lambda:bing('GetCrawlStats',lambda data:daily(data,'bing_crawl',{k:k for k in CRAWL})))
     def save_extra(name,rows):atomic_json(HOME/name,{'observed_at':D.utc(),'rows':rows});return len(rows)

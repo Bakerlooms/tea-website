@@ -23,8 +23,22 @@ class Tests(unittest.TestCase):
     def test_error_redacted(self):
         class Op:
             def open(self,req,timeout):raise HTTPError(req.full_url,403,'secret',{},io.BytesIO())
-        with self.assertRaisesRegex(m.SafeError,'^Bing HTTP 403$'):m.bing_request('GetCrawlStats','secret',opener=Op())
+        with self.assertRaisesRegex(m.SafeError,'^Bing GetCrawlStats HTTP 403; no recognized API code$'):m.bing_request('GetCrawlStats','secret',opener=Op())
         self.assertEqual(m.safe_reason(ValueError('secret')),'ValueError')
+    def test_fault_code_only(self):
+        class Op:
+            def open(self,req,timeout):
+                self.request=req
+                raise HTTPError(req.full_url,400,'secret',{},io.BytesIO(b'{"ErrorCode":3,"Message":"secret-api-key"}'))
+        o=Op()
+        with self.assertRaisesRegex(m.SafeError,r'^Bing GetUserSites HTTP 400; API code 3 \(InvalidApiKey\)$'):m.bing_request('GetUserSites','secret-api-key',opener=o)
+        self.assertEqual(o.request.get_header('Content-type'),'application/json; charset=utf-8')
+    def test_fault_invalid_shapes(self):
+        for raw in (b'not json',b'{"ErrorCode":"3"}',b'{"ErrorCode":true}',b'{"ErrorCode":1000}',b'x'*17000):
+            self.assertIsNone(m.fault_code(io.BytesIO(raw)))
+        self.assertEqual(m.fault_code(io.BytesIO(b'{"ErrorCode":14,"Message":"private"}')),14)
+    def test_date_without_offset(self):
+        self.assertEqual(m.provider_date('/Date(0)/'),'1970-01-01')
     def test_daily(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'a.sqlite';r=[{'Date':'2020-01-01','Clicks':2,'Impressions':8}]
