@@ -2,6 +2,8 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { settings } from '../../lib/settings';
+import mediaRegistry from '../../content/brand-media.json';
+const approvedMedia = (mediaRegistry.assets as {approved?: boolean; path?: string; title?: string; usage?: string}[]).filter(asset => asset.approved === true && typeof asset.path === 'string' && /^\/images\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp|avif)$/i.test(asset.path));
 import { breadcrumbs, jsonLd } from '../../lib/discovery.mjs';
 const facts = [
   ['Brand', settings.tradeName],
@@ -26,7 +28,10 @@ const facts = [
       <li><a href="/articles/" class="underline">Tea journal</a></li>
       <li><a href="/contact/" class="underline">Contact Bakerlooms</a></li>
       <li><a href="/feeds/brand.json" class="underline">Machine-readable brand information (JSON)</a></li>
+      <li><a href="/feeds/media.json" class="underline">Approved brand media directory (JSON)</a></li>
+      <li><a href="/feeds/text/index.json" class="underline">Public text representations (Markdown directory)</a></li>
       <li><a href="/feeds/products.json" class="underline">Public product information (JSON)</a></li>
     </ul>
+    {approvedMedia.length > 0 && <div class="mt-10"><h2 class="text-2xl font-semibold">Approved brand media</h2><ul class="mt-4 space-y-3">{approvedMedia.map(asset => <li><a class="underline" href={asset.path}>{asset.title}</a><p class="text-sm">{asset.usage}</p></li>)}</ul></div>}
   </section>
 </BaseLayout>

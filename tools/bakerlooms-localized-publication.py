@@ -2,7 +2,7 @@
 import html,json,re
 from pathlib import Path
 LANGS={'hi':'हिन्दी','ml':'മലയാളം'}
-INFO=re.compile(r'^/(?:about/(?:facts/)?|articles/[a-z0-9-]+/)$')
+INFO=re.compile(r'^/(?:about/(?:facts/)?|articles/(?:[a-z0-9-]+/)?)$')
 
 def eligible(route):return bool(INFO.fullmatch(route))
 def esc(v):return html.escape(v,quote=True)
@@ -36,6 +36,9 @@ def publish(folder,records,build):
             dest.parent.mkdir(parents=True,exist_ok=True)
             graph={'@context':'https://schema.org','@type':'WebPage','url':urls[lang],'name':title,'description':desc,'inLanguage':lang,'isPartOf':{'@id':build.ORIGIN+'/#website'}}
             js=json.dumps(graph,ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
+            labels={'hi':('परिचय','चाय पत्रिका','संपर्क (English)'), 'ml':('ഞങ്ങളെക്കുറിച്ച്','ചായ ജേർണൽ','ബന്ധപ്പെടുക (English)')}[lang]
+            destinations=['/about/','/articles/','/contact/']
+            local_nav='<nav aria-label="Site" style="padding:1rem;display:flex;gap:1rem;flex-wrap:wrap">'+''.join(f'<a href="{esc(build.ORIGIN+("/"+lang if lang in approved.get(r,{}) else "")+r)}">{esc(label if lang in approved.get(r,{}) or r=="/contact/" else label+" (English)")}</a>' for r,label in zip(destinations,labels))+'</nav>'
             paragraphs=''.join('<p>'+esc(x)+'</p>' for x in body)
-            dest.write_text(f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(urls[lang])}">{alternate}<script type="application/ld+json">{js}</script></head><body>{nav}<main style="max-width:48rem;margin:auto;padding:1.5rem;line-height:1.75"><h1>{esc(title)}</h1>{paragraphs}</main></body></html>',encoding='utf-8')
+            dest.write_text(f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(urls[lang])}">{alternate}<script type="application/ld+json">{js}</script></head><body>{nav}{local_nav}<main style="max-width:48rem;margin:auto;padding:1.5rem;line-height:1.75"><h1>{esc(title)}</h1>{paragraphs}</main></body></html>',encoding='utf-8')
     return sum(map(len,approved.values()))

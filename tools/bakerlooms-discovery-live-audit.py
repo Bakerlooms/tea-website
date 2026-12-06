@@ -14,7 +14,7 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 OPENER=build_opener(NoRedirect())
 def allowed(url):
-    return url in SITEMAPS or url in {ORIGIN+'/'+x for x in ('robots.txt','sitemap-index.xml','rss.xml','llms.txt','feeds/brand.json','feeds/products.json','indexnow-verification.txt')} or (isinstance(url,str) and url.startswith(ORIGIN+'/') and B.route_ok(url[len(ORIGIN):]))
+    return url in SITEMAPS or url in {ORIGIN+'/'+x for x in ('robots.txt','sitemap-index.xml','rss.xml','llms.txt','feeds/brand.json','feeds/products.json','feeds/media.json','feeds/text/index.json','atom.xml','indexnow-verification.txt')} or (isinstance(url,str) and bool(re.fullmatch(re.escape(ORIGIN)+r'/feeds/text/(?:[a-z0-9-]+/)*index\.md',url))) or (isinstance(url,str) and url.startswith(ORIGIN+'/') and B.route_ok(url[len(ORIGIN):]))
 def fetch(url):
     if not allowed(url):raise ValueError('Unexpected audit URL')
     try:
@@ -78,11 +78,15 @@ def run(request=fetch,folder=ROOT/'dist/client'):
         return str(len(seen))+' unique public URLs match local build'
     test('Master and child sitemaps',sitemaps)
     def endpoint(name):
-        _,raw=get(ORIGIN+'/'+name)
+        headers,raw=get(ORIGIN+'/'+name)
+        if name.endswith('.md') and ('text/markdown' not in headers.get('content-type','').lower() or 'noindex' not in headers.get('x-robots-tag','').lower()):raise ValueError('Markdown content type or noindex missing')
         local=(folder/name).read_bytes()
         if raw.replace(b'\r\n',b'\n')!=local.replace(b'\r\n',b'\n'):raise ValueError('Discovery output differs')
         return 'Matches local build'
     for path in ('rss.xml','llms.txt','feeds/brand.json','feeds/products.json','indexnow-verification.txt'):test(path,lambda p=path:endpoint(p))
+    for path in ('feeds/media.json','feeds/text/index.json','atom.xml'):
+        if (folder/path).is_file():test(path,lambda p=path:endpoint(p))
+    if (folder/'feeds/text/index.md').is_file():test('feeds/text/index.md',lambda:endpoint('feeds/text/index.md'))
     def page(url,p):
         headers,raw=get(url)
         if 'text/html' not in headers.get('content-type','').lower():raise ValueError('Not HTML')

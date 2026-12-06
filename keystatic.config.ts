@@ -35,7 +35,7 @@ export default config({
     navigation: {
       Website: ["homepage", "aboutPage", "contactPage"],
       Shop: ["products"],
-      Publishing: ["articles", "translations"],
+      Publishing: ["articles", "translations", "brandMedia"],
       "Legacy policy drafts": [
         "policyTerms",
         "policyPrivacy",
@@ -48,6 +48,17 @@ export default config({
   },
 
   singletons: {
+    brandMedia: singleton({
+      label: "Approved brand media directory",
+      path: "src/content/brand-media",
+      format: { data: "json" },
+      schema: { assets: fields.array(fields.object({
+        path: fields.text({ label: "Existing public raster image URL path (/images/...)" }),
+        title: fields.text({ label: "Asset title" }),
+        usage: fields.text({ label: "Approved usage and attribution terms" }),
+        approved: fields.checkbox({ label: "Authentic asset and rights reviewed; publish in media directory", defaultValue: false }),
+      }), { label: "Media assets" }) },
+    }),
     shipping: shippingSingleton,
     footer: footerSingleton,
     settings: settingsSingleton,
