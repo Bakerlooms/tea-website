@@ -79,7 +79,7 @@ def warnings(evidence=D.DB,state=D.HOME/'scheduled-status.json',path=DB,now=None
     try:
         status=json.loads(D.outside(state).read_text(encoding='utf-8'));last=datetime.fromisoformat(status['checked_at']);require(last.tzinfo is not None)
         if now-last>timedelta(days=2):add('Reporting stale','No scheduled run in over 48 hours; check Task Scheduler')
-        allowed={'Google Search Analytics','Google URL Inspection','Bing traffic','Bing crawl and index','Bing page performance','Bing query coverage','IndexNow snapshot','Technical SEO audit','Google page opportunities'}
+        allowed={'Google Search Analytics','Google URL Inspection','Bing traffic','Bing crawl and index','Bing page performance','Bing query coverage','IndexNow snapshot','Technical SEO audit','Google page opportunities','Live public discovery audit'}
         for name,v in status['checks'].items():
             if name in allowed and v.get('status')=='FAIL':add('Retrieval failed',name+'; inspect private scheduled status')
     except Exception:add('Reporting evidence unavailable','No valid local scheduled status')

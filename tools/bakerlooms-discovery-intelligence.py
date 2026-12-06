@@ -169,6 +169,8 @@ def report(table,query=None,path=DB):
     except Exception:out+='<p>Local build audit unavailable; build website first.</p>'
     try:out+=load_helper('bakerlooms-discovery-insights.py').report(table)
     except Exception:out+='<p>Detailed discovery insights unavailable.</p>'
+    try:out+=load_helper('bakerlooms-discovery-live-audit.py').report(table)
+    except Exception:out+='<p>Live discovery audit unavailable.</p>'
     return out
 
 def main():

@@ -188,6 +188,7 @@ def _run_reports(force=False):
     check('Bing query coverage',lambda:bing('GetQueryStats',lambda x:save_extra('bing-query-coverage.json',query_summary(x))),True)
     check('IndexNow snapshot',lambda:(D.snapshot_indexnow() or 1))
     check('Technical SEO audit',lambda:save_extra('scheduled-metadata-audit.json',D.audit()))
+    check('Live public discovery audit',lambda:D.load_helper('bakerlooms-discovery-live-audit.py').retrieve(),True)
     atomic_json(STATE,{'checked_at':now,'last_success':last,'checks':results})
     return results
 
