@@ -19,3 +19,7 @@ Existing Worker email binding cannot be used by local Python directly. Cloudflar
 ## Remaining gates
 
 Public Markdown content negotiation is not implemented: evaluate Cloudflare's feature and content-use/caching preferences separately. Public media downloads require owner-approved authentic images and brand assets. No new paid package, production D1 migration, DNS, payment, consent or WAF change. Browser and email activation are separate verification steps; no invented reviews or translations.
+
+## Browser recovery and safe diagnostics
+
+The first functional installation passed deployment but failed browser acceptance on Windows. The original diagnostic suppressed the actual failure stage. The runner now explicitly excludes localhost and 127.0.0.1 from its DNS blocking rule, waits for the local debug target, checks native Node WebSocket availability, and tries up to three distinct installed Chromium executable paths. It never changes enterprise policy or disables the Chromium sandbox. Fixed diagnostic codes (e.g. LAUNCH, DEBUG_PORT, TARGET, SOCKET, NODE_WEBSOCKET, CDP_SETUP, NAVIGATION, LOAD, MEASUREMENT, CLEANUP, NO_BROWSER) are stored in the existing private browser status. Raw browser output is discarded. A timeout or cleanup failure stops fallback to avoid accumulating browser processes. No observations is a failed acceptance, not a pass. If the browser remains blocked, retain other working discovery functions and investigate the fixed failure stage; do not bypass security policy.

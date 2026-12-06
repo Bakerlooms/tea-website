@@ -27,28 +27,61 @@ def safe_cell(x):
 def exports():
  rows=merchant_preview(ROOT/'dist/client');out=io.StringIO(newline='');w=csv.DictWriter(out,fieldnames=FIELDS);w.writeheader();w.writerows([{k:safe_cell(r[k]) for k in FIELDS} for r in rows]);R.atomic(HOME/'merchant-DRAFT-NOT-FOR-UPLOAD.csv',out.getvalue());R.atomic(HOME/'merchant-export-status.json',json.dumps({'checked_at':D.utc(),'draft_rows':len(rows),'status':'WITHHELD — no upload-ready offers; commercial verification required'}));return len(rows)
 
-def browser_path():
+BROWSER_CODES=frozenset('PROFILE SERVER LAUNCH DEBUG_PORT TARGET SOCKET NODE_WEBSOCKET CDP_SETUP ROUTE NAVIGATION LOAD MEASUREMENT CLEANUP UNEXPECTED'.split())
+def browser_candidates():
  candidates=[]
  for env in ('ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'):
   if os.environ.get(env):
    p=Path(os.environ[env]);candidates.extend([p/'Google/Chrome/Application/chrome.exe',p/'Microsoft/Edge/Application/msedge.exe'])
  for n in ('chromium','google-chrome','msedge'):
   if shutil.which(n):candidates.append(Path(shutil.which(n)))
- return next((p for p in candidates if p.is_file()),None)
+ seen=set();result=[]
+ for p in candidates:
+  key=os.path.normcase(str(p.resolve()))
+  if p.is_file() and key not in seen:seen.add(key);result.append(p)
+ return result[:3]
+
+def browser_name(p):
+ n=p.name.lower()
+ return 'Edge' if 'edge' in n else 'Chrome' if 'chrome' in n else 'Chromium'
+
+def browser_code(stderr):
+ # Only fixed codes; never persist raw browser output, paths or URLs.
+ for line in stderr.splitlines():
+  if line.startswith('BL-BROWSER-') and line[11:] in BROWSER_CODES:return line[11:]
+ return 'RUNNER_EXIT'
+
+def valid_rows(rows,routes):
+ if not isinstance(rows,list) or not rows or any(not isinstance(x,dict) for x in rows):return False
+ if [x.get('route') for x in rows]!=routes:return False
+ return all(isinstance(x.get('document_lang'),str) and x['document_lang'].strip() and all(type(x.get(k)) is int and x[k]>=0 for k in ('dom_content_loaded_ms','load_ms','missing_img_alt','empty_buttons','h1')) and type(x.get('horizontal_overflow')) is bool for x in rows)
 
 def browser():
- p=browser_path();state=HOME/'browser-smoke.json';now=D.utc()
- if not p:
-  R.atomic(state,json.dumps({'checked_at':now,'status':'NOT AVAILABLE — compatible Chromium browser not found','rows':[]}));return 0
+ state=HOME/'browser-smoke.json';now=D.utc();attempts=[]
+ def save(status,rows):R.atomic(state,json.dumps({'checked_at':now,'status':status,'attempts':attempts,'rows':rows},indent=2))
+ candidates=browser_candidates()
+ if not candidates:
+  save('NOT AVAILABLE — compatible Chromium browser not found',[]);raise RuntimeError('Browser audit: NO_BROWSER')
  folder=ROOT/'dist/client';pages=B.scan(folder);routes=[r for _,(r,_) in sorted(pages.items())];routes=sorted(routes,key=lambda x:(x!='/',x not in ('/about/','/tea/','/contact/'),x))[:8]
- try:
-  cp=subprocess.run(['node',str(ROOT/'tools/bakerlooms-browser-audit.mjs'),'run',str(folder),str(p),*routes],capture_output=True,encoding='utf-8',errors='replace',timeout=180)
-  if cp.returncode:raise RuntimeError('Browser runner exited '+str(cp.returncode))
-  rows=json.loads(cp.stdout)
-  if not isinstance(rows,list) or [x.get('route') for x in rows]!=routes:raise ValueError('Browser report route mismatch')
-  R.atomic(state,json.dumps({'checked_at':now,'status':'PASS — observations recorded; advisory only','rows':rows},indent=2));return len(rows)
- except Exception:
-  R.atomic(state,json.dumps({'checked_at':now,'status':'FAILED — browser acceptance unavailable','rows':[]}));raise RuntimeError('Browser smoke test failed; inspect local browser access and policy') from None
+ if not routes:save('FAILED — NO_ROUTES',[]);raise RuntimeError('Browser audit: NO_ROUTES')
+ for p in candidates:
+  name=browser_name(p)
+  try:
+   cp=subprocess.run(['node',str(ROOT/'tools/bakerlooms-browser-audit.mjs'),'run',str(folder),str(p),*routes],capture_output=True,encoding='utf-8',errors='replace',timeout=200)
+   if cp.returncode:code=browser_code(cp.stderr)
+   else:
+    try:rows=json.loads(cp.stdout)
+    except (ValueError,TypeError):rows=None
+    if valid_rows(rows,routes):
+     attempts.append({'browser':name,'result':'PASS'});save('PASS — observations recorded; advisory only',rows);return len(rows)
+    code='REPORT_INVALID'
+  except subprocess.TimeoutExpired:code='TIMEOUT'
+  except OSError:code='NODE_LAUNCH'
+  attempts.append({'browser':name,'result':code})
+  # Never repeatedly start browsers after timeout or incomplete profile cleanup.
+  if code in ('TIMEOUT','CLEANUP','NODE_LAUNCH','NODE_WEBSOCKET'):break
+ save('FAILED — '+', '.join(a['browser']+': '+a['result'] for a in attempts),[])
+ raise RuntimeError('Browser audit: '+', '.join(a['browser']+': '+a['result'] for a in attempts))
 
 def merge_alerts(old,findings,now):
  # One persistent active incident per fixed finding; record resolution and reopening without repeated notifications.
@@ -80,4 +113,5 @@ def report(table):
 if __name__=='__main__':
  try:
   actions={'exports':exports,'browser':browser,'alerts':alerts};print('SUCCESS — '+str(actions[sys.argv[1]]())+' records processed.')
- except Exception as e:print('FAILED — '+type(e).__name__+'; inspect private diagnostic state.');sys.exit(1)
+ except Exception as e:
+  print('FAILED — '+(str(e) if sys.argv[1:2]==['browser'] and isinstance(e,RuntimeError) and str(e).startswith('Browser audit: ') else type(e).__name__+'; inspect private diagnostic state.'));sys.exit(1)
