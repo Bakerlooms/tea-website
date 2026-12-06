@@ -327,3 +327,13 @@ Previous run installed the scheduled reporting module and operating guide, passe
 - Bing key activation: PASS — verified; Windows-protected key available
 - Initial provider retrieval: PASS — all checks passed
 - Windows daily schedule: PASS — registered
+
+## 2026-12-06T11:18:46+00:00 — Discovery insights (source)
+
+Reviewed owner-reported baseline 07ba483. Private Google page-level weekly report, owner-normalized Bing AI cited-page and Cloudflare verified crawler imports, bounded benchmark worklist, private warning heuristics, regional-language planning only. No source of actual crawler authenticity inferred from user-agent; no raw query text or visitor IPs. SQLite connections explicitly close on every path (Windows resource lifetime). Existing task unchanged; no deployment, D1, payment or security changes. Provider exports and actual AI trials still gated.
+- Reviewed baseline and scheduled task: PASS — verified
+- Private crawler and citation evidence, page analysis and benchmark tooling: PASS — installed and verified
+- Scheduled Google page intelligence and console warnings: PASS — installed and verified
+- Discovery evidence and regional-language planning guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Private import templates: PASS — SUCCESS — private import templates and 40-question worklist prepared.
