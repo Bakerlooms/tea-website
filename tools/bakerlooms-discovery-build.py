@@ -10,7 +10,7 @@ ORIGIN='https://bakerlooms.com'
 S='http://www.sitemaps.org/schemas/sitemap/0.9'
 I='http://www.google.com/schemas/sitemap-image/1.1'
 ET.register_namespace('',S);ET.register_namespace('image',I)
-PUBLIC=re.compile(r'^/(?:about/|tea/(?:[a-z0-9-]+/)?|articles/(?:[a-z0-9-]+/)*|contact/|bulk-order/|policies/(?:[a-z0-9-]+/)?)?$')
+PUBLIC=re.compile(r'^/(?:about/(?:facts/)?|tea/(?:[a-z0-9-]+/)?|articles/(?:[a-z0-9-]+/)*|contact/|bulk-order/|policies/(?:[a-z0-9-]+/)?)?$')
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.canon=[];self.noindex=False;self.title='';self.description='';self.main=False;self.text=[];self.capture=None;self.buffer=[];self.schemas=[];self.ignore=None

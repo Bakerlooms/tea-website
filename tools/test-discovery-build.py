@@ -13,4 +13,6 @@ class Tests(unittest.TestCase):
   self.assertNotEqual(m.page_hash(m.parse('<main>one</main>')),m.page_hash(m.parse('<main>two</main>')))
   self.assertEqual(m.page_hash(m.parse('<main>one<script>foo</script></main>')),m.page_hash(m.parse('<main>one<script>bar</script></main>')))
  def test_route(self):self.assertFalse(m.route_ok('/api/health/'));self.assertFalse(m.route_ok('/contact/sent/'));self.assertTrue(m.route_ok('/articles/tea/'))
+ def test_brand_facts_route(self):
+  self.assertTrue(m.route_ok('/about/facts/'));self.assertFalse(m.route_ok('/about/private/'))
 if __name__=='__main__':unittest.main()

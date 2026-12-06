@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { settings } from '../../lib/settings';
+import { breadcrumbs, jsonLd } from '../../lib/discovery.mjs';
+const facts = [
+  ['Brand', settings.tradeName],
+  ['Business name', settings.legalName],
+  ['Location', [settings.city, settings.state, settings.country].filter(Boolean).join(', ')],
+  ['Official website', 'https://bakerlooms.com/'],
+  ['Customer enquiries', settings.email],
+].filter(([,value]) => value);
+---
+<BaseLayout title="Bakerlooms brand facts" description="Official Bakerlooms brand information, business identity and links to tea products, contact details and the tea journal.">
+  <script type="application/ld+json" is:inline set:html={jsonLd(breadcrumbs([['Home','/'],['About','/about/'],['Brand facts','/about/facts/']]))} />
+  <section class="mx-auto max-w-3xl px-5 py-14">
+    <nav aria-label="Breadcrumb" class="text-sm"><a class="underline" href="/">Home</a> / <a class="underline" href="/about/">About</a></nav>
+    <h1 class="mt-5 text-4xl font-semibold">Bakerlooms brand facts</h1>
+    <p class="mt-5">Official information about Bakerlooms and its tea range. For product-specific specifications and current availability, consult the individual product pages.</p>
+    <dl class="mt-8 divide-y border-y">{facts.map(([name,value])=><div class="grid gap-2 py-4 sm:grid-cols-[1fr_2fr]"><dt class="font-semibold">{name}</dt><dd class="break-words">{value}</dd></div>)}</dl>
+    <h2 class="mt-10 text-2xl font-semibold">Official resources</h2>
+    <ul class="mt-4 space-y-3">
+      <li><a href="/about/" class="underline">About Bakerlooms</a></li>
+      <li><a href="/tea/" class="underline">Tea range and product information</a></li>
+      <li><a href="/bulk-order/" class="underline">Bulk tea enquiries</a></li>
+      <li><a href="/articles/" class="underline">Tea journal</a></li>
+      <li><a href="/contact/" class="underline">Contact Bakerlooms</a></li>
+      <li><a href="/feeds/brand.json" class="underline">Machine-readable brand information (JSON)</a></li>
+      <li><a href="/feeds/products.json" class="underline">Public product information (JSON)</a></li>
+    </ul>
+  </section>
+</BaseLayout>
