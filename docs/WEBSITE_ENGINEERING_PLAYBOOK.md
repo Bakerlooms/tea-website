@@ -374,3 +374,15 @@ Reviewed owner-confirmed baseline 7f16c00. Public brand facts and optional visib
 - Source GitHub and handoff: PASS — verified
 - Guarded publication and IndexNow: PASS — Guarded publisher and live verification passed
 - Initial public discovery verification: PASS — verified
+
+## 2026-12-06T12:36:34+00:00 — Discovery readiness and translation review
+
+Reviewed owner-confirmed baseline 4329a4cf0df2. Private static budgets and accessibility advisories, merchant eligibility gates (no merchant feed published), public main-text private preview, existing-evidence local warnings and Hindi/Malayalam source-hashed review packets. Existing daily task only; no production deployment, D1, payment, DNS, security, external email, new tracking or public translations. Static checks do not measure Core Web Vitals, browser behavior or verified bot access. Outcomes:
+- Reviewed baseline and existing task: PASS — verified
+- Static performance accessibility and merchant readiness: PASS — installed and verified
+- Private translation review workflow: PASS — installed and verified
+- Scheduled readiness and private console: PASS — installed and verified
+- Readiness operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Initial private readiness snapshot: PASS — verified
+- Initial private translation packets and status: PASS — verified
