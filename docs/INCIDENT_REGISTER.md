@@ -343,3 +343,14 @@ Outcomes:
 - Full application regression suite: PASS — verified
 
 Backup activation requires official age, separately protected offline key, actual decrypted restore, off-device ciphertext copy, then scheduled-run verification. Existing plaintext backups remain; no deletion, retention or automatic retry changes. CSP inventory is not enforcement approval. Notification backlog aggregate is not a retry queue and must never trigger bulk historical resends. Regulatory logging and customer email remain gated. Video and Cashfree deferred.
+
+## 2026-12-06T05:45:20+00:00 — Search & AI discovery engine
+
+Source baseline 3ca306c13df5131499d71d7e85a6e4a959d89fd0. Public metadata, segmented discovery outputs, IndexNow and local discovery status are scoped to reviewed modules. No new payment, inventory, analytics, WAF or DNS changes. See docs/SEARCH_AI_DISCOVERY.md where installed. Merchant feeds, actual crawler access, verified reports and content/translation remain gated. Outcomes:
+- Entity metadata and indexing controls: PASS — installed and verified
+- Canonical sitemaps RSS and public catalog: PASS — installed and verified
+- IndexNow publication integration: PASS — installed and verified
+- Private discovery status console: PASS — installed and verified
+- Discovery engineering guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Guarded publication and IndexNow: PASS — Guarded publisher and live verification returned success

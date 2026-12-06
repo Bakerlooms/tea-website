@@ -6,3 +6,14 @@
 4. Treat source, lockfile, migrations and current official provider docs as authoritative. Distinguish mock/local/live testing, configuration from activation, and unresolved issues from verified fixes. Do not claim all functionality works when a specific acceptance gate failed.
 5. Review contents before sharing. No live customer data or secret values should be included. Credentials, external account authorization, database restoration and untracked assets are separate owner-controlled prerequisites. Path filters are not a guarantee that tracked source contains no private data.
 6. Every new batch: record requirements, exact changes, errors, causes (confirmed or hypothesis), fixes, evidence, pending items, revisions, commands and recovery steps in AI_WEBSITE_CONTEXT.md. Add new transferable lessons to docs/WEBSITE_ENGINEERING_PLAYBOOK.md and incident summaries to docs/INCIDENT_REGISTER.md. Commit/push reviewed updates, then run tools/bakerlooms-handoff.py. If publication or push fails, preserve local journal and report; do not claim sync. No unattended updates occur unless a separately authorized automation is configured.
+
+## 2026-12-06T05:45:20+00:00 — Search & AI discovery engine
+
+Source baseline 3ca306c13df5131499d71d7e85a6e4a959d89fd0. Public metadata, segmented discovery outputs, IndexNow and local discovery status are scoped to reviewed modules. No new payment, inventory, analytics, WAF or DNS changes. See docs/SEARCH_AI_DISCOVERY.md where installed. Merchant feeds, actual crawler access, verified reports and content/translation remain gated. Outcomes:
+- Entity metadata and indexing controls: PASS — installed and verified
+- Canonical sitemaps RSS and public catalog: PASS — installed and verified
+- IndexNow publication integration: PASS — installed and verified
+- Private discovery status console: PASS — installed and verified
+- Discovery engineering guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Guarded publication and IndexNow: PASS — Guarded publisher and live verification returned success
