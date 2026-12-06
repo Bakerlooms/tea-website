@@ -71,3 +71,14 @@ Reviewed owner-reported baseline 07ba483. Private Google page-level weekly repor
 - Private import templates: PASS — SUCCESS — private import templates and 40-question worklist prepared.
 - Source GitHub and handoff: PASS — verified
 - Initial scheduled retrieval including Google page intelligence: PASS — SUCCESS — 9 checks passed/not due; 0 failed.
+
+## 2026-12-06T12:02:40+00:00 — Discovery authority (source)
+
+Reviewed owner-confirmed baseline 7f16c00. Public brand facts and optional visible article source references; ordinary HTTP discovery audit, bounded to 100 canonical pages and reviewed same-origin discovery outputs, weekly on existing task. No crawler spoofing, credentials, private response-body persistence, new tracking, payment, D1, WAF or DNS changes. Actual exports, original research, translated publication and merchant onboarding remain gated. Outcomes:
+- Reviewed baseline and existing task: PASS — verified
+- Official public brand facts and discovery coverage: PASS — installed and verified
+- Editorial source attribution and article markup: PASS — installed and verified
+- Live public discovery auditor: PASS — installed and verified
+- Scheduled audit and private console: PASS — installed and verified
+- Authority and evidence operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
