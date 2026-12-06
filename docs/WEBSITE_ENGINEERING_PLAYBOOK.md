@@ -270,3 +270,17 @@ Results:
 - Live CSP header presence: PASS — header presence only; browser enforcement compatibility remains unverified
 
 Remaining: verify actual browser behaviour after lockdown; full CSP enforcement only after browser/provider testing; regulated log applicability/retention and storage review; portable encrypted backup and scheduled recovery testing; notification retry/reconciliation and customer delivery; video; Cashfree and final launch. Existing private SQL backups are not certified encrypted. Do not use historical deployment updaters that assume workers.dev or different source configuration.
+
+## 2026-12-06T05:14:04+00:00 — Post-lockdown acceptance and operational resilience
+
+Owner explicitly confirmed all eight post-lockdown acceptance checks on 2026-12-06 IST after revision 560b771. Prior production and infrastructure acceptance are retained. Owner attestations are not independent browser or inbox telemetry. This batch does not deploy, alter DNS, enable payments, change tracking/regulated logging or switch CSP to enforcement. See docs/OPERATIONAL_RESILIENCE.md for the recovery model, browser evidence collection, task limitations and remaining implementation gates.
+
+Outcomes:
+- Encrypted backup tooling and isolated fixtures: PASS — installed and verified
+- Read-only monitoring tooling and isolated fixtures: PASS — installed and verified
+- CSP inventory tooling and isolated fixtures: PASS — installed and verified
+- Live read-only production monitoring: PASS — All public and read-only operational observations passed
+- Public HTML CSP inventory: PASS — Static HTML inventory: 11 inline active script tags; 0 inline event handlers across 4 routes. Browser compatibility unverified.
+- Full application regression suite: PASS — verified
+
+Backup activation requires official age, separately protected offline key, actual decrypted restore, off-device ciphertext copy, then scheduled-run verification. Existing plaintext backups remain; no deletion, retention or automatic retry changes. CSP inventory is not enforcement approval. Notification backlog aggregate is not a retry queue and must never trigger bulk historical resends. Regulatory logging and customer email remain gated. Video and Cashfree deferred.
