@@ -1,0 +1,28 @@
+# Public authority and discovery verification
+
+## Publication
+The public brand facts page `/about/facts/` links from About and uses existing public settings. The sitemap generator and IndexNow allowlist recognize only this additional About route. It makes no claims about certifications, reviews, price, stock, sensory tests or launch status. Existing product pages remain authoritative. Keystatic Articles accepts optional reference title/HTTPS URL pairs. Valid, deduplicated links are visible to visitors and projected into BlogPosting citation data. Adding a link does not establish the truth of a claim: review actual source, publication date, relevance and publication rights before enabling the article. Do not include signed links, private supplier records, account URLs or confidential blend data. Author names must be real. Do not fabricate reviewed or modified dates. Article calls to action link to product information rather than implying an active checkout.
+
+## Live checks
+`python -X utf8 tools/bakerlooms-discovery-live-audit.py` compares the publicly served robots policy, master and child sitemap URLs, RSS, llms.txt, both JSON catalogs and IndexNow verification file with the local build. It checks up to 100 public canonical pages for 200, HTML, X-Robots-Tag, meta robots, canonical and public text/structured-data hash. Do not interpret HTTP 200 as crawler permission or indexing. A mismatch can mean the local build is ahead of the deployed site; review deployment state before changing any crawler controls. Audit uses a distinctive ordinary anonymous user-agent, no cookies, no crawler impersonation, no external redirects and only reviewed public paths. No raw page responses are persisted. State is stored privately in `~/Bakerlooms-Discovery/live-discovery-audit.json`; the private Search & AI Discovery console displays it. Weekly within the existing 9 AM scheduled reporting task; no separate task or new credentials. Coverage above 100 URLs is explicitly limited. A failure is advisory evidence for investigation, not automatic remediation. Keep Cloudflare security and merchant/payment gates unchanged.
+
+## Content production backlog (draft briefs, not published articles)
+
+| Topic | Reader intent | Evidence required before publication |
+|---|---|---|
+| What is CTC tea? | Understand crush-tear-curl black tea and preparation | Reliable tea-production references; accurately explain processes and grades |
+| CTC vs orthodox tea | Choose a tea for the desired cup | Sources on manufacture and extraction; distinguish general tendencies from exceptions |
+| Strong milk tea without excessive bitterness | Improve everyday chai | Actual repeatable brew trials, weights, times, water and milk ratios; no untested product claims |
+| Assam and South Indian CTC | Understand blend characteristics | Verified origin information; distinguish estate, season, processing and grade effects; no supplier names or percentages without approval |
+| Tea for hotels and cafés | Prolonged-boil performance and cost per serving | Actual extended-boil tasting trials and verified purchase/serving costs; no invented pricing |
+| Tea freshness and storage | Maintain product quality | Actual packaging declarations and reliable food-storage references; no unsupported shelf-life guarantees |
+| How to choose CTC tea | Evaluate colour, strength, aroma and body | Clear definitions, blind tasting results where available; no unsupported competitor rankings |
+| Kerala-style chai preparation | Reproduce a practical recipe | Tested recipe, measurements and conditions; no unverified cultural or medical claims |
+
+Start with one useful, source-backed article. Record a direct answer, limitations, reproducible steps where relevant, actual author, actual date, references, and descriptive links to related articles and product information. Draft and verify in Keystatic before setting Published. Never publish placeholder pages or dozens of near-duplicates. Translate reviewed content into Hindi/Malayalam only after a human review and separately implemented reciprocal hreflang; no automatic translated publication in this batch.
+
+## Original brewing evidence protocol
+Select actual samples without exposing proprietary blend percentages. Define fixed mass of tea, water and milk, water source, vessel, heating method, time and ambient conditions; record variations before tasting. Use multiple repeats, anonymized sample codes and consistent lighting for photographs. Record objective observations separately from sensory opinions, and report actual data, sample size, variation and limitations. For extended-boil trials, record elapsed time and any added liquid. Do not imply laboratory-grade measurement without calibrated instruments. Retain raw internal results privately and publish only reviewed nonconfidential aggregates. No medical, nutrition, certification or comparative superiority claims without adequate support. Actual customer testimonials must be genuine and appropriately consented.
+
+## External evidence closeout
+The existing report templates in `~/Bakerlooms-Discovery` remain the import contract for owner-normalized Bing AI cited pages, verified Cloudflare crawler counts and completed benchmark trials. Use actual exports and verified observations; do not fill unavailable values with zeros. Do not sum overlapping citation windows. Account eligibility, third-party publications, original photos, authorized API access and translated text cannot be manufactured by a code installer. ChatGPT Business Hub eligibility and commercial feeds remain gated. No additional external email alert activation in this batch.
