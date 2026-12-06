@@ -3,11 +3,12 @@ export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { breadcrumbs } from '../../lib/discovery.mjs';
-import {category, topics, coverPath, relatedArticles, articleData, jsonLd} from '../../lib/article-publishing.mjs';
+import {category, topics, coverPath, relatedArticles, articleData, articleSources, jsonLd} from '../../lib/article-publishing.mjs';
 export async function getStaticPaths(){return (await getCollection('articles',a=>a.data.published===true)).map(entry=>({params:{slug:entry.id},props:{entry}}));}
 const {entry}=Astro.props;
 const {Content}=await render(entry);
 const data=entry.data;
+const sources=articleSources(data.sources);
 const cover=coverPath(data.coverImage,data.coverAlt);
 const canonical=new URL(Astro.url.pathname.replace(/\/?$/, "/"),Astro.site??Astro.url).href;
 const image=cover?new URL(cover,canonical).href:null;
@@ -20,8 +21,9 @@ const related=relatedArticles(entry,await getCollection('articles',a=>a.data.pub
 <p class="mt-3 text-sm text-stone-600">{data.author}{data.author&&data.date?' · ':''}{data.date&&<time datetime={data.date.toISOString().slice(0,10)}>{data.date.toISOString().slice(0,10)}</time>}</p>
 {cover&&<img src={cover} alt={data.coverAlt||''} decoding="async" class="mt-8 aspect-video w-full rounded-2xl object-cover"/>}
 <div class="article-content mt-8 leading-relaxed"><Content /></div>
+{sources.length>0&&<section class="mt-8 border-t pt-6"><h2 class="text-2xl font-semibold">References and sources</h2><ul class="mt-4 list-disc pl-5 space-y-2">{sources.map(s=><li><a class="underline break-words" href={s.url}>{s.label}</a></li>)}</ul></section>}
 {topics(data.tags).length>0&&<p class="mt-8 text-sm">Topics: {topics(data.tags).join(' · ')}</p>}
-<div class="mt-10 border-t pt-6 flex flex-wrap gap-4"><a class="rounded-lg bg-emerald-950 px-5 py-3 text-white" href="/tea/">Buy Now</a><a class="underline self-center" href="/bulk-order/">Bulk Order</a></div></article>
+<div class="mt-10 border-t pt-6 flex flex-wrap gap-4"><a class="rounded-lg bg-emerald-950 px-5 py-3 text-white" href="/tea/">Explore our tea</a><a class="underline self-center" href="/bulk-order/">Bulk Order</a></div></article>
 {related.length>0&&<section class="mx-auto max-w-3xl px-5 pb-14"><h2 class="text-2xl font-semibold">More from the tea journal</h2><div class="mt-4 grid gap-4 sm:grid-cols-2">{related.map(a=><article class="rounded-xl border p-5"><h3 class="font-semibold"><a class="underline" href={`/articles/${a.id}/`}>{a.data.title}</a></h3><p class="mt-2 text-sm">{a.data.summary||a.data.subtitle}</p></article>)}</div></section>}
 </BaseLayout>
 <style is:global>.article-content p,.article-content ul,.article-content ol,.article-content blockquote{margin:1em 0}.article-content h2,.article-content h3{font-weight:600;margin:1.4em 0 .5em}.article-content h2{font-size:1.65rem}.article-content h3{font-size:1.25rem}.article-content a{text-decoration:underline;color:#065f46;overflow-wrap:anywhere}.article-content ul{list-style:disc;padding-left:1.5em}.article-content ol{list-style:decimal;padding-left:1.5em}.article-content img{max-width:100%;height:auto}.article-content pre{overflow:auto}</style>

@@ -15,6 +15,7 @@ export const articlesCollection = collection({
     tags: fields.text({ label: 'Topics (comma-separated)' }),
     coverImage: fields.image({ label: 'Cover image', directory: 'public/images/articles', publicPath: '/images/articles/', validation: { isRequired: false } }),
     coverAlt: fields.text({ label: 'Cover image description (required to show image)' }),
+    sources: fields.array(fields.object({ label: fields.text({ label: 'Source title' }), url: fields.text({ label: 'Public source URL (https)' }) }), { label: 'References and sources', itemLabel: props => props.fields.label.value || 'Source' }),
     body: fields.markdoc({ label: 'Article body' }),
   },
 });
