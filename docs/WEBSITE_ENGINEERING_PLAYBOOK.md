@@ -360,3 +360,17 @@ Reviewed owner-confirmed baseline 7f16c00. Public brand facts and optional visib
 - Scheduled audit and private console: PASS — installed and verified
 - Authority and evidence operating guide: PASS — installed and verified
 - Full application regressions: PASS — verified
+
+## 2026-12-06T12:04:07+00:00 — Discovery authority (acceptance)
+
+Reviewed owner-confirmed baseline 7f16c00. Public brand facts and optional visible article source references; ordinary HTTP discovery audit, bounded to 100 canonical pages and reviewed same-origin discovery outputs, weekly on existing task. No crawler spoofing, credentials, private response-body persistence, new tracking, payment, D1, WAF or DNS changes. Actual exports, original research, translated publication and merchant onboarding remain gated. Outcomes:
+- Reviewed baseline and existing task: PASS — verified
+- Official public brand facts and discovery coverage: PASS — installed and verified
+- Editorial source attribution and article markup: PASS — installed and verified
+- Live public discovery auditor: PASS — installed and verified
+- Scheduled audit and private console: PASS — installed and verified
+- Authority and evidence operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Source GitHub and handoff: PASS — verified
+- Guarded publication and IndexNow: PASS — Guarded publisher and live verification passed
+- Initial public discovery verification: PASS — verified
