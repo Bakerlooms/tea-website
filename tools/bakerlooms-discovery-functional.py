@@ -100,6 +100,32 @@ def alerts():
  # If source evidence is unavailable, do not mark existing incidents resolved.
  if not s or not l:return 0
  findings=R.alerts(s,l,now)
+ # Include bounded existing search/index/crawler warnings in the same owner-only incident stream.
+ # Stable messages avoid new incidents merely because a crawler count changed.
+ try:
+  I=load('bakerlooms-discovery-insights.py')
+  for item in I.warnings():
+   issue=item['issue'];detail=item['detail']
+   if issue=='Crawler response review':
+    import re
+    match=re.match(r'^([a-z-]+): \d+ reported (403|429|5xx) requests',detail)
+    if match:findings.append('Crawler response review: '+match.group(1)+' '+match.group(2))
+   elif issue in ('Google indexing review','Impression decline','IndexNow review','Indexing evidence unavailable','Crawler evidence unavailable'):
+    findings.append(issue+': '+detail)
+ except Exception:
+  findings.append('Discovery insight evidence unavailable')
+  for item in old.get('rows',[]):
+   if item.get('status')=='OPEN' and item.get('finding','').startswith(('Crawler response review:','Google indexing review:','Impression decline:','IndexNow review:')):findings.append(item['finding'])
+ advanced=R.read_json(HOME/'advanced-browser.json')
+ if advanced.get('status','').startswith('PASS'):
+  for v in advanced.get('visual',[]):
+   route=v.get('route')
+   if route not in ('/','/tea/'):continue
+   if v.get('visual_status')=='CHANGED — visual review required':findings.append('Approved screenshot changed: '+route)
+   if v.get('performance_review') not in (None,'No threshold breach in comparable observations','No comparable approved observation'):findings.append('Approved performance threshold exceeded: '+route)
+ else:
+  for item in old.get('rows',[]):
+   if item.get('status')=='OPEN' and item.get('finding','').startswith(('Approved screenshot changed:','Approved performance threshold exceeded:')):findings.append(item['finding'])
  for row in old.get('rows',[]):
   prefix='Scheduled check failed: '
   if row.get('status')=='OPEN' and row.get('finding','').startswith(prefix) and s.get('checks',{}).get(row['finding'][len(prefix):],{}).get('status') not in ('PASS','FAIL'):findings.append(row['finding'])
