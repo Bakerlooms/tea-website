@@ -2,7 +2,7 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Message sent" description="Your message has been received.">
+<BaseLayout noindex={true} title="Message sent" description="Your message has been received.">
   <section class="mx-auto max-w-2xl px-4 py-16 text-center">
     <h1 class="text-3xl font-semibold tracking-tight text-stone-900">Thank you</h1>
     <p class="mt-4 text-stone-600">Your message has been received. We reply to most enquiries within two working days.</p>

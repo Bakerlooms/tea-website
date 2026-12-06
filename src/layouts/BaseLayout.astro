@@ -4,6 +4,8 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import AnalyticsConsent from "../components/AnalyticsConsent.astro";
 import { getSiteSettings } from "../lib/site";
+import { settings } from "../lib/settings";
+import { entityGraph, pageGraph, jsonLd, imageURL } from "../lib/discovery.mjs";
 
 interface Props {
   title?: string;
@@ -21,7 +23,9 @@ const pageTitle = title
   : `${site.brandName} CTC Tea`;
 
 const pageDescription = description || site.shortDescription;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site ?? Astro.url).href;
+const privatePage = noindex || ['/cart/', '/contact/sent/', '/404/', '/404.html'].includes(Astro.url.pathname);
+const socialImage = ogImage || imageURL(settings.defaultSeoImage);
 ---
 
 <!doctype html>
@@ -31,12 +35,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {privatePage && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content={ogType} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    <link rel="alternate" type="application/rss+xml" title="Bakerlooms Tea Journal" href="/rss.xml" />
+    {!privatePage && <script type="application/ld+json" is:inline set:html={jsonLd(entityGraph(settings))} />}
+    {!privatePage && <script type="application/ld+json" is:inline set:html={jsonLd(pageGraph(canonical,pageTitle,pageDescription))} />}
     <meta property="og:url" content={canonical} />
     <meta name="theme-color" content="#022c22" />
 

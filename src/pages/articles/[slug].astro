@@ -2,18 +2,20 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { breadcrumbs } from '../../lib/discovery.mjs';
 import {category, topics, coverPath, relatedArticles, articleData, jsonLd} from '../../lib/article-publishing.mjs';
 export async function getStaticPaths(){return (await getCollection('articles',a=>a.data.published===true)).map(entry=>({params:{slug:entry.id},props:{entry}}));}
 const {entry}=Astro.props;
 const {Content}=await render(entry);
 const data=entry.data;
 const cover=coverPath(data.coverImage,data.coverAlt);
-const canonical=new URL(Astro.url.pathname,Astro.site??Astro.url).href;
+const canonical=new URL(Astro.url.pathname.replace(/\/?$/, "/"),Astro.site??Astro.url).href;
 const image=cover?new URL(cover,canonical).href:null;
 const related=relatedArticles(entry,await getCollection('articles',a=>a.data.published===true));
 ---
 <BaseLayout title={data.seoTitle||data.title} description={data.seoDescription||data.summary||data.subtitle||data.title} ogType="article" ogImage={image||undefined}>
 <script type="application/ld+json" is:inline set:html={jsonLd(articleData(entry,canonical,image))} />
+<script type="application/ld+json" is:inline set:html={jsonLd(breadcrumbs([['Home','/'],['Articles','/articles/'],[data.title,`/articles/${entry.id}/`]]))} />
 <article class="mx-auto max-w-3xl px-5 py-14"><nav aria-label="Breadcrumb" class="text-sm"><a href="/" class="underline">Home</a> / <a href="/articles/" class="underline">Articles</a></nav>{category(data.category)&&<p class="mt-6 text-sm font-semibold">{category(data.category)}</p>}<h1 class="mt-5 text-4xl font-semibold">{data.title}</h1>{data.subtitle&&<p class="mt-4 text-xl">{data.subtitle}</p>}
 <p class="mt-3 text-sm text-stone-600">{data.author}{data.author&&data.date?' · ':''}{data.date&&<time datetime={data.date.toISOString().slice(0,10)}>{data.date.toISOString().slice(0,10)}</time>}</p>
 {cover&&<img src={cover} alt={data.coverAlt||''} decoding="async" class="mt-8 aspect-video w-full rounded-2xl object-cover"/>}

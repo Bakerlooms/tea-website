@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /keystatic/
 
 Sitemap: https://bakerlooms.com/sitemap-index.xml

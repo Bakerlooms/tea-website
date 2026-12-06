@@ -7,6 +7,7 @@ import PincodeChecker from '../../components/shop/PincodeChecker.astro';
 import AddToCart from '../../components/shop/AddToCart.astro';
 import { getVisibleProducts, getProduct, availability, marketplacesFor, showMarketplaces, formatPrice, formatWeight, paragraphs } from '../../lib/products';
 import { settings, businessAddress } from '../../lib/settings';
+import { productData, breadcrumbs, jsonLd, imageURL } from '../../lib/discovery.mjs';
 export function getStaticPaths() {
   return getVisibleProducts().map(product => ({ params: { slug: product.slug }, props: { product } }));
 }
@@ -16,11 +17,12 @@ const priced = product.price !== null && Number.isFinite(product.price) && produ
 const related = product.relatedProducts.map(getProduct).filter(p => p && !p.hidden);
 const specs = [...product.specifications];
 const info = [ ['Ingredients',product.ingredients], ['Storage',product.storageInstructions], ['Shelf life',product.shelfLife], ['Country of origin',product.countryOfOrigin], ['FSSAI licence',product.fssaiNumber || settings.fssaiNumber], ['Manufacturer / packer',product.manufacturerDetails || (settings.addressLine1 ? businessAddress() : '')], ['HSN',product.hsnCode] ].filter(([,v])=>v);
-const schema = { '@context':'https://schema.org', '@type':'Product', name:product.name, sku:product.sku, description:product.shortDescription, brand:{'@type':'Brand',name:product.brand}, ...(product.image ? {image:new URL(product.image,Astro.site ?? Astro.url).href}:{}), ...(priced && settings.paymentsEnabled ? {offers:{'@type':'Offer',price:product.price,priceCurrency:'INR',availability:stock.canOrderOnline?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:Astro.url.href}}:{}) };
+const schema = productData(product);
 ---
-<BaseLayout title={product.seoTitle || product.name} description={product.seoDescription || product.shortDescription} noindex={product.noindex}>
+<BaseLayout title={product.seoTitle || product.name} description={product.seoDescription || product.shortDescription} noindex={product.noindex} ogImage={imageURL(product.seoImage || product.image)}>
   <AnnouncementBar />
-  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+  {!product.noindex && <script type="application/ld+json" is:inline set:html={jsonLd(schema)} />}
+  {!product.noindex && <script type="application/ld+json" is:inline set:html={jsonLd(breadcrumbs([['Home','/'],['Our tea','/tea/'],[product.name,`/tea/${product.slug}/`]]))} />}
   <section class="mx-auto max-w-5xl px-5 py-12">
     <a href="/tea/" class="text-sm underline">Back to our tea</a>
     <div class="mt-6 grid gap-10 md:grid-cols-2">
