@@ -196,6 +196,7 @@ def _run_reports(force=False):
     check('Validated private merchant candidate',lambda:D.load_helper('bakerlooms-discovery-closeout.py').merchant())
     check('Normalized discovery report intake',lambda:D.load_helper('bakerlooms-discovery-closeout.py').intake())
     check('Advanced local browser audit',lambda:D.load_helper('bakerlooms-discovery-closeout.py').advanced(),True)
+    check('Live transport and response-header security',lambda:D.load_helper('bakerlooms-security-observation.py').collect())
     check('Deduplicated discovery incidents',lambda:D.load_helper('bakerlooms-discovery-functional.py').alerts())
     check('Owner email alerts',lambda:D.load_helper('bakerlooms-discovery-email.py').dispatch())
     atomic_json(STATE,{'checked_at':now,'last_success':last,'checks':results})

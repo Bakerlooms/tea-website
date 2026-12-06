@@ -181,6 +181,8 @@ def report(table,query=None,path=DB):
     except Exception:out+='<p>Owner alert status unavailable.</p>'
     try:out+=load_helper('bakerlooms-discovery-closeout.py').report(table)
     except Exception:out+='<p>Advanced discovery closeout reports unavailable.</p>'
+    try:out+=load_helper('bakerlooms-security-observation.py').report(table)
+    except Exception:out+='<p>Transport security observation unavailable.</p>'
     return out
 
 def main():
