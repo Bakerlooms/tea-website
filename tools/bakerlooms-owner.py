@@ -150,7 +150,9 @@ def inventory_page(notice=''):
 def discovery_page():
     import importlib.util
     spec=importlib.util.spec_from_file_location('discovery_status',ROOT/'tools/bakerlooms-discovery-status.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-    return '<p>Local build and notification evidence only. No indexing, citation or traffic counts are inferred.</p>'+table(m.checks())+'<p>See docs/SEARCH_AI_DISCOVERY.md for external registration and acceptance steps.</p>'
+    spec=importlib.util.spec_from_file_location('discovery_intelligence',ROOT/'tools/bakerlooms-discovery-intelligence.py');intel=importlib.util.module_from_spec(spec);spec.loader.exec_module(intel)
+    checks=[r for r in m.checks() if r['check'] not in ('Google Search Console','Bing Webmaster Tools','AI citation and referral performance')]
+    return '<p>Local build and notification evidence only. No indexing, citation or traffic counts are inferred.</p>'+table(checks)+intel.report(table,query)+'<p>See docs/DISCOVERY_INTELLIGENCE.md for private report imports and read-only provider access.</p>'
 
 def readiness_page():
     import importlib.util
