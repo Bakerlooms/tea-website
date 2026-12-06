@@ -473,3 +473,7 @@ Reviewed owner-confirmed baseline adcac91. CMS opt-in informational translations
 - Initial private merchant draft: PASS — SUCCESS — 1 records processed.
 - Initial local incident history: PASS — SUCCESS — 0 records processed.
 - Initial browser smoke acceptance: FAIL — RuntimeError: python.exe exited 1
+
+## 2026-12-06T13:22:48+00:00 — Functional discovery browser recovery
+
+Prior functional deployment and live checks passed at 7e8daa1; initial browser acceptance failed with generic diagnostic. Exact original cause not established. Explicit loopback exclusion, debug target readiness, fixed stage codes, bounded browser fallback and nonempty report validation; no policy/sandbox bypass. No public redeployment, payment, D1, DNS, WAF, consent or credential changes. Browser acceptance: PASS — 8 pages observed; local smoke only.
