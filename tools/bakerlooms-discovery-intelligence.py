@@ -167,6 +167,8 @@ def report(table,query=None,path=DB):
         except Exception:out+='<p>AI referral query unavailable; no traffic inferred.</p>'
     try:out+='<h3>Local built-page metadata audit</h3>'+table(audit())
     except Exception:out+='<p>Local build audit unavailable; build website first.</p>'
+    try:out+=load_helper('bakerlooms-discovery-insights.py').report(table)
+    except Exception:out+='<p>Detailed discovery insights unavailable.</p>'
     return out
 
 def main():

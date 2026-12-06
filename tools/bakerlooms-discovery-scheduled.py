@@ -169,6 +169,9 @@ def _run_reports(force=False):
         with D.google_client(google_credential()) as client:return D.inspect_google(client) if inspect else D.pull_google(client,30)
     check('Google Search Analytics',google)
     check('Google URL Inspection',lambda:google(True),True)
+    def page_opportunities():
+        with D.google_client(google_credential()) as client:return D.load_helper('bakerlooms-discovery-insights.py').pull_pages(client)
+    check('Google page opportunities',page_opportunities,True)
     auth={}
     def bing(method,fn):
         if not auth:
