@@ -9,7 +9,7 @@ HOME=Path.home()/'Bakerlooms-Discovery'
 DB=HOME/'intelligence.sqlite3'
 ORIGIN='https://bakerlooms.com'
 IST=timezone(timedelta(hours=5,minutes=30))
-METRICS={'google_search':{'clicks','impressions','position'},'bing_search':{'clicks','impressions'},'bing_ai':{'citations'},'openai_business':{'mentions','website_clicks'},'cloudflare_verified':{'requests','blocked_requests'}}
+METRICS={'google_search':{'clicks','impressions','position'},'bing_search':{'clicks','impressions'},'bing_crawl':{'CrawledPages','InIndex','BlockedByRobotsTxt','CrawlErrors','Code2xx','Code4xx','Code5xx','Code301','Code302','InLinks','ContainsMalware','AllOtherCodes'},'bing_ai':{'citations'},'openai_business':{'mentions','website_clicks'},'cloudflare_verified':{'requests','blocked_requests'}}
 PLATFORMS=('chatgpt','claude','gemini','perplexity','copilot')
 QUESTIONS=('What is Bakerlooms tea?','Where can I buy blended CTC tea online in India?','Which CTC tea is suitable for strong milk tea?','What are Indian CTC tea brands from Kerala?','What is the difference between Assam and South Indian CTC tea?','Where can I source CTC tea for a cafe in India?','How do I make strong chai without excessive bitterness?','What should I compare when choosing CTC tea?')
 FIELDS=['provider','date','metric','value']
@@ -63,7 +63,7 @@ def save_daily(rows,path=DB,evidence='owner-import'):
     vals=[validate(r) for r in rows];keys=[x[:3] for x in vals]
     if len(keys)!=len(set(keys)):raise ValueError('Duplicate daily metric in batch')
     with connect(path,True) as db:
-        db.executemany('INSERT INTO daily VALUES(?,?,?,?,?,?) ON CONFLICT(provider,date,metric) DO UPDATE SET value=excluded.value,evidence=excluded.evidence,received_at=excluded.received_at WHERE daily.evidence!=\'google-api\' OR excluded.evidence=\'google-api\'',[(*r,evidence,utc()) for r in vals])
+        db.executemany('INSERT INTO daily VALUES(?,?,?,?,?,?) ON CONFLICT(provider,date,metric) DO UPDATE SET value=excluded.value,evidence=excluded.evidence,received_at=excluded.received_at WHERE daily.evidence NOT IN (\'google-api\',\'bing-api\') OR excluded.evidence=daily.evidence',[(*r,evidence,utc()) for r in vals])
     return len(vals)
 
 def benchmark(rows,path=DB):
@@ -148,6 +148,15 @@ def report(table,query=None,path=DB):
                 out+=section('Manual discovery benchmark (all retained trials)','SELECT platform,question_id,COUNT(*) trials,SUM(mentioned=\'yes\') mentions,SUM(official_cited=\'yes\') citations,SUM(facts_accurate=\'yes\') accurate,SUM(facts_accurate IN (\'yes\',\'no\')) assessed FROM benchmark GROUP BY platform,question_id ORDER BY platform,question_id')
         except (sqlite3.Error,ValueError):out+='<p>Private report store unavailable. Run local diagnostics.</p>'
     else:out+='<p>No imported or retrieved provider evidence yet. See docs/DISCOVERY_INTELLIGENCE.md.</p>'
+    try:
+        status=json.loads(outside(HOME/'scheduled-status.json').read_text(encoding='utf-8'))
+        out+='<h3>Scheduled retrieval status</h3><p>Last attempted results; a failed retrieval does not erase previous evidence. Dates follow provider calendars. Missing rows are not zero.</p>'+table([{'check':name,'status':v['status'],'checked_at':status['checked_at'],'last_success':v.get('last_success',''),'rows':v.get('rows',''),'reason':v.get('reason','')} for name,v in status['checks'].items()])
+    except Exception:out+='<p>Scheduled retrieval status unavailable.</p>'
+    for filename,title in [('bing-pages.json','Bing top page performance (bounded snapshot)'),('bing-query-coverage.json','Bing top query coverage (aggregate only; not total site traffic)')]:
+        try:
+            snapshot=json.loads(outside(HOME/filename).read_text(encoding='utf-8'))
+            out+='<h3>'+title+'</h3>'+table([{'checked_at':snapshot['observed_at'],**r} for r in snapshot['rows'][:200]])
+        except Exception:out+='<p>'+title+' unavailable.</p>'
     out+='<h3>Fixed discovery benchmark questions</h3>'+table([{'id_number':i,'question':q} for i,q in enumerate(QUESTIONS,1)])
     if query:
         try:
