@@ -376,3 +376,13 @@ Incident: six Windows WinError 32 temporary SQLite cleanup errors in the first a
 Previous run installed the scheduled reporting module and operating guide, passed regression suite, but Bing returned HTTP 400 during activation and the run ended with KeyboardInterrupt before final push/handoff. Exact provider fault previously unknown. Numeric allowlisted error decoding (no raw provider messages or keys), JSON Content-Type, single authorization check per reporting run; no production changes.
 - Interrupted source baseline: PASS — reviewed local commits
 - Bing diagnostics and targeted regression: PASS — reviewed tests passed
+
+## 2026-12-06T11:02:38+00:00 — Discovery automation recovery (activation)
+
+Previous run installed the scheduled reporting module and operating guide, passed regression suite, but Bing returned HTTP 400 during activation and the run ended with KeyboardInterrupt before final push/handoff. Exact provider fault previously unknown. Numeric allowlisted error decoding (no raw provider messages or keys), JSON Content-Type, single authorization check per reporting run; no production changes.
+- Interrupted source baseline: PASS — reviewed local commits
+- Bing diagnostics and targeted regression: PASS — reviewed tests passed
+- Source synchronization: PASS — verified
+- Bing key activation: PASS — verified; Windows-protected key available
+- Initial provider retrieval: PASS — all checks passed
+- Windows daily schedule: PASS — registered
