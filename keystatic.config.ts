@@ -1,4 +1,5 @@
 import { config, fields, singleton } from "@keystatic/core";
+import { translationsCollection } from "./src/keystatic/translations";
 import { articlesCollection } from './src/keystatic/articles';
 import { productsCollection } from './src/keystatic/products';
 import { settingsSingleton } from './src/keystatic/settings';
@@ -34,7 +35,7 @@ export default config({
     navigation: {
       Website: ["homepage", "aboutPage", "contactPage"],
       Shop: ["products"],
-      Publishing: ["articles"],
+      Publishing: ["articles", "translations"],
       "Legacy policy drafts": [
         "policyTerms",
         "policyPrivacy",
@@ -237,5 +238,6 @@ export default config({
     legal: legalPagesCollection,
     products: productsCollection,
     articles: articlesCollection,
+    translations: translationsCollection,
   },
 });

@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from email.utils import format_datetime
 from datetime import datetime, timezone
-import hashlib, json, re, sys, xml.etree.ElementTree as ET
+import hashlib, importlib.util, json, re, sys, xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parent.parent
 ORIGIN='https://bakerlooms.com'
 S='http://www.sitemaps.org/schemas/sitemap/0.9'
@@ -35,7 +35,7 @@ class Page(HTMLParser):
         if self.capture:self.buffer.append(text)
         if self.main and not self.ignore and text.strip():self.text.append(' '.join(text.split()))
 def parse(html):p=Page();p.feed(html);p.close();return p
-def route_ok(path):return bool(PUBLIC.fullmatch(path)) and path not in ('/contact/sent/','/cart/','/404/')
+def route_ok(path):return (bool(PUBLIC.fullmatch(path)) and path not in ('/contact/sent/','/cart/','/404/')) or bool(re.fullmatch(r'/(?:hi|ml)/(?:about/(?:facts/)?|articles/[a-z0-9-]+/)',path))
 def page_hash(p):return hashlib.sha256(json.dumps([p.title,p.description,p.text,p.schemas],ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 def scan(folder):
     result={}
@@ -107,4 +107,6 @@ def generate(folder):
     (folder/'llms.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     return {url:page_hash(p) for url,(_,p) in pages.items()}
 if __name__=='__main__':
+    spec=importlib.util.spec_from_file_location('localized',ROOT/'tools/bakerlooms-localized-publication.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    print('Reviewed localized pages: '+str(m.publish(ROOT/'dist/client',ROOT/'src/content/translations',sys.modules[__name__])))
     data=generate(ROOT/'dist/client');print(f'Discovery output validated: {len(data)} public URLs; commercial feeds withheld.')

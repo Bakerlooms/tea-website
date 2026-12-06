@@ -15,6 +15,7 @@ def packet(url,route,page,lang):
 def prepare(folder=ROOT/'dist/client',dest=PACKETS):
     pages=B.scan(folder);dest=D.outside(dest);dest.mkdir(parents=True,exist_ok=True);created=0
     for url,(route,page) in sorted(pages.items())[:100]:
+        if route.startswith(('/hi/','/ml/')):continue
         for lang in LANGS:
             obj=packet(url,route,page,lang);p=dest/(lang+'-'+hashlib.sha256(url.encode()).hexdigest()[:20]+'.json');p=D.outside(p)
             if p.exists():continue
@@ -49,7 +50,7 @@ def status(folder=ROOT/'dist/client',dest=PACKETS):
 def retrieve():
     rows=status();R.atomic(STATE,json.dumps({'checked_at':D.utc(),'rows':rows},ensure_ascii=False,indent=2));return len(rows)
 def report(table):
-    obj=R.read_json(STATE);return '<h3>Hindi and Malayalam translation review</h3><p>Private packets only. No translated routes or hreflang are published; source changes invalidate review.</p>'+ (table([{'checked_at':obj['checked_at'],**r} for r in obj['rows']]) if obj else '<p>No review snapshot yet.</p>')
+    obj=R.read_json(STATE);return '<h3>Hindi and Malayalam translation review</h3><p>Private packets only. Private packets do not themselves publish translations; approved CMS records are separately validated at build. Source changes invalidate review.</p>'+ (table([{'checked_at':obj['checked_at'],**r} for r in obj['rows']]) if obj else '<p>No review snapshot yet.</p>')
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('action',choices=('prepare','status'));x=a.parse_args()
     if x.action=='prepare':print('New private packets: '+str(prepare()))
