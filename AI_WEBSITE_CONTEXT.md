@@ -1440,3 +1440,18 @@ Reviewed baseline b4f9c7b. Explicit Markdown URLs (no Accept-cache policy change
 - Advanced browser observation: PASS — 2 local pages observed; approved local axe and Lighthouse
 - Updated local incident assessment: PASS — SUCCESS — 1 records processed.
 - Owner email activation: GATED — Existing activation command available; no account permission or test email requested
+
+## 2026-12-06T15:26:47+00:00 — Consolidated transport and browser security acceptance
+
+Reviewed baseline 3c8508d. HSTS only if absent (apex max-age=86400), preserve existing edge policy; compatible COOP when absent, API-only CORP, X-XSS-Protection 0, inline event handler restriction with build guard. Hash-enhanced report-only CSP, full enforcement remains gated on genuine consent/Turnstile/payment/media compatibility. No WAF, DNS, TLS dashboard, database, payments, tracking or new account credentials. Daily bounded anonymous monitoring, no cookie values or response bodies retained. Read docs/TRANSPORT_BROWSER_SECURITY.md for remaining owner gates. Outcomes:
+- Reviewed baseline, task and handoff: PASS — verified
+- Anonymous security auditor and CSP preparation library: PASS — installed and verified
+- Current live security baseline and policy conflict review: PASS — add apex one-day HSTS; add compatible COOP
+- Static and API response hardening: PASS — installed and verified
+- Scheduled security evidence and private console: PASS — installed and verified
+- Transport security operating guide and installer source: PASS — installed and verified
+- Full application and dependency regressions: PASS — verified
+- Reviewed source GitHub and handoff: PASS — verified
+- Guarded website publication and existing live regression checks: PASS — Guarded build, preview, live HTTP and IndexNow checks passed
+- Live transport and header acceptance: PASS — 10
+- Existing local Chromium smoke acceptance: PASS — SUCCESS — 8 records processed.
