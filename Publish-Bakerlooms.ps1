@@ -43,5 +43,9 @@ Write-Host "`n===== CLOUDFLARE DEPLOYMENT =====" -ForegroundColor Cyan
 Run-Checked 'npx.cmd' @('--no-install','wrangler','deploy')
 Write-Host "`n===== LIVE VERIFICATION =====" -ForegroundColor Cyan
 Run-Checked 'python' @('-X','utf8','tools/bakerlooms-verify.py','live')
+& python -X utf8 tools/bakerlooms-indexnow.py
+$indexNowExit = $LASTEXITCODE
 Write-Host 'BUILD, LOCAL AND LIVE HTTP TESTS PASSED.' -ForegroundColor Green
 Write-Host 'Review database and email verification results above. Inbox delivery is not automatically proven.'
+
+if ($indexNowExit -ne 0) { Write-Warning "Deployment verified; discovery notification pending. See private IndexNow report."; exit 2 }
