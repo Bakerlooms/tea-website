@@ -147,6 +147,11 @@ def inventory_page(notice=''):
     for row in rows:row['reason']=INVENTORY_REASONS.get(row['reason'],row['reason'])
     return body+table(rows)+'<p>All times IST. No customer details in this ledger.</p>'
 
+def discovery_page():
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('discovery_status',ROOT/'tools/bakerlooms-discovery-status.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    return '<p>Local build and notification evidence only. No indexing, citation or traffic counts are inferred.</p>'+table(m.checks())+'<p>See docs/SEARCH_AI_DISCOVERY.md for external registration and acceptance steps.</p>'
+
 def readiness_page():
     import importlib.util
     s=importlib.util.spec_from_file_location('launch_readiness',ROOT/'tools/bakerlooms-launch-readiness.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
@@ -181,7 +186,7 @@ def order_operations_page():
     return order_operations_helper().page(query,table)
 
 def shell(title,body):
-    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness','inventory':'Inventory ledger','order-operations':'Order operations','reconciliation':'Stock reconciliation','visitor-intelligence':'Visitor & network intelligence','readiness':'Launch readiness'}.items())
+    menu=' '.join(f'<a href="{PREFIX}{k}">{esc(v)}</a>' for k,v in {'':'Overview',**VIEWS,'analytics':'Analytics reports','security':'Security intelligence','operations':'Operations readiness','inventory':'Inventory ledger','order-operations':'Order operations','reconciliation':'Stock reconciliation','visitor-intelligence':'Visitor & network intelligence','readiness':'Launch readiness','discovery':'Search & AI discovery'}.items())
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakerlooms | {esc(title)}</title><style>body{{font:16px system-ui;color:#183529;background:#faf9f5;margin:0;padding:clamp(1rem,3vw,2.5rem)}}nav{{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}}a{{color:#07583e}}input,button,select{{font:inherit;padding:.55rem;border:1px solid #9daaa3;border-radius:.35rem}}button{{background:#183529;color:white;cursor:pointer}}.scroll{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;border-bottom:1px solid #ddd;padding:.7rem;white-space:pre-wrap;vertical-align:top;max-width:32rem;overflow-wrap:anywhere}}th{{background:#eceee9}}form{{margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}}form.inline{{display:inline-flex;margin-right:.6rem}}label{{display:grid;gap:.25rem}}.notice{{background:#e8ede6;padding:1rem;border-radius:.5rem}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}}.metric{{background:white;border:1px solid #dce1d9;padding:1rem;border-radius:.5rem}}.metric strong{{display:block;font-size:2rem}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:1rem}}</style></head><body><h1>Bakerlooms Business Console</h1><p>Private live database • All displayed times IST (UTC+05:30) • Do not share this URL or customer data.</p><nav>{menu}<a href="http://127.0.0.1:4321/keystatic">Keystatic (start editor first)</a></nav><h2>{esc(title)}</h2>{body}</body></html>'''
 def overview():
     today=datetime.now(IST).date().isoformat(); lo=date_bound(today); hi=date_bound(today,True)
@@ -245,6 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='security':self.send(shell('Security intelligence',security_page()))
             elif path=='analytics':self.send(shell('Analytics reports',analytics_page()))
             elif path=='visitor-intelligence':self.send(shell('Visitor & network intelligence',visitor_intelligence_page()))
+            elif path=='discovery':self.send(shell('Search & AI discovery',discovery_page()))
             elif path=='readiness':self.send(shell('Launch readiness',readiness_page()))
             elif path=='reconciliation':self.send(shell('Stock reconciliation',reconciliation_page()))
             elif path=='order-operations':self.send(shell('Order operations',order_operations_page()))
