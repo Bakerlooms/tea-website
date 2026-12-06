@@ -171,6 +171,10 @@ def report(table,query=None,path=DB):
     except Exception:out+='<p>Detailed discovery insights unavailable.</p>'
     try:out+=load_helper('bakerlooms-discovery-live-audit.py').report(table)
     except Exception:out+='<p>Live discovery audit unavailable.</p>'
+    try:out+=load_helper('bakerlooms-discovery-readiness.py').report(table)
+    except Exception:out+='<p>Discovery readiness unavailable.</p>'
+    try:out+=load_helper('bakerlooms-translation-review.py').report(table)
+    except Exception:out+='<p>Translation review unavailable.</p>'
     return out
 
 def main():

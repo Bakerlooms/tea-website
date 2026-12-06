@@ -189,6 +189,8 @@ def _run_reports(force=False):
     check('IndexNow snapshot',lambda:(D.snapshot_indexnow() or 1))
     check('Technical SEO audit',lambda:save_extra('scheduled-metadata-audit.json',D.audit()))
     check('Live public discovery audit',lambda:D.load_helper('bakerlooms-discovery-live-audit.py').retrieve(),True)
+    check('Discovery readiness',lambda:D.load_helper('bakerlooms-discovery-readiness.py').retrieve())
+    check('Translation review status',lambda:D.load_helper('bakerlooms-translation-review.py').retrieve())
     atomic_json(STATE,{'checked_at':now,'last_success':last,'checks':results})
     return results
 
