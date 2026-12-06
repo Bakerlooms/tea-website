@@ -191,6 +191,10 @@ def _run_reports(force=False):
     check('Live public discovery audit',lambda:D.load_helper('bakerlooms-discovery-live-audit.py').retrieve(),True)
     check('Discovery readiness',lambda:D.load_helper('bakerlooms-discovery-readiness.py').retrieve())
     check('Translation review status',lambda:D.load_helper('bakerlooms-translation-review.py').retrieve())
+    check('Private merchant draft export',lambda:D.load_helper('bakerlooms-discovery-functional.py').exports())
+    check('Local Chromium smoke audit',lambda:D.load_helper('bakerlooms-discovery-functional.py').browser(),True)
+    check('Deduplicated discovery incidents',lambda:D.load_helper('bakerlooms-discovery-functional.py').alerts())
+    check('Owner email alerts',lambda:D.load_helper('bakerlooms-discovery-email.py').dispatch())
     atomic_json(STATE,{'checked_at':now,'last_success':last,'checks':results})
     return results
 
