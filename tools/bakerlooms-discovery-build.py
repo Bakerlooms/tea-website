@@ -112,4 +112,6 @@ if __name__=='__main__':
     data=generate(ROOT/'dist/client')
     spec=importlib.util.spec_from_file_location('resources',ROOT/'tools/bakerlooms-discovery-public-resources.py');resources=importlib.util.module_from_spec(spec);spec.loader.exec_module(resources)
     counts=resources.generate(ROOT/'dist/client',sys.modules[__name__],ROOT/'src/content/brand-media.json')
+    spec=importlib.util.spec_from_file_location('csp_build',ROOT/'tools/bakerlooms-csp-build.py');csp=importlib.util.module_from_spec(spec);spec.loader.exec_module(csp)
+    csp.prepare(ROOT/'dist/client')
     print(f'Discovery output validated: {len(data)} public URLs; {counts[0]} Markdown pages; {counts[1]} approved media; {counts[2]} Atom entries; commercial feeds withheld.')
