@@ -396,3 +396,15 @@ Reviewed owner-reported baseline 07ba483. Private Google page-level weekly repor
 - Discovery evidence and regional-language planning guide: PASS — installed and verified
 - Full application regressions: PASS — verified
 - Private import templates: PASS — SUCCESS — private import templates and 40-question worklist prepared.
+
+## 2026-12-06T11:19:02+00:00 — Discovery insights (acceptance)
+
+Reviewed owner-reported baseline 07ba483. Private Google page-level weekly report, owner-normalized Bing AI cited-page and Cloudflare verified crawler imports, bounded benchmark worklist, private warning heuristics, regional-language planning only. No source of actual crawler authenticity inferred from user-agent; no raw query text or visitor IPs. SQLite connections explicitly close on every path (Windows resource lifetime). Existing task unchanged; no deployment, D1, payment or security changes. Provider exports and actual AI trials still gated.
+- Reviewed baseline and scheduled task: PASS — verified
+- Private crawler and citation evidence, page analysis and benchmark tooling: PASS — installed and verified
+- Scheduled Google page intelligence and console warnings: PASS — installed and verified
+- Discovery evidence and regional-language planning guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Private import templates: PASS — SUCCESS — private import templates and 40-question worklist prepared.
+- Source GitHub and handoff: PASS — verified
+- Initial scheduled retrieval including Google page intelligence: PASS — SUCCESS — 9 checks passed/not due; 0 failed.
