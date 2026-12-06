@@ -418,3 +418,22 @@ Reviewed owner-confirmed baseline adcac91. CMS opt-in informational translations
 ## 2026-12-06T13:22:48+00:00 — Functional discovery browser recovery
 
 Prior functional deployment and live checks passed at 7e8daa1; initial browser acceptance failed with generic diagnostic. Exact original cause not established. Explicit loopback exclusion, debug target readiness, fixed stage codes, bounded browser fallback and nonempty report validation; no policy/sandbox bypass. No public redeployment, payment, D1, DNS, WAF, consent or credential changes. Browser acceptance: PASS — 8 pages observed; local smoke only.
+
+## 2026-12-06T14:30:15+00:00 — Consolidated discovery closeout acceptance
+
+Reviewed baseline b4f9c7b. Explicit Markdown URLs (no Accept-cache policy change), approved brand media, dated Atom, localized information navigation, advanced browser measurements and owner-approved screenshot baseline, private merchant compiler, normalized evidence intake, consolidated alerts. Payments, D1, DNS, WAF and visitor tracking unchanged. Actual translations, media, original evidence, commercial acceptance, platform eligibility and provider configuration remain gated. See docs/DISCOVERY_CLOSEOUT.md for commands and scope. Outcomes:
+- Reviewed baseline, task and handoff: PASS — verified
+- Public Markdown, Atom, approved media and localized navigation: PASS — installed and verified
+- Advanced browser audit, merchant compiler and report intake: PASS — installed and verified
+- Scheduled intelligence, console and consolidated alerts: PASS — installed and verified
+- Consolidated operating guide: PASS — installed and verified
+- Full application regressions: PASS — verified
+- Reviewed source GitHub and handoff: PASS — verified
+- Guarded website publication: PASS — Guarded publisher and live/IndexNow checks passed
+- Initial live discovery verification: PASS — SUCCESS — 23 live discovery checks recorded.
+- Current local build: PASS — verified by publisher
+- Optional audited Lighthouse and axe installation: PASS — SUCCESS — 2 records processed.
+- Private merchant compiler and normalized intake: PASS — private compiler and normalized intake verified; commercial publication withheld
+- Advanced browser observation: PASS — 2 local pages observed; approved local axe and Lighthouse
+- Updated local incident assessment: PASS — SUCCESS — 1 records processed.
+- Owner email activation: GATED — Existing activation command available; no account permission or test email requested
